@@ -1,4 +1,5 @@
 import { ButtonGroup, Flex, Heading } from "@chakra-ui/react"
+import { NavLink } from "react-router"
 import { MyButton } from "./Button"
 
 export const Navbar = () => {
@@ -7,16 +8,22 @@ export const Navbar = () => {
           bg="bg.emphasized" justifyContent="space-between" alignItems="center">
         <Heading color="teal" textStyle="2xl">Reflective Journal System</Heading>
         <ButtonGroup spacing={4}>
-            <MyButton colorPalette="teal" variant="solid">
+            <MyButton as={NavLink} to="/" colorPalette="teal" variant="ghost">
+{/*                 <NavLink to="/" className={({ isActive }) => (isActive ? "active-link" : "")}>
+                    Home
+                </NavLink> */}
                 Home
             </MyButton>
-            <MyButton colorPalette="teal" variant="ghost">
-                About
+            <MyButton as={NavLink} to="/form" colorPalette="teal" variant="ghost">
+                Form
             </MyButton>
-            <MyButton colorPalette="teal" variant="ghost">
-                Contact
+            <MyButton as={NavLink} to="/details" colorPalette="teal" variant="ghost">
+                Details
             </MyButton>
-            <MyButton colorPalette="teal" variant="ghost">
+            <MyButton as={NavLink} to="/Summary" colorPalette="teal" variant="ghost">
+                Summary
+            </MyButton>
+            <MyButton as={NavLink} to="/Account" colorPalette="teal" variant="ghost">
                 Account
             </MyButton>
         </ButtonGroup>
