@@ -4,15 +4,20 @@ from pydantic import BaseModel, Field
 from datetime import datetime
 
 
+class JournalSkillRead(BaseModel):
+    skill_id: int
+    position: int | None
+
+    class Config:
+        from_attributes = True
+
 class JournalBase(BaseModel):
-    consultation_id: Optional[uuid.UUID] = None
+    status: str
     case_summary: str
     self_eval_good: str
     self_eval_improve: str
-    cl_type_id: Optional[int] = None
-    cl_main_indication_id: Optional[int] = None
-    cl_other_text: Optional[str] = None
-    skill_ids: List[int] = Field(..., max_items=5)
+    consultation_id: uuid.UUID | None = None
+    skill_ids: list[int] = []
 
 
 class JournalCreate(JournalBase):
@@ -26,14 +31,10 @@ class JournalUpdate(JournalBase):
 class JournalRead(JournalBase):
     id: uuid.UUID
     student_id: uuid.UUID
-    status: Literal["draft", "submitted"]
-    submitted_at: Optional[datetime] = None
-    word_count: Optional[int] = None
-    submitted_version_id: Optional[uuid.UUID] = None
-    created_at: datetime
-    updated_at: datetime
+    skills: list[JournalSkillRead] = []
 
-    model_config = {"from_attributes": True}
+    class Config:
+        from_attributes = True
 
 
 class JournalVersionRead(BaseModel):

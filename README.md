@@ -60,4 +60,97 @@ curl -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "username=s
 
 **Expected Result:**
 You will receive a JSON object containing the access token. **Copy the `access_token` value** for use in subsequent requests.
+```json
+{"access_token":"...","token_type":"bearer"}
 ```
+
+### 2. Fetch Dictionary Data (Courses)
+
+**Command:**
+```bash
+curl -X GET http://localhost:8000/dicts/courses
+```
+
+**Expected Result:**
+A JSON array of course objects, based on the seed data.
+```json
+[
+  {
+    "code": "OPTM8512",
+    "label": "Primary Care 1",
+    "label_zh": null,
+    "active": true
+  },
+  {
+    "code": "OPTM8521",
+    "label": "Contact Lens",
+    "label_zh": null,
+    "active": true
+  },
+  {
+    "code": "OPTM8522",
+    "label": "Primary Care 2",
+    "label_zh": null,
+    "active": true
+  }
+]
+```
+
+### 3. Create a New Journal Entry
+
+To avoid command-line issues with quotes, the most reliable way to send JSON data is by creating a file.
+
+**A. Create `journal_payload.json`**
+
+First, create a file named `journal_payload.json` in the root of the project with the following content:
+
+```json
+{
+    "status": "draft",
+    "case_summary": "Patient presented with mild myopia.",
+    "self_eval_good": "Good communication with patient.",
+    "self_eval_improve": "Need to be faster with refraction.",
+    "skill_ids": []
+}
+```
+
+**B. Send the Request**
+
+Now, run the `curl` command, which will read the data from the file you just created.
+
+**Command:** (Replace `[YOUR_TOKEN_HERE]` with your token)
+```bash
+curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer [YOUR_TOKEN_HERE]" --data-binary "@journal_payload.json" http://localhost:8000/journals
+```
+
+**Expected Result:**
+A JSON object of the newly created journal, including its server-generated `id`.
+```json
+{
+    "id": 1,
+    "status": "draft",
+    "case_summary": "Patient presented with mild myopia.",
+    "self_eval_good": "Good communication with patient.",
+    "self_eval_improve": "Need to be faster with refraction.",
+    "skills": []
+}
+```
+
+### 4. Get All Journals for the Student
+
+**Command:** (Replace `[YOUR_TOKEN_HERE]` with your token)
+```bash
+curl -X GET -H "Authorization: Bearer [YOUR_TOKEN_HERE]" http://localhost:8000/journals
+```
+
+## Troubleshooting
+
+### Resetting the Database
+
+If you encounter persistent data issues or want to start from a clean slate, you can completely reset the database by running the following command. This will stop and delete all containers, **including the database data volume**.
+
+```bash
+docker-compose down -v
+```
+
+After running this, you will need to start again from **Step 3: Build and Run Services**.

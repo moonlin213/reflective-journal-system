@@ -19,7 +19,7 @@ class JournalRepository:
         """create a new journal"""
         
         journal_data = journal_in.model_dump(exclude={"skill_ids"})
-        db_journal = Journal(**journal_data, student_id=student_id, status="draft")
+        db_journal = Journal(**journal_data, student_id=student_id)
         
         self.db.add(db_journal)
         self.db.flush()  # flush to get the journal id

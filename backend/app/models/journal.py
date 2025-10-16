@@ -4,6 +4,7 @@ from sqlalchemy import Text, Integer, ForeignKey, JSON, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .base import Base, TimestampMixin, LockVersionMixin, gen_uuid
+from datetime import datetime
 
 
 class Journal(Base, TimestampMixin, LockVersionMixin):
@@ -20,7 +21,8 @@ class Journal(Base, TimestampMixin, LockVersionMixin):
     cl_main_indication_id: Mapped[int | None] = mapped_column(ForeignKey("dict_cl_indication.id"))
     cl_other_text: Mapped[str | None] = mapped_column(Text)
     word_count: Mapped[int | None] = mapped_column(Integer)
-    submitted_at: Mapped[uuid.UUID | None]
+    submitted_at: Mapped[datetime | None]
+    deleted_at: Mapped[datetime | None]
     submitted_version_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("journal_versions.id"))
 
     # relationships
