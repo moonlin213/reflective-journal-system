@@ -1,15 +1,24 @@
 from pydantic import BaseModel
-from typing import Optional
 
 
-class DictItem(BaseModel):
-    id: Optional[int] = None
+class DictBase(BaseModel):
     code: str
     label: str
-    label_zh: Optional[str] = None
+    label_zh: str | None = None
     active: bool
 
-    model_config = {
-        "from_attributes": True
-    }
+    class Config:
+        from_attributes = True
+
+
+class DictCourse(DictBase):
+    pass
+
+
+class DictClinic(DictBase):
+    pass
+
+
+class DictVisitType(DictBase):
+    pass
 
