@@ -19,7 +19,7 @@ export default function Student() {
         <VStack my="10vh" gap={8}>
           <Heading size="3xl">Patient Encounter Record</Heading>
           <Text>Submitting your reflective journal and get feedback</Text>
-          <MyButton as={NavLink} to="/create" colorPalette="teal" variant="solid">Create new Journal</MyButton>
+          <MyButton as={NavLink} to="/create" colorPalette="gray.950" variant="solid">Create new Journal</MyButton>
         </VStack>
         <SimpleGrid columns={3} columnGap="2" rowGap="4">
           {cards}

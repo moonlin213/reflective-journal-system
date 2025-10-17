@@ -11,8 +11,8 @@ export const JournalCard = ({number}) => {
                     </Card.Description>
             </Card.Body>
       <Card.Footer justifyContent="flex-start" gap="2">
-        <MyButton variant="solid" colorPalette="teal">View Details</MyButton>
-        <MyButton variant="subtle" colorPalette="teal">View Feedback</MyButton>
+        <MyButton variant="solid" colorPalette="gray.950">View Details</MyButton>
+        <MyButton variant="subtle" colorPalette="gray.950">View Feedback</MyButton>
       </Card.Footer>
     </Card.Root>
   )

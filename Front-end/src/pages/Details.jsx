@@ -1,3 +1,10 @@
+import { Heading } from "@chakra-ui/react"
+import { PageLayout } from "../themes/PageLayout"
+
 export default function Details() {
-  return <h1>I am Details Page</h1>
+  return (
+  <PageLayout>
+    <Heading>I am Details Page</Heading>
+  </PageLayout>
+  )
 }
