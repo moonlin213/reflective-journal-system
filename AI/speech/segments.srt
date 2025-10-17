@@ -1,0 +1,7 @@
+1
+00:00:00,000 --> 00:00:08,540
+Warning, segments is a generator, so the transcription only starts when you iterate over it. The
+
+2
+00:00:08,540 --> 00:00:13,420
+transcription can be run to completion by gathering the segments in a list or a for loop.

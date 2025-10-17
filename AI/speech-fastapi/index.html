@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Live Transcription MVP</title>
+</head>
+<body>
+<h1>Live Transcription</h1>
+<p id="transcript"></p>
+
+<script>
+let ws = new WebSocket("ws://localhost:8000/ws/transcribe/");
+
+ws.onmessage = (event) => {
+    document.getElementById("transcript").innerText = event.data;
+};
+
+ws.onopen = () => console.log("Connected to WebSocket");
+ws.onclose = () => console.log("Disconnected from WebSocket");
+</script>
+</body>
+</html>
+

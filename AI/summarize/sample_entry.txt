@@ -1,0 +1,144 @@
+Patient Visit – Reflective Journal (Sample)
+
+Date: 10 Oct 2025
+Student: [Your Name]
+Consultation type: Dilated fundus exam (urgent assessment)
+Supervisor: [Name]
+
+HPI (from patient report)
+
+61-year-old Caucasian male university professor with progressive vision loss OS beginning yesterday morning. Describes a “curtain” rising now affecting central vision. Flashes and new floaters OS started 7 days ago. No pain, diplopia, halos, metamorphopsia. Cataract surgery OS 3 weeks ago.
+
+Relevant Histories / Meds
+
+POHx: CE/IOL OS 3 weeks ago; otherwise negative for trauma/amblyopia/strabismus.
+
+PMHx: Hypertension (controlled), osteoarthritis.
+
+Meds: Hydrochlorothiazide, Lisinopril. Allergies: none.
+
+Family ocular: Mother AMD; no RD/glaucoma/blindness.
+
+Social: Non-smoker.
+
+Examination (my notes)
+
+VA (cc): OD 20/25, OS CF @ 3 ft
+
+IOP (TA): OD 16, OS 11
+
+Pupils: ERRL, no APD
+
+EOM: Full OU; no nystagmus
+
+Confrontation VF: Full OD; OS central, inferior, nasal defects
+
+Slit lamp: Quiet anterior segment OU; Shafer’s sign OS (pigmented cells)
+
+Lens: 1+ NSC OU; pseudophakia OS
+
+DFE OD: Normal posterior segment, CDR 0.3
+
+DFE OS: Large subretinal fluid 10–4 o’clock; macula off; horseshoe tear at 2 o’clock; small vitreous hemorrhage at tear site
+
+Amsler: OD normal; OS blurry with nasal areas missing
+
+Impression / Diagnosis
+
+Rhegmatogenous retinal detachment (mac-off) OS due to peripheral horseshoe tear (2 o’clock), likely precipitated by post-op vitreous shift after cataract surgery. Low IOP OS consistent with chronicity/retinal detachment.
+
+Differential (considered briefly)
+
+Tractional RD (less likely: exam shows mobile, bullous detachment with tear)
+
+Exudative RD (less likely: no shifting fluid pattern; clinical story fits flashes/floaters/tear)
+
+Choroidal detachment/effusion/hemorrhage (less likely with current findings)
+
+What I did well
+
+Recognized red-flag symptom cluster (flashes + floaters → curtain, acute central loss) and triaged urgently.
+
+Performed a systematic posterior exam and identified Shafer’s sign and the retinal tear.
+
+Communicated clearly and calmly about urgency without causing panic; used simple language and a sketch to explain “retina lifted off like wallpaper.”
+
+What challenged me
+
+Time management: I spent too long confirming the tear location and documenting every peripheral quadrant before calling the on-call retina service.
+
+Confidence balancing: I hesitated before labeling it “mac-off” and sought supervisor confirmation rather than committing earlier.
+
+Clinical reasoning (why I thought RD)
+
+Symptom chronology (flashes/floaters → curtain) + pseudophakia 3 weeks post-op → high pretest probability of rhegmatogenous RD.
+
+Signs: Shafer’s sign, reduced IOP, field defects matching detachment map, and direct visualization of horseshoe tear with subretinal fluid extending under macula.
+
+Immediate plan / Management (with supervisor)
+
+Urgent same-day retina referral for surgical repair (discussed likely PPV ± gas vs pneumatic depending on configuration; buckle considered).
+
+Instructed protective positioning, minimize eye movement, avoid heavy lifting; NPO status in case of surgery.
+
+Provided written handout and contact pathway; confirmed transport.
+
+Documented detailed drawing and images; informed consent for transfer of records.
+
+Communication & professionalism
+
+I checked understanding using teach-back: patient could explain “tear lets fluid lift the retina; surgery aims to reattach.”
+
+Managed expectations: mac-off prognosis discussed (better outcomes if repaired within ~1 week, but central vision may remain limited).
+
+Maintained privacy during urgent coordination phone calls.
+
+Self-assessment of competencies (today)
+
+Case analysis/diagnostic reasoning: ★★★★☆ (strong; aim for faster commitment)
+
+Fundus examination/peripheral indentation: ★★★☆☆ (adequate; improve speed/consistency)
+
+Time management under urgency: ★★☆☆☆ (needs work)
+
+Patient communication: ★★★★☆
+
+Specific learning points (3)
+
+Pseudophakia is a risk factor for RD due to vitreous shift; keep high suspicion in early post-op patients with flashes/floaters.
+
+Shafer’s sign is a useful clue but not required—always dilate and examine periphery carefully when symptoms fit.
+
+In mac-off RD, time to surgery matters; after confirming diagnosis, prioritize referral over exhaustive documentation—add details after coordination.
+
+What I would do differently next time
+
+Call retina sooner once tear and macular involvement are reasonably established; continue documenting while the referral is being arranged.
+
+Use a structured RD checklist (symptoms onset, tear location, macula status, IOP, Shafer’s sign, positioning advice, NPO status, contact) to streamline notes.
+
+Practice peripheral viewing and scleral depression techniques on models/with supervision to speed up detection.
+
+Action plan (next week)
+
+Review retina triage protocol and create a one-page crib for urgent RD features.
+
+Do 2 simulation sessions focused on peripheral tear localization and documentation in ≤5 minutes.
+
+Draft a patient-friendly explanation for RD and rehearse it to 60 seconds.
+
+Ask supervisor to observe one targeted exam and give feedback specifically on time management.
+
+Supervisor feedback (verbal → notes)
+
+“Good recognition and patient handling; consider calling retina earlier.”
+
+“Exam thorough, but streamline.”
+
+“Communication strong and compassionate.”
+
+Follow-up
+
+Confirm surgical outcome with retina clinic and schedule post-op co-management per protocol.
+
+Reflect again after seeing the patient post-repair.
