@@ -8,6 +8,7 @@ const linkMap = [
   { name: "Details", path: "/details" },
   { name: "Summary", path: "/summary" },
   { name: "Student", path: "/student" },
+  { name: "Supervisor", path: "/supervisor" },
 ];
 
 export const Navbar = () => {

@@ -10,13 +10,13 @@ export default function Home() {
   return <>
     <PageLayout>
         <HStack align="center" justify="center" gap={5} my={5} py="30vh">
-            <MyButton colorPalette="gray.950" variant="solid" size="2xl">
+            <MyButton as={NavLink} to="/supervisor" size="2xl">
                 <FaChalkboardTeacher /> For Supervisor
             </MyButton>
-            <MyButton as={NavLink} to="/student" colorPalette="gray.950" variant="outline" size="2xl">
+            <MyButton as={NavLink} to="/student" variant="outline" size="2xl">
                 <SiGoogleforms /> For Student
             </MyButton>
-            <MyButton as={NavLink} to="/summary" colorPalette="gray.950" variant="ghost" size="2xl">
+            <MyButton as={NavLink} to="/summary" variant="ghost" size="2xl">
                 <RiAdminLine /> For Convenor
             </MyButton>
         </HStack>

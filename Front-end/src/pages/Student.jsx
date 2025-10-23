@@ -21,7 +21,7 @@ export default function Student() {
           <Text>Submitting your reflective journal and get feedback</Text>
           <MyButton as={NavLink} to="/create" colorPalette="gray.950" variant="solid">Create new Journal</MyButton>
         </VStack>
-        <SimpleGrid columns={3} columnGap="2" rowGap="4">
+        <SimpleGrid columns={3} columnGap="2" rowGap="4" my="5vh">
           {cards}
         </SimpleGrid>
       </Stack>

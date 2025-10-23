@@ -3,6 +3,7 @@ import Home from "../pages/Home"
 import Create from "../pages/Create"
 import Details from "../pages/Details"
 import Student from "../pages/Student"
+import Supervisor from "../pages/Supervisor"
 import Summary from "../pages/Summary"
 
 export const Router = () => {
@@ -12,6 +13,7 @@ export const Router = () => {
         <Route path="/create" element={<Create />} />
         <Route path="/details" element={<Details />} />
         <Route path="/student" element={<Student />} />
+        <Route path="/supervisor" element={<Supervisor />} />
         <Route path="/summary" element={<Summary />} />
     </Routes>
   )
