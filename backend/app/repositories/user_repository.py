@@ -44,3 +44,11 @@ class UserRepository:
         self.db.refresh(user)
         return user
 
+    def delete_by_id(self, user_id: int) -> User | None:
+        """delete user by id"""
+        user = self.get_by_id(user_id)
+        if user:
+            self.db.delete(user)
+            self.db.commit()
+        return user
+

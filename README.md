@@ -205,11 +205,34 @@ You will get a JSON array of user objects. **Note the `id` of the student user**
 ]
 ```
 
-**C. Update User Role**
+**C. Create a New User**
 
-Now, let's change the student's role to a supervisor.
+Use the convenor's token to create a new user.
 
-**Command:** (Replace `[CONVENOR_TOKEN_HERE]` and `[STUDENT_USER_ID]` with the correct values)
+**Command:** (Replace `[CONVENOR_TOKEN_HERE]` with your token)
+```bash
+curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer [CONVENOR_TOKEN_HERE]" -d '{"email": "new.student@test.com", "display_name": "New Student", "role": "student", "password": "newpassword123"}' http://localhost:8000/users
+```
+
+**Expected Result:**
+The API will return the newly created user object. Note the `id` of this new user for the deletion step.
+```json
+{
+  "email": "new.student@test.com",
+  "display_name": "New Student",
+  "role": "student",
+  "id": "...",
+  "is_active": true,
+  "created_at": "...",
+  "updated_at": "..."
+}
+```
+
+**D. Update User Role**
+
+Now, let's change the **original** student's role to a supervisor.
+
+**Command:** (Replace `[CONVENOR_TOKEN_HERE]` and `[STUDENT_USER_ID]` with the correct values from step 5.B)
 ```bash
 curl -X PUT -H "Content-Type: application/json" -H "Authorization: Bearer [CONVENOR_TOKEN_HERE]" -d "{\"role\": \"supervisor\"}" http://localhost:8000/users/[STUDENT_USER_ID]/role
 ```
@@ -221,6 +244,29 @@ The API will return the updated user object, now with the role set to `superviso
   "email": "student@test.com",
   "display_name": "John Student",
   "role": "supervisor",
+  "id": "...",
+  "is_active": true,
+  "created_at": "...",
+  "updated_at": "..."
+}
+```
+
+**E. Delete a User**
+
+Finally, use the convenor's token to delete the user you just created.
+
+**Command:** (Replace `[CONVENOR_TOKEN_HERE]` and `[NEW_STUDENT_ID]` with the correct values from step 5.C)
+```bash
+curl -X DELETE -H "Authorization: Bearer [CONVENOR_TOKEN_HERE]" http://localhost:8000/users/[NEW_STUDENT_ID]
+```
+
+**Expected Result:**
+The API will return the details of the user that was just deleted.
+```json
+{
+  "email": "new.student@test.com",
+  "display_name": "New Student",
+  "role": "student",
   "id": "...",
   "is_active": true,
   "created_at": "...",
