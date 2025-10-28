@@ -23,3 +23,7 @@ class UserRead(UserBase):
     model_config = {
         "from_attributes": True
     }
+
+
+class UserRoleUpdate(BaseModel):
+    role: Literal["student", "supervisor", "convenor"]

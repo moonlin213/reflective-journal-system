@@ -143,6 +143,93 @@ A JSON object of the newly created journal, including its server-generated `id`.
 curl -X GET -H "Authorization: Bearer [YOUR_TOKEN_HERE]" http://localhost:8000/journals
 ```
 
+### 5. User Role Management (Convenor Only)
+
+These endpoints require a token from a user with the `convenor` role.
+
+**A. Login as Convenor**
+
+First, get a token for the convenor user.
+
+**Command:**
+```bash
+curl -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "username=convenor@test.com&password=password" http://localhost:8000/auth/login
+```
+
+**Expected Result:**
+Copy the `access_token` from the response for the next steps.
+```json
+{"access_token":"...","token_type":"bearer"}
+```
+
+**B. Get All Users**
+
+Use the convenor's token to fetch a list of all users in the system.
+
+**Command:** (Replace `[CONVENOR_TOKEN_HERE]` with your token)
+```bash
+curl -X GET -H "Authorization: Bearer [CONVENOR_TOKEN_HERE]" http://localhost:8000/users
+```
+
+**Expected Result:**
+You will get a JSON array of user objects. **Note the `id` of the student user** (`student@test.com`), as you will need it to change their role.
+```json
+[
+  {
+    "email": "student@test.com",
+    "display_name": "John Student",
+    "role": "student",
+    "id": "...",
+    "is_active": true,
+    "created_at": "...",
+    "updated_at": "..."
+  },
+  {
+    "email": "supervisor@test.com",
+    "display_name": "Jane Supervisor",
+    "role": "supervisor",
+    "id": "...",
+    "is_active": true,
+    "created_at": "...",
+    "updated_at": "..."
+  },
+  {
+    "email": "convenor@test.com",
+    "display_name": "Dr. Admin",
+    "role": "convenor",
+    "id": "...",
+    "is_active": true,
+    "created_at": "...",
+    "updated_at": "..."
+  }
+]
+```
+
+**C. Update User Role**
+
+Now, let's change the student's role to a supervisor.
+
+**Command:** (Replace `[CONVENOR_TOKEN_HERE]` and `[STUDENT_USER_ID]` with the correct values)
+```bash
+curl -X PUT -H "Content-Type: application/json" -H "Authorization: Bearer [CONVENOR_TOKEN_HERE]" -d "{\"role\": \"supervisor\"}" http://localhost:8000/users/[STUDENT_USER_ID]/role
+```
+
+**Expected Result:**
+The API will return the updated user object, now with the role set to `supervisor`.
+```json
+{
+  "email": "student@test.com",
+  "display_name": "John Student",
+  "role": "supervisor",
+  "id": "...",
+  "is_active": true,
+  "created_at": "...",
+  "updated_at": "..."
+}
+```
+
+You can verify the change by running the "Get All Users" command again and observing the new role for the student account.
+
 ## Troubleshooting
 
 ### Resetting the Database

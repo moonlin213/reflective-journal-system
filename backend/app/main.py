@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 # 															
 # note: 													
 
-from .routers import auth, dicts, consultations, journals, feedback, followups, analytics
+from .routers import auth, dicts, consultations, journals, feedback, followups, analytics, users
 
 
 def create_app() -> FastAPI:
@@ -31,6 +31,7 @@ def create_app() -> FastAPI:
 	app.include_router(followups.router, prefix="/journals", tags=["followups"])  # nested under journals
 	app.include_router(feedback.router, tags=["feedback"])  # mixed: nested + direct
 	app.include_router(analytics.router, prefix="/analytics", tags=["analytics"])
+	app.include_router(users.router, prefix="/users", tags=["users"])
 
 	@app.get("/health")
 	def health():

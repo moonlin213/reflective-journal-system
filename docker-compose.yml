@@ -12,6 +12,8 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./SRJ_DB_Schema_v2.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    networks:
+      - srj_network
 
   minio:
     image: quay.io/minio/minio:RELEASE.2024-05-10T01-41-38Z
@@ -26,20 +28,32 @@ services:
       - minio-data:/data
 
   api:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    build: .
+    command: uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./backend:/app/backend
+    ports:
+      - "8000:8000"
     env_file:
       - .env
     depends_on:
       - db
-      - minio
+    networks:
+      - srj_network
+
+  adminer:
+    image: adminer
+    restart: always
     ports:
-      - "8000:8000"
-    volumes:
-      - ./backend:/app/backend
+      - "8080:8080"
+    networks:
+      - srj_network
 
 volumes:
   pgdata: {}
   minio-data: {}
+
+networks:
+  srj_network:
+    driver: bridge
 

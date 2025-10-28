@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from backend.app import models, schemas
 from backend.app.database import get_db
-from backend.app.dependencies import get_current_user
+from backend.app.dependencies import get_current_user, require_supervisor
 from backend.app.repositories.feedback_repository import FeedbackRepository
 from backend.app.repositories.journal_repository import JournalRepository
 
@@ -34,12 +34,9 @@ def create_feedback(
     journal_id: uuid.UUID,
     feedback_in: schemas.FeedbackCreate,
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    current_user: models.User = Depends(require_supervisor),
 ):
     """create feedback for a journal (supervisors only)"""
-    if current_user.role != "supervisor":
-        raise HTTPException(status_code=403, detail="Only supervisors can create feedback")
-    
     repo = FeedbackRepository(db)
     feedback = repo.create(feedback_in, journal_id=journal_id, supervisor_id=current_user.id)
     return feedback

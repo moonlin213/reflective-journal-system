@@ -28,3 +28,19 @@ class UserRepository:
         self.db.refresh(db_user)
         return db_user
 
+    def get_by_id(self, user_id: int) -> User | None:
+        """get user by id"""
+        return self.db.query(User).filter(User.id == user_id).first()
+
+    def get_multi(self, skip: int = 0, limit: int = 100) -> list[User]:
+        """get multiple users"""
+        return self.db.query(User).offset(skip).limit(limit).all()
+
+    def update_role(self, user: User, role: str) -> User:
+        """update user role"""
+        user.role = role
+        self.db.add(user)
+        self.db.commit()
+        self.db.refresh(user)
+        return user
+

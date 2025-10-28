@@ -35,7 +35,9 @@ def login(db: Session = Depends(get_db), form_data: OAuth2PasswordRequestForm = 
             detail="Incorrect email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    access_token = create_access_token(user.email)
+    
+    access_token_data = {"sub": user.email, "role": user.role}
+    access_token = create_access_token(access_token_data)
     # in a real app, you'd create and store a refresh token
     return schemas.AuthTokens(access_token=access_token, refresh_token=access_token)
 

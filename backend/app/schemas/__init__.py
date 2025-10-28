@@ -1,5 +1,5 @@
-from .user import UserBase, UserCreate, UserRead
-from .auth import RegisterRequest, LoginRequest, AuthTokens
+from .user import UserBase, UserCreate, UserRead, UserRoleUpdate
+from .auth import RegisterRequest, LoginRequest, AuthTokens, TokenPayload
 from .analytics import AnalyticsOverview
 from .dicts import DictCourse, DictClinic, DictVisitType
 from .consultation import ConsultationBase, ConsultationCreate, ConsultationRead, ConsultationUpdate
@@ -9,10 +9,10 @@ from .followup_and_prompt import FollowUpBase, FollowUpCreate, FollowUpRead, Pro
 
 __all__ = [
     # User & Auth
-    "UserBase", "UserCreate", "UserRead",
-    "RegisterRequest", "LoginRequest", "AuthTokens", "RegisterResponse",
+    "UserBase", "UserCreate", "UserRead", "UserRoleUpdate",
+    "RegisterRequest", "LoginRequest", "AuthTokens", "RegisterResponse", "TokenPayload",
     # Dictionaries
-    "DictItem",
+    "DictCourse", "DictClinic", "DictVisitType",
     # Consultations
     "ConsultationBase", "ConsultationCreate", "ConsultationRead", "ConsultationUpdate",
     # Journals
