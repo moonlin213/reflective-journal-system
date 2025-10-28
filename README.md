@@ -64,39 +64,7 @@ You will receive a JSON object containing the access token. **Copy the `access_t
 {"access_token":"...","token_type":"bearer"}
 ```
 
-### 2. Fetch Dictionary Data (Courses)
-
-**Command:**
-```bash
-curl -X GET http://localhost:8000/dicts/courses
-```
-
-**Expected Result:**
-A JSON array of course objects, based on the seed data.
-```json
-[
-  {
-    "code": "OPTM8512",
-    "label": "Primary Care 1",
-    "label_zh": null,
-    "active": true
-  },
-  {
-    "code": "OPTM8521",
-    "label": "Contact Lens",
-    "label_zh": null,
-    "active": true
-  },
-  {
-    "code": "OPTM8522",
-    "label": "Primary Care 2",
-    "label_zh": null,
-    "active": true
-  }
-]
-```
-
-### 3. Create Journal Entries (V3)
+### 2. Create Journal Entries
 
 The process for creating a journal has been updated. You will need to create separate JSON payload files for each course.
 
@@ -174,7 +142,7 @@ Create a file named `journal_payload_8522.json` with the following content.
 curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer [YOUR_TOKEN_HERE]" --data-binary "@journal_payload_8522.json" http://localhost:8000/journals
 ```
 
-### 4. Submit a Journal
+### 3. Submit a Journal
 
 Once a journal is created as a draft, it can be submitted. This freezes the content and creates a version snapshot.
 
@@ -183,7 +151,7 @@ Once a journal is created as a draft, it can be submitted. This freezes the cont
 curl -X POST -H "Authorization: Bearer [YOUR_TOKEN_HERE]" http://localhost:8000/journals/[JOURNAL_ID]/submit
 ```
 
-### 5. Add Student's Reflection on Supervisor Feedback
+### 4. Add Student's Reflection on Supervisor Feedback
 
 Before a student can add their reflection, a supervisor must first provide feedback on the journal.
 
@@ -220,14 +188,14 @@ Now, the student can post their reflection.
 curl -X PUT -H "Content-Type: application/json" -H "Authorization: Bearer [YOUR_TOKEN_HERE]" --data-binary "@reflection_payload.json" http://localhost:8000/journals/[JOURNAL_ID]/student-supervisor-feedback
 ```
 
-### 6. Get All Journals for the Student
+### 5. Get All Journals for the Student
 
 **Command:** (Use the student's token)
 ```bash
 curl -X GET -H "Authorization: Bearer [YOUR_TOKEN_HERE]" http://localhost:8000/journals
 ```
 
-### 7. User Role Management (Convenor Only)
+### 6. User Role Management (Convenor Only)
 
 These endpoints require a token from a user with the `convenor` role.
 

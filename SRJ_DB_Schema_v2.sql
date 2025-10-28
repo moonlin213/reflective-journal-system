@@ -189,6 +189,8 @@ CREATE TABLE consultations (
   course_code TEXT NOT NULL REFERENCES dict_course(code),
   clinic_id INT NOT NULL REFERENCES dict_clinic(id),
   visit_type_id INT NOT NULL REFERENCES dict_visit_type(id),
+  clinic_other_text TEXT,
+  visit_other_text TEXT,
   consultation_date DATE NOT NULL,
   consultation_time TIME NOT NULL,
   patient_initials TEXT NOT NULL,
@@ -213,15 +215,25 @@ FOR EACH ROW EXECUTE FUNCTION fn_touch_updated_at();
 CREATE TABLE journals (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course_code TEXT NOT NULL REFERENCES dict_course(code),
   consultation_id UUID REFERENCES consultations(id) ON DELETE SET NULL,
   status TEXT NOT NULL CHECK (status IN ('draft','submitted')),
   case_summary TEXT NOT NULL,
   self_eval_good TEXT NOT NULL,
   self_eval_improve TEXT NOT NULL,
+  concluding_comments TEXT,
+
   -- CL fields (nullable if not OPTM8521)
   cl_type_id INT REFERENCES dict_cl_type(id),
+  cl_type_other_text TEXT,
   cl_main_indication_id INT REFERENCES dict_cl_indication(id),
-  cl_other_text TEXT,
+  cl_indication_other_text TEXT,
+  skills_other_text TEXT,
+
+  -- PC fields (nullable if not OPTM8522)
+  pc_consult_type_id INT REFERENCES dict_pc_consult_type(id),
+  pc_consult_type_other_text TEXT,
+
   word_count INT,
   submitted_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -255,6 +267,41 @@ CREATE INDEX idx_journal_skills_journal ON journal_skills(journal_id);
 CREATE TRIGGER trg_journal_skills_limit
 BEFORE INSERT ON journal_skills
 FOR EACH ROW EXECUTE FUNCTION fn_check_journal_skills_limit();
+
+CREATE TABLE journal_competency_unsat (
+  journal_id UUID NOT NULL REFERENCES journals(id) ON DELETE CASCADE,
+  competency_id INT NOT NULL REFERENCES dict_pc_competency(id),
+  PRIMARY KEY (journal_id, competency_id)
+);
+
+CREATE TABLE journal_sup_reflection (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  journal_id UUID UNIQUE NOT NULL REFERENCES journals(id) ON DELETE CASCADE,
+  -- 8521 fields
+  rating_1_to_5 SMALLINT CHECK (rating_1_to_5 BETWEEN 1 AND 5),
+  considered_for_assessment BOOLEAN,
+  sup_did_well TEXT,
+  sup_improve_tips TEXT,
+  overall_learn_apply TEXT,
+  -- 8522 fields
+  pc_feedback_received TEXT,
+  pc_steps_for_improvement TEXT,
+  locked_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  lock_version INT NOT NULL DEFAULT 0
+);
+CREATE TRIGGER trg_journal_sup_reflection_touch BEFORE UPDATE ON journal_sup_reflection
+FOR EACH ROW EXECUTE FUNCTION fn_touch_updated_at();
+
+CREATE TABLE journal_custom_qas (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  journal_id UUID NOT NULL REFERENCES journals(id) ON DELETE CASCADE,
+  section_code TEXT NOT NULL,
+  question TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  "order" INT NOT NULL
+);
 
 -- (optional) Conditions & Special Techniques on journal
 CREATE TABLE journal_conditions (

@@ -1,0 +1,25 @@
+{
+    "course_code": "OPTM8521",
+    "consultation": {
+        "course_code": "OPTM8521",
+        "clinic_id": 1,
+        "visit_type_id": 1,
+        "consultation_date": "2025-10-28",
+        "consultation_time": "14:30:00",
+        "patient_initials": "JD",
+        "patient_age_years": 25
+    },
+    "case": {
+        "summary": "Patient fit with toric soft contact lenses.",
+        "concluding_comments": "Follow-up in one week."
+    },
+    "self_eval": {
+        "good": "Good patient communication.",
+        "improve": "Need to be more efficient with slit lamp."
+    },
+    "extras": {
+        "cl_type_id": 2,
+        "cl_main_indication_id": 1,
+        "skills_top5_ids": [1, 2, 3, 4, 5]
+    }
+}

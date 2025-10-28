@@ -31,6 +31,7 @@ class JournalRepository:
         # 2. Prepare main journal data
         journal_data = {
             "student_id": student_id,
+            "course_code": journal_in.course_code,
             "consultation_id": consultation_id,
             "case_summary": journal_in.case.summary,
             "concluding_comments": journal_in.case.concluding_comments,
