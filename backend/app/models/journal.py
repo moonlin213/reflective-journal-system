@@ -114,6 +114,7 @@ class JournalVersion(Base):
     journal_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("journals.id"))
     version_no: Mapped[int] = mapped_column(Integer)
     snapshot: Mapped[dict] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     
     __table_args__ = (UniqueConstraint("journal_id", "version_no", name="uq_journal_version"),)

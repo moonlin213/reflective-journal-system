@@ -91,7 +91,7 @@ class JournalRepository:
     def submit(self, journal: models.Journal) -> models.Journal:
         """submit a journal, create a version snapshot, and freeze it"""
         # This needs a more detailed snapshot based on the new model
-        snapshot_data = schemas.JournalRead.from_orm(journal).model_dump()
+        snapshot_data = schemas.JournalRead.from_orm(journal).model_dump(mode='json')
         
         version_no = self.db.query(models.JournalVersion).filter(models.JournalVersion.journal_id == journal.id).count() + 1
 
