@@ -45,6 +45,57 @@ The API is self-documenting thanks to FastAPI. Once the service is running, you 
 
 [**http://localhost:8000/docs**](http://localhost:8000/docs)
 
+## API Interface Testing with cURL
+
+Here are some example `curl` commands to test the core API functionalities.
+
+### 1. User Authentication
+
+First, log in as the default student user to obtain a JWT access token. The password for all default users is `password`.
+
+**Command:**
+```bash
+curl -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "username=student@test.com&password=password" http://localhost:8000/auth/login
+```
+
+**Expected Result:**
+You will receive a JSON object containing the access token. **Copy the `access_token` value** for use in subsequent requests.
+```json
+{"access_token":"...","token_type":"bearer"}
+```
+
+### 2. Fetch Dictionary Data (Courses)
+
+**Command:**
+```bash
+curl -X GET http://localhost:8000/dicts/courses
+```
+
+**Expected Result:**
+A JSON array of course objects, based on the seed data.
+```json
+[
+  {
+    "code": "OPTM8512",
+    "label": "Primary Care 1",
+    "label_zh": null,
+    "active": true
+  },
+  {
+    "code": "OPTM8521",
+    "label": "Contact Lens",
+    "label_zh": null,
+    "active": true
+  },
+  {
+    "code": "OPTM8522",
+    "label": "Primary Care 2",
+    "label_zh": null,
+    "active": true
+  }
+]
+```
+
 ### 3. Create Journal Entries (V3)
 
 The process for creating a journal has been updated. You will need to create separate JSON payload files for each course.
