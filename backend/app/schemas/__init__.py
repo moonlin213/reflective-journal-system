@@ -3,7 +3,10 @@ from .auth import RegisterRequest, LoginRequest, AuthTokens, TokenPayload
 from .analytics import AnalyticsOverview
 from .dicts import DictCourse, DictClinic, DictVisitType, DictPcConsultType, DictPcCompetency
 from .consultation import ConsultationBase, ConsultationCreate, ConsultationRead, ConsultationUpdate
-from .journal import JournalBase, JournalCreate, JournalUpdate, JournalRead
+from .journal import (
+    JournalCreate, JournalUpdate, JournalRead, JournalVersionRead,
+    JournalSupervisorReflectionCreate, JournalSupervisorReflectionRead
+)
 from .feedback import FeedbackBase, FeedbackCreate, FeedbackRead
 from .followup_and_prompt import FollowUpBase, FollowUpCreate, FollowUpRead, PromptRead
 
@@ -16,7 +19,8 @@ __all__ = [
     # Consultations
     "ConsultationBase", "ConsultationCreate", "ConsultationRead", "ConsultationUpdate",
     # Journals
-    "JournalBase", "JournalCreate", "JournalUpdate", "JournalRead", "JournalVersionRead",
+    "JournalCreate", "JournalUpdate", "JournalRead", "JournalVersionRead",
+    "JournalSupervisorReflectionCreate", "JournalSupervisorReflectionRead",
     # Feedback
     "FeedbackBase", "FeedbackCreate", "FeedbackRead", "AudioBlobRead", "TranscriptRead",
     # FollowUps & Prompts
