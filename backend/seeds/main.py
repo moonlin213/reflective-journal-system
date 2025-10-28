@@ -2,10 +2,12 @@ import logging
 from sqlalchemy.orm import Session
 from backend.app.database import SessionLocal
 from backend.app.models import (
-    DictCourse, DictClinic, DictVisitType, DictSkill, DictClType, DictClIndication, User
+    DictCourse, DictClinic, DictVisitType, DictSkill, DictClType, DictClIndication, User,
+    DictPcConsultType, DictPcCompetency
 )
 from backend.seeds.seed_data import (
-    COURSES, CLINICS, VISIT_TYPES, SKILLS, CL_TYPES, CL_INDICATIONS, USERS
+    COURSES, CLINICS, VISIT_TYPES, SKILLS, CL_TYPES, CL_INDICATIONS, USERS,
+    PC_CONSULT_TYPES, PC_COMPETENCIES
 )
 from backend.app.utils.security import get_password_hash
 
@@ -48,6 +50,8 @@ def main():
         seed_dict(db, DictSkill, SKILLS)
         seed_dict(db, DictClType, CL_TYPES)
         seed_dict(db, DictClIndication, CL_INDICATIONS)
+        seed_dict(db, DictPcConsultType, PC_CONSULT_TYPES)
+        seed_dict(db, DictPcCompetency, PC_COMPETENCIES)
         seed_users(db)
         logger.info("seeding finished successfully")
     except Exception as e:

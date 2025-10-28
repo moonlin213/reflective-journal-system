@@ -161,6 +161,24 @@ CREATE TABLE dict_competency (
   active BOOLEAN NOT NULL DEFAULT TRUE
 );
 
+CREATE TABLE dict_pc_consult_type (
+  id SERIAL PRIMARY KEY,
+  code TEXT UNIQUE NOT NULL,
+  label TEXT NOT NULL,
+  label_zh TEXT,
+  course_code TEXT REFERENCES dict_course(code),
+  active BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE dict_pc_competency (
+  id SERIAL PRIMARY KEY,
+  code TEXT UNIQUE NOT NULL,
+  label TEXT NOT NULL,
+  label_zh TEXT,
+  course_code TEXT REFERENCES dict_course(code),
+  active BOOLEAN NOT NULL DEFAULT TRUE
+);
+
 
 -- ===============
 -- Consultations (shared encounter)

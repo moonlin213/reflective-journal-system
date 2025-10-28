@@ -14,6 +14,8 @@ class Consultation(Base):
     course_code = Column(String, ForeignKey('dict_course.code'), nullable=False)
     clinic_id = Column(Integer, ForeignKey('dict_clinic.id'), nullable=False)
     visit_type_id = Column(Integer, ForeignKey('dict_visit_type.id'), nullable=False)
+    clinic_other_text = Column(String, nullable=True)
+    visit_other_text = Column(String, nullable=True)
     consultation_date = Column(Date, nullable=False)
     consultation_time = Column(Time, nullable=False)
     patient_initials = Column(String, nullable=False)

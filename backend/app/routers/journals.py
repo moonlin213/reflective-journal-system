@@ -1,6 +1,6 @@
 from typing import List
 import uuid
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 
 from backend.app import models, schemas
@@ -20,7 +20,6 @@ def list_journals(
 ):
     """list journals for the current user"""
     repo = JournalRepository(db)
-    # in a real app, this would be more complex with roles (supervisors, convenors)
     journals = repo.list_by_student(student_id=current_user.id, skip=skip, limit=limit)
     return journals
 
@@ -32,6 +31,10 @@ def create_journal(
     current_user: models.User = Depends(get_current_user),
 ):
     """create a new journal draft"""
+    # Basic validation, more complex logic in the repository
+    if not journal_in.consultation_id and not journal_in.consultation:
+        raise HTTPException(status_code=422, detail="Either consultation_id or consultation object must be provided.")
+    
     repo = JournalRepository(db)
     journal = repo.create(journal_in=journal_in, student_id=current_user.id)
     return journal
@@ -40,12 +43,24 @@ def create_journal(
 @router.get("/{journal_id}", response_model=schemas.JournalRead)
 def get_journal(
     journal_id: uuid.UUID,
+    include: List[str] = Query(None, alias="include"),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    """get a journal by id"""
+    """get a journal by id, with optional related data"""
     repo = JournalRepository(db)
-    journal = repo.get_by_id(journal_id)
+    
+    preloads = []
+    if include:
+        if "feedbacks" in include:
+            # This assumes a 'feedbacks' relationship exists on the Journal model
+            preloads.append("feedbacks") 
+        if "studentSupervisorFeedback" in include:
+            preloads.append("supervisor_reflection")
+        if "customQAs" in include:
+            preloads.append("custom_qas")
+            
+    journal = repo.get_by_id(journal_id, _preloads=preloads)
     if not journal or journal.student_id != current_user.id:
         raise HTTPException(status_code=404, detail="Journal not found")
     return journal
@@ -86,5 +101,26 @@ def submit_journal(
         
     journal = repo.submit(journal)
     return journal
+
+
+@router.put("/{journal_id}/student-supervisor-feedback", response_model=schemas.JournalSupervisorReflectionRead)
+def upsert_student_supervisor_feedback(
+    journal_id: uuid.UUID,
+    reflection_in: schemas.JournalSupervisorReflectionCreate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """create or update the student's reflection on supervisor feedback"""
+    repo = JournalRepository(db)
+    journal = repo.get_by_id(journal_id, _preloads=["feedbacks"])
+    if not journal or journal.student_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Journal not found")
+    
+    # Prerequisite check: must have at least one official feedback
+    if not journal.feedbacks:
+        raise HTTPException(status_code=409, detail="Cannot add reflection before a supervisor has provided feedback.")
+        
+    reflection = repo.add_supervisor_reflection(journal, reflection_in)
+    return reflection
 
 

@@ -45,105 +45,138 @@ The API is self-documenting thanks to FastAPI. Once the service is running, you 
 
 [**http://localhost:8000/docs**](http://localhost:8000/docs)
 
-## API Interface Testing with cURL
+### 3. Create Journal Entries (V3)
 
-Here are some example `curl` commands to test the core API functionalities.
+The process for creating a journal has been updated. You will need to create separate JSON payload files for each course.
 
-### 1. User Authentication
+**A. Create an OPTM8521 (Contact Lens) Journal**
 
-First, log in as the default student user to obtain a JWT access token. The password for all default users is `password`.
-
-**Command:**
-```bash
-curl -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "username=student@test.com&password=password" http://localhost:8000/auth/login
-```
-
-**Expected Result:**
-You will receive a JSON object containing the access token. **Copy the `access_token` value** for use in subsequent requests.
-```json
-{"access_token":"...","token_type":"bearer"}
-```
-
-### 2. Fetch Dictionary Data (Courses)
-
-**Command:**
-```bash
-curl -X GET http://localhost:8000/dicts/courses
-```
-
-**Expected Result:**
-A JSON array of course objects, based on the seed data.
-```json
-[
-  {
-    "code": "OPTM8512",
-    "label": "Primary Care 1",
-    "label_zh": null,
-    "active": true
-  },
-  {
-    "code": "OPTM8521",
-    "label": "Contact Lens",
-    "label_zh": null,
-    "active": true
-  },
-  {
-    "code": "OPTM8522",
-    "label": "Primary Care 2",
-    "label_zh": null,
-    "active": true
-  }
-]
-```
-
-### 3. Create a New Journal Entry
-
-To avoid command-line issues with quotes, the most reliable way to send JSON data is by creating a file.
-
-**A. Create `journal_payload.json`**
-
-First, create a file named `journal_payload.json` in the root of the project with the following content:
+Create a file named `journal_payload_8521.json` with the following content. This example creates a new consultation record along with the journal.
 
 ```json
 {
-    "status": "draft",
-    "case_summary": "Patient presented with mild myopia.",
-    "self_eval_good": "Good communication with patient.",
-    "self_eval_improve": "Need to be faster with refraction.",
-    "skill_ids": []
+    "course_code": "OPTM8521",
+    "consultation": {
+        "course_code": "OPTM8521",
+        "clinic_id": 1,
+        "visit_type_id": 1,
+        "consultation_date": "2025-10-28",
+        "consultation_time": "14:30:00",
+        "patient_initials": "JD",
+        "patient_age_years": 25
+    },
+    "case": {
+        "summary": "Patient fit with toric soft contact lenses.",
+        "concluding_comments": "Follow-up in one week."
+    },
+    "self_eval": {
+        "good": "Good patient communication.",
+        "improve": "Need to be more efficient with slit lamp."
+    },
+    "extras": {
+        "cl_type_id": 2,
+        "cl_main_indication_id": 1,
+        "skills_top5_ids": [1, 2, 3, 4, 5]
+    }
 }
 ```
 
-**B. Send the Request**
-
-Now, run the `curl` command, which will read the data from the file you just created.
-
-**Command:** (Replace `[YOUR_TOKEN_HERE]` with your token)
+**Command:** (Use the student's token)
 ```bash
-curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer [YOUR_TOKEN_HERE]" --data-binary "@journal_payload.json" http://localhost:8000/journals
+curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer [YOUR_TOKEN_HERE]" --data-binary "@journal_payload_8521.json" http://localhost:8000/journals
 ```
+**Note:** Note the `id` from the created journal in the response. You will need it later.
 
-**Expected Result:**
-A JSON object of the newly created journal, including its server-generated `id`.
+**B. Create an OPTM8522 (Primary Care) Journal**
+
+Create a file named `journal_payload_8522.json` with the following content.
+
 ```json
 {
-    "id": 1,
-    "status": "draft",
-    "case_summary": "Patient presented with mild myopia.",
-    "self_eval_good": "Good communication with patient.",
-    "self_eval_improve": "Need to be faster with refraction.",
-    "skills": []
+    "course_code": "OPTM8522",
+    "consultation": {
+        "course_code": "OPTM8522",
+        "clinic_id": 2,
+        "visit_type_id": 1,
+        "consultation_date": "2025-10-29",
+        "consultation_time": "10:00:00",
+        "patient_initials": "AS",
+        "patient_age_years": 55
+    },
+    "case": {
+        "summary": "Routine check-up for a patient with presbyopia.",
+        "concluding_comments": "Prescribed new multifocal glasses."
+    },
+    "self_eval": {
+        "good": "Accurate refraction.",
+        "improve": "Time management with visual field test."
+    },
+    "extras": {
+        "pc_consult_type_id": 2,
+        "pc_competency_unsat_ids": [1, 13]
+    }
 }
 ```
 
-### 4. Get All Journals for the Student
+**Command:** (Use the student's token)
+```bash
+curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer [YOUR_TOKEN_HERE]" --data-binary "@journal_payload_8522.json" http://localhost:8000/journals
+```
 
-**Command:** (Replace `[YOUR_TOKEN_HERE]` with your token)
+### 4. Submit a Journal
+
+Once a journal is created as a draft, it can be submitted. This freezes the content and creates a version snapshot.
+
+**Command:** (Replace `[JOURNAL_ID]` with the ID from the journal you created)
+```bash
+curl -X POST -H "Authorization: Bearer [YOUR_TOKEN_HERE]" http://localhost:8000/journals/[JOURNAL_ID]/submit
+```
+
+### 5. Add Student's Reflection on Supervisor Feedback
+
+Before a student can add their reflection, a supervisor must first provide feedback on the journal.
+
+**A. Create Supervisor Feedback**
+
+First, log in as a supervisor to get a token.
+```bash
+curl -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "username=supervisor@test.com&password=password" http://localhost:8000/auth/login
+```
+
+Now, use the supervisor token to post feedback on the journal you created.
+**Command:** (Replace `[SUPERVISOR_TOKEN]` and `[JOURNAL_ID]`)
+```bash
+curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer [SUPERVISOR_TOKEN]" -d '{"text": "Good work on the patient communication. Please review the slit lamp procedure.", "rating": 4}' http://localhost:8000/journals/[JOURNAL_ID]/feedback
+```
+
+**B. Add Student's Reflection**
+
+Create a file named `reflection_payload.json` for an OPTM8521 journal.
+
+```json
+{
+    "rating_1_to_5": 5,
+    "considered_for_assessment": true,
+    "sup_did_well": "Supervisor provided clear and actionable feedback.",
+    "sup_improve_tips": "More specific examples would be helpful.",
+    "overall_learn_apply": "I learned the importance of double-checking the lens fit."
+}
+```
+
+Now, the student can post their reflection.
+**Command:** (Use the student's token and the same `[JOURNAL_ID]`)
+```bash
+curl -X PUT -H "Content-Type: application/json" -H "Authorization: Bearer [YOUR_TOKEN_HERE]" --data-binary "@reflection_payload.json" http://localhost:8000/journals/[JOURNAL_ID]/student-supervisor-feedback
+```
+
+### 6. Get All Journals for the Student
+
+**Command:** (Use the student's token)
 ```bash
 curl -X GET -H "Authorization: Bearer [YOUR_TOKEN_HERE]" http://localhost:8000/journals
 ```
 
-### 5. User Role Management (Convenor Only)
+### 7. User Role Management (Convenor Only)
 
 These endpoints require a token from a user with the `convenor` role.
 

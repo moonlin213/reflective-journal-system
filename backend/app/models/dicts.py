@@ -58,3 +58,11 @@ class DictClIndication(DictBase):
 class DictCompetency(DictBase):
     __tablename__ = "dict_competency"
 
+
+class DictPcConsultType(DictBase):
+    __tablename__ = "dict_pc_consult_type"
+
+
+class DictPcCompetency(DictBase):
+    __tablename__ = "dict_pc_competency"
+

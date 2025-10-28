@@ -22,3 +22,11 @@ class DictClinic(DictBase):
 class DictVisitType(DictBase):
     pass
 
+
+class DictPcConsultType(DictBase):
+    pass
+
+
+class DictPcCompetency(DictBase):
+    pass
+

@@ -1,8 +1,8 @@
 import uuid
 from typing import List, Optional
-from sqlalchemy.orm import Session
-from backend.app.models import Journal, JournalSkill, JournalVersion, consultation
-from backend.app.schemas import JournalCreate, JournalUpdate
+from sqlalchemy.orm import Session, joinedload
+from backend.app import models, schemas
+from .consultation_repository import ConsultationRepository
 
 
 class JournalRepository:
@@ -11,63 +11,90 @@ class JournalRepository:
     def __init__(self, db: Session):
         self.db = db
 
-    def get_by_id(self, journal_id: uuid.UUID) -> Optional[Journal]:
-        """get a journal by id"""
-        return self.db.query(Journal).filter(Journal.id == journal_id).first()
+    def get_by_id(self, journal_id: uuid.UUID,_preloads: List[str] = []) -> Optional[models.Journal]:
+        """get a journal by id with optional relationship preloads"""
+        query = self.db.query(models.Journal)
+        for preload in _preloads:
+            query = query.options(joinedload(preload))
+        return query.filter(models.Journal.id == journal_id).first()
 
-    def create(self, journal_in: JournalCreate, student_id: uuid.UUID) -> Journal:
+    def create(self, journal_in: schemas.JournalCreate, student_id: uuid.UUID) -> models.Journal:
         """create a new journal"""
         
-        journal_data = journal_in.model_dump(exclude={"skill_ids"})
-        db_journal = Journal(**journal_data, student_id=student_id)
+        # 1. Handle Consultation
+        consultation_id = journal_in.consultation_id
+        if not consultation_id and journal_in.consultation:
+            consult_repo = ConsultationRepository(self.db)
+            new_consult = consult_repo.create(journal_in.consultation, user_id=student_id)
+            consultation_id = new_consult.id
         
-        self.db.add(db_journal)
-        self.db.flush()  # flush to get the journal id
+        # 2. Prepare main journal data
+        journal_data = {
+            "student_id": student_id,
+            "consultation_id": consultation_id,
+            "case_summary": journal_in.case.summary,
+            "concluding_comments": journal_in.case.concluding_comments,
+            "self_eval_good": journal_in.self_eval.good,
+            "self_eval_improve": journal_in.self_eval.improve,
+            **journal_in.extras.model_dump()
+        }
+        
+        # Remove empty skills list if it exists
+        journal_data.pop('skills_top5_ids', None)
+        journal_data.pop('pc_competency_unsat_ids', None)
 
-        if journal_in.skill_ids:
-            for skill_id in journal_in.skill_ids:
-                db_skill = JournalSkill(journal_id=db_journal.id, skill_id=skill_id)
+        db_journal = models.Journal(**journal_data)
+        self.db.add(db_journal)
+        self.db.flush()
+
+        # 3. Handle M:N relationships
+        # 8521 Skills
+        if journal_in.extras.skills_top5_ids:
+            for i, skill_id in enumerate(journal_in.extras.skills_top5_ids):
+                db_skill = models.JournalSkill(journal_id=db_journal.id, skill_id=skill_id, position=i + 1)
                 self.db.add(db_skill)
+        
+        # 8522 Competencies
+        if journal_in.extras.pc_competency_unsat_ids:
+            # Assumes pc_competency_unsat_ids is a list of competency IDs.
+            # The relationship is handled by SQLAlchemy via the secondary table.
+            competencies = self.db.query(models.DictPcCompetency).filter(models.DictPcCompetency.id.in_(journal_in.extras.pc_competency_unsat_ids)).all()
+            db_journal.competencies_unsat.extend(competencies)
 
         self.db.commit()
         self.db.refresh(db_journal)
         return db_journal
 
-    def list_by_student(self, student_id: uuid.UUID, skip: int = 0, limit: int = 100) -> List[Journal]:
+    def list_by_student(self, student_id: uuid.UUID, skip: int = 0, limit: int = 100) -> List[models.Journal]:
         """list journals for a specific student"""
-        return self.db.query(Journal).filter(Journal.student_id == student_id).offset(skip).limit(limit).all()
+        return self.db.query(models.Journal).filter(models.Journal.student_id == student_id).offset(skip).limit(limit).all()
 
-    def update(self, journal: Journal, journal_in: JournalUpdate) -> Journal:
-        """update a journal"""
-        update_data = journal_in.model_dump(exclude_unset=True, exclude={"skill_ids"})
-        for field, value in update_data.items():
-            setattr(journal, field, value)
-
-        if journal_in.skill_ids is not None:
-            # simple delete and recreate for skills
-            self.db.query(JournalSkill).filter(JournalSkill.journal_id == journal.id).delete()
-            for skill_id in journal_in.skill_ids:
-                db_skill = JournalSkill(journal_id=journal.id, skill_id=skill_id)
-                self.db.add(db_skill)
+    def update(self, journal: models.Journal, journal_in: schemas.JournalUpdate) -> models.Journal:
+        """update a journal (drafts only)"""
+        # This is a simplified update, can be expanded for PATCH later
+        if journal_in.case:
+            journal.case_summary = journal_in.case.summary
+            journal.concluding_comments = journal_in.case.concluding_comments
+        if journal_in.self_eval:
+            journal.self_eval_good = journal_in.self_eval.good
+            journal.self_eval_improve = journal_in.self_eval.improve
+        if journal_in.extras:
+            extras_data = journal_in.extras.model_dump(exclude_unset=True)
+            for field, value in extras_data.items():
+                setattr(journal, field, value)
 
         self.db.commit()
         self.db.refresh(journal)
         return journal
-        
-    def submit(self, journal: Journal) -> Journal:
-        """submit a journal, create a version snapshot, and freeze it"""
-        # 1. create snapshot
-        snapshot_data = {
-            "case_summary": journal.case_summary,
-            "self_eval_good": journal.self_eval_good,
-            "self_eval_improve": journal.self_eval_improve,
-            "skill_ids": [skill.skill_id for skill in journal.skills]
-        }
-        
-        # get next version number
-        version_no = self.db.query(JournalVersion).filter(JournalVersion.journal_id == journal.id).count() + 1
 
-        version = JournalVersion(
+    def submit(self, journal: models.Journal) -> models.Journal:
+        """submit a journal, create a version snapshot, and freeze it"""
+        # This needs a more detailed snapshot based on the new model
+        snapshot_data = schemas.JournalRead.from_orm(journal).model_dump()
+        
+        version_no = self.db.query(models.JournalVersion).filter(models.JournalVersion.journal_id == journal.id).count() + 1
+
+        version = models.JournalVersion(
             journal_id=journal.id,
             version_no=version_no,
             snapshot=snapshot_data,
@@ -76,7 +103,6 @@ class JournalRepository:
         self.db.add(version)
         self.db.flush()
 
-        # 2. update journal status
         journal.status = "submitted"
         journal.submitted_at = version.created_at
         journal.submitted_version_id = version.id
@@ -84,4 +110,24 @@ class JournalRepository:
         self.db.commit()
         self.db.refresh(journal)
         return journal
+
+    def add_supervisor_reflection(self, journal: models.Journal, reflection_in: schemas.JournalSupervisorReflectionCreate) -> models.JournalSupervisorReflection:
+        """add or update student's supervisor reflection"""
+        if journal.supervisor_reflection:
+            # Update existing
+            update_data = reflection_in.model_dump(exclude_unset=True)
+            for field, value in update_data.items():
+                setattr(journal.supervisor_reflection, field, value)
+            reflection = journal.supervisor_reflection
+        else:
+            # Create new
+            reflection = models.JournalSupervisorReflection(
+                journal_id=journal.id,
+                **reflection_in.model_dump()
+            )
+            self.db.add(reflection)
+        
+        self.db.commit()
+        self.db.refresh(reflection)
+        return reflection
 

@@ -49,16 +49,42 @@ CL_INDICATIONS = [
 ]
 
 SKILLS = [
-    {"code": "HISTORY", "label": "History taking"},
-    {"code": "ENTRANCE", "label": "Entrance tests"},
-    {"code": "REFRACTION", "label": "Refraction"},
-    {"code": "BV", "label": "Binocular vision assessment"},
-    {"code": "CL_FIT", "label": "Contact lens fitting/assessment"},
-    {"code": "ANT_SEG", "label": "Anterior segment exam"},
-    {"code": "POST_SEG", "label": "Posterior segment exam"},
-    {"code": "PAT_MGMT", "label": "Patient management & communication"},
-    {"code": "RECORDS", "label": "Record keeping & documentation"},
-    {"code": "SPECIAL", "label": "Special techniques"},
+    {"code": "SK_CONTACT_LENS_FIT_ASSESS", "label": "Contact lens fit assessment", "course_code": "OPTM8521"},
+    {"code": "SK_ADV_ANTERIOR_IMAGING", "label": "Advanced anterior imaging", "course_code": "OPTM8521"},
+    {"code": "SK_CL_DESIGN", "label": "Designing the CL", "course_code": "OPTM8521"},
+    {"code": "SK_TEST_ORDERING", "label": "Structuring tests", "course_code": "OPTM8521"},
+    {"code": "SK_COMMUNICATION", "label": "Communication", "course_code": "OPTM8521"},
+    {"code": "SK_CL_HANDLING", "label": "CL handling", "course_code": "OPTM8521"},
+    {"code": "SK_PROBLEM_SOLVING", "label": "Problem solving", "course_code": "OPTM8521"},
+    {"code": "SK_EYE_EXAM", "label": "Eye examination", "course_code": "OPTM8521"},
+    {"code": "SK_RECORD_KEEPING", "label": "Record keeping", "course_code": "OPTM8521"},
+    {"code": "SKILL_OTHER", "label": "Other", "course_code": "OPTM8521"},
+]
+
+PC_CONSULT_TYPES = [
+    {"code": "LASER_SCREEN", "label": "Laser screening", "course_code": "OPTM8522"},
+    {"code": "FULL_DILATED", "label": "Full Dilated", "course_code": "OPTM8522"},
+    {"code": "FULL_UNDILATED", "label": "Full Undilated", "course_code": "OPTM8522"},
+    {"code": "DFE", "label": "DFE", "course_code": "OPTM8522"},
+    {"code": "VF", "label": "VF", "course_code": "OPTM8522"},
+    {"code": "DFE_VF", "label": "DFE & VF", "course_code": "OPTM8522"},
+    {"code": "OTHER", "label": "Other", "course_code": "OPTM8522"},
+]
+
+PC_COMPETENCIES = [
+    {"code": "PAT_HIST", "label": "Patient History", "course_code": "OPTM8522"},
+    {"code": "EXAM_SKILLS", "label": "Examination Skills", "course_code": "OPTM8522"},
+    {"code": "DIAG_SKILLS", "label": "Diagnostic Skills", "course_code": "OPTM8522"},
+    {"code": "MGMT_SKILLS", "label": "Management Skills", "course_code": "OPTM8522"},
+    {"code": "COMM_SKILLS", "label": "Communication Skills", "course_code": "OPTM8522"},
+    {"code": "EVIDENCE_PRAC", "label": "Evidence-Based Practice", "course_code": "OPTM8522"},
+    {"code": "PROFESSIONALISM", "label": "Professionalism", "course_code": "OPTM8522"},
+    {"code": "SAFETY_PRAC", "label": "Safe Practice", "course_code": "OPTM8522"},
+    {"code": "COLLAB_LEARNING", "label": "Collaborative Learning", "course_code": "OPTM8522"},
+    {"code": "CULT_SENSITIVITY", "label": "Cultural Sensitivity", "course_code": "OPTM8522"},
+    {"code": "SELF_REFLECTION", "label": "Self-Reflection", "course_code": "OPTM8522"},
+    {"code": "ETHICAL_RESP", "label": "Ethical Responsibility", "course_code": "OPTM8522"},
+    {"code": "TIME_MGMT", "label": "Time Management", "course_code": "OPTM8522"},
 ]
 
 # sample users

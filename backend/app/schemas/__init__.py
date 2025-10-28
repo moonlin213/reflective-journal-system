@@ -1,7 +1,7 @@
 from .user import UserBase, UserCreate, UserRead, UserRoleUpdate
 from .auth import RegisterRequest, LoginRequest, AuthTokens, TokenPayload
 from .analytics import AnalyticsOverview
-from .dicts import DictCourse, DictClinic, DictVisitType
+from .dicts import DictCourse, DictClinic, DictVisitType, DictPcConsultType, DictPcCompetency
 from .consultation import ConsultationBase, ConsultationCreate, ConsultationRead, ConsultationUpdate
 from .journal import JournalBase, JournalCreate, JournalUpdate, JournalRead
 from .feedback import FeedbackBase, FeedbackCreate, FeedbackRead
@@ -12,7 +12,7 @@ __all__ = [
     "UserBase", "UserCreate", "UserRead", "UserRoleUpdate",
     "RegisterRequest", "LoginRequest", "AuthTokens", "RegisterResponse", "TokenPayload",
     # Dictionaries
-    "DictCourse", "DictClinic", "DictVisitType",
+    "DictCourse", "DictClinic", "DictVisitType", "DictPcConsultType", "DictPcCompetency",
     # Consultations
     "ConsultationBase", "ConsultationCreate", "ConsultationRead", "ConsultationUpdate",
     # Journals

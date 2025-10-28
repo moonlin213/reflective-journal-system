@@ -7,6 +7,8 @@ class ConsultationBase(BaseModel):
     course_code: str
     clinic_id: int
     visit_type_id: int
+    clinic_other_text: str | None = None
+    visit_other_text: str | None = None
     consultation_date: date
     consultation_time: time
     patient_initials: str
