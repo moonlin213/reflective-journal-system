@@ -1,18 +1,22 @@
 import { Routes, Route } from "react-router"
 import Home from "../pages/Home"
-import Form from "../pages/Form"
+import Create from "../pages/Create"
 import Details from "../pages/Details"
-import Account from "../pages/Account"
+import Student from "../pages/Student"
+import Supervisor from "../pages/Supervisor"
 import Summary from "../pages/Summary"
+import UserManagement from "../pages/UserManagement"
 
 export const Router = () => {
   return (
     <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/form" element={<Form />} />
+        <Route path="/create" element={<Create />} />
         <Route path="/details" element={<Details />} />
-        <Route path="/account" element={<Account />} />
+        <Route path="/student" element={<Student />} />
+        <Route path="/supervisor" element={<Supervisor />} />
         <Route path="/summary" element={<Summary />} />
+        <Route path="/user-management" element={<UserManagement />} />
     </Routes>
   )
 }
