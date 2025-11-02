@@ -20,9 +20,9 @@ export default function Supervisor() {
           <Text>You can give feedback on students' Journals here.</Text>
           <MyButton colorPalette="gray.950" variant="solid" size="2xl">Search Student</MyButton>
         </VStack>
-            <SimpleGrid columns={3} columnGap="2" rowGap="4" my="5vh">
-          {cards}
-        </SimpleGrid>
+          <SimpleGrid columns={3} columnGap="2" rowGap="4" my="5vh">
+            {cards}
+          </SimpleGrid>
       </Stack>
     </PageLayout>
   )

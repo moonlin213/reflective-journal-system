@@ -5,6 +5,7 @@ import { PageLayout } from "../themes/PageLayout"
 import { SingleDatepicker } from "chakra-dayzed-datepicker"
 import { MyButton } from "../components/Button";
 import { FaMicrophone, FaStop } from "react-icons/fa"
+import { useData } from "../contexts/DataContext"
 
 export default function Create() {
   const competencyOptions = [
@@ -12,6 +13,11 @@ export default function Create() {
     "Posterior Eye", "Intraocular Pressure", "Perimetry", "Ocular Imaging", "Case Analysis",
     "Plan of Action", "Dispensing Advice", "Time Management", "Professionalism", "None"
   ];
+
+  const coursesAvailable = ["OPTM8512/8522", "OPTM8521"];
+  const [course, setCourse] = useState(coursesAvailable[0]);
+  
+  const { courses } = useData();
 
   const [date, setDate] = useState(new Date());
   const [type, setType] = useState("");
@@ -55,7 +61,21 @@ export default function Create() {
 
   return (
     <PageLayout>
-        <Heading color="gray.950" size="3xl">Create Your Journal</Heading>
+      <Heading color="gray.950" size="3xl">Create Your Journal</Heading>
+      <HStack spacing={4} >
+        <MyButton
+          variant={course === coursesAvailable[0] ? "solid" : "outline"}
+          onClick={() => setCourse(coursesAvailable[0])}
+        >
+          {coursesAvailable[0]}
+        </MyButton>
+        <MyButton
+          variant={course === coursesAvailable[1] ? "solid" : "outline"}
+          onClick={() => setCourse(coursesAvailable[1])}
+        >
+          {coursesAvailable[1]}
+        </MyButton>
+      </HStack>
         <Field.Root my={2} colorPalette="gray.950">
           <HStack>
             <Field.Label color="gray.950">Consultation Date</Field.Label>
@@ -69,6 +89,8 @@ export default function Create() {
             <Input placeholder="Enter patient ID number" />
           </HStack>
         </Field.Root>
+        {course === coursesAvailable[0] && (
+          <>
         <Field.Root my={2} colorPalette="gray.950">
           <HStack>
             <Field.Label color="gray.950" w="150px">Consulation Type</Field.Label>
@@ -106,7 +128,36 @@ export default function Create() {
               ))}
             </SimpleGrid>
           </CheckboxGroup>
-
+        </>        
+      )}
+      {course === coursesAvailable[1] && (
+          <>
+                  <Field.Root my={2} colorPalette="gray.950">
+          <HStack>
+            <Field.Label color="gray.950" w="150px">Consulation Type</Field.Label>
+            <NativeSelect.Root>
+              <NativeSelect.Field value={type} onChange={handleChange} placeholder="Select consultation type">
+                <option value="1">Contact Lens Initial Assessment (no fit)</option>
+                <option value="2">Contact Lens Initial Assessment and Initial Fit</option>
+                <option value="3">Contact Lens Delivery</option>
+                <option value="4">Contact Lens Aftercare</option>
+                <option value="5">Contact Lens Teach</option>
+                <option value="6">Other</option>
+              </NativeSelect.Field>
+              <NativeSelect.Indicator />
+            </NativeSelect.Root>
+          </HStack>
+        </Field.Root>
+          {type === "6" && (
+          <Field.Root my={2} colorPalette="gray.950">
+            <HStack>
+              <Field.Label w="60" color="gray.950">Please specify</Field.Label>
+              <Input value={otherText} onChange={(e) => setOtherText(e.target.value)} placeholder="Specify other consultation type" />
+            </HStack>
+          </Field.Root>
+        )}
+          </>
+      )}
         <Field.Root my={2} colorPalette="gray.950">
           <Field.Label color="gray.950">Case Summary</Field.Label>
           <Field.HelperText color="gray.950">Must include case analysis, and patient management</Field.HelperText>

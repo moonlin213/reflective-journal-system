@@ -5,6 +5,7 @@ import Details from "../pages/Details"
 import Student from "../pages/Student"
 import Supervisor from "../pages/Supervisor"
 import Summary from "../pages/Summary"
+import UserManagement from "../pages/UserManagement"
 
 export const Router = () => {
   return (
@@ -15,6 +16,7 @@ export const Router = () => {
         <Route path="/student" element={<Student />} />
         <Route path="/supervisor" element={<Supervisor />} />
         <Route path="/summary" element={<Summary />} />
+        <Route path="/user-management" element={<UserManagement />} />
     </Routes>
   )
 }
