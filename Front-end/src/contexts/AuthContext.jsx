@@ -4,7 +4,6 @@ import { jwtDecode } from "jwt-decode"
 const AuthContext = createContext()
 
 const AuthProvider = ({ children }) => {
-
   const [role, setRole] = useState(null)
   const [token, setToken] = useState(localStorage.getItem("token"))
 

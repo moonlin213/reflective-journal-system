@@ -44,11 +44,13 @@ export const UserRow = ({ user, onDelete, onEdit }) => {
                         )
                     )}
                     <MyDialog
+                        title="Warning"
                         mainContent={`Are you sure you want to delete user ${user.display_name}? This action cannot be undone.`}
                         confirmText="Delete"
                         onConfirm={() => onDelete(user)}
+                        firstTrigger={<MyButton variant="solid" colorPalette="red">Delete User</MyButton>}
+                        color="red"
                     >
-                        <MyButton variant="solid" colorPalette="red">Delete User</MyButton>
                     </MyDialog>
                 </ButtonGroup>
             </Table.Cell>

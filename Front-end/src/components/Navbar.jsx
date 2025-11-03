@@ -3,15 +3,14 @@ import { NavLink } from "react-router"
 import { MyButton } from "./Button"
 import { Roles } from "../constants/Roles"
 import { useAuth } from "../contexts/AuthContext"
+import { getPathForRole } from "../utils/routeHelpers"
 
 const linkMap = [
-  { name: "Home", path: "/", roles: []  },
-  { name: "Create", path: "/create", roles: [Roles.STUDENT]  },
-  { name: "Details", path: "/details", roles: [Roles.STUDENT, Roles.SUPERVISOR]  },
-  { name: "Summary", path: "/summary", roles: [Roles.CONVENOR]  },
-  { name: "Student", path: "/student", roles: [Roles.STUDENT]  },
-  { name: "Supervisor", path: "/supervisor", roles: [Roles.SUPERVISOR]  },
+  { name: "Home", path: "/summary", roles: [Roles.CONVENOR]  },
+  { name: "Home", path: "/student", roles: [Roles.STUDENT]  },
+  { name: "Home", path: "/supervisor", roles: [Roles.SUPERVISOR]  },
   { name: "User Management", path: "/user-management", roles: [Roles.CONVENOR]  },
+  { name: "Create", path: "/create", roles: [Roles.STUDENT]  },
 ];
 
 export const Navbar = () => {
@@ -22,17 +21,18 @@ export const Navbar = () => {
   return (
     <Flex as="nav" direction="row" width="100%" padding="1rem" position="absolute" top="0" left="0"
           bg="bg.emphasized" justifyContent="space-between" alignItems="center">
-        <Heading as={NavLink} to="/" color="gray.950" textStyle="2xl">Reflective Journal System</Heading>
+        <Heading as={NavLink} to={getPathForRole} role={role} token={token} color="gray.950" textStyle="2xl">Reflective Journal System</Heading>
         <ButtonGroup spacing={4}>
-            {filteredLinks.map((link) => (
+          {token && (
+            filteredLinks.map((link) => (
                 <NavLink to={link.path} >
                     {({ isActive }) => (
-                        <MyButton colorPalette="gray.950" variant={isActive ? "solid" : "ghost"}>
+                        <MyButton variant={isActive ? "solid" : "ghost"}>
                             {link.name}
                         </MyButton>
                     )}
                 </NavLink>
-            ))}
+            )))}
             {token && (
               <MyButton as={NavLink} to="/" variant="outline" onClick={logout}>
                 Logout

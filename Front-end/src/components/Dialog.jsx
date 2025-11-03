@@ -1,18 +1,25 @@
-import { Dialog, CloseButton, Portal } from "@chakra-ui/react";
+import { Dialog, CloseButton, Portal, ButtonGroup } from "@chakra-ui/react";
 import { MyButton } from "./Button";
 
-export const MyDialog = ({ mainContent, confirmText, onConfirm, children }) => {
+export const MyDialog = ({ title, mainContent, confirmText, onConfirm, firstTrigger, SecondTrigger, color }) => {
   return (
     <Dialog.Root>
-        <Dialog.Trigger asChild>
-            {children}
-        </Dialog.Trigger>
+        <ButtonGroup>
+            <Dialog.Trigger asChild>
+                {firstTrigger}
+            </Dialog.Trigger>
+            {SecondTrigger && (
+                <Dialog.Trigger asChild>
+                    {SecondTrigger}
+                </Dialog.Trigger>
+            )}
+        </ButtonGroup>
         <Portal>
             <Dialog.Backdrop />
             <Dialog.Positioner>
                 <Dialog.Content>
                     <Dialog.Header>
-                        <Dialog.Title>Warning</Dialog.Title>
+                        <Dialog.Title color={color}>{title}</Dialog.Title>
                     </Dialog.Header>
                     <Dialog.Body>
                         {mainContent}
@@ -23,7 +30,7 @@ export const MyDialog = ({ mainContent, confirmText, onConfirm, children }) => {
                                 Cancel
                             </MyButton>
                         </Dialog.ActionTrigger>
-                        <MyButton colorPalette="red" onClick={onConfirm}>
+                        <MyButton colorPalette={color} onClick={onConfirm}>
                             {confirmText}
                         </MyButton>
                     </Dialog.Footer>
