@@ -2,6 +2,8 @@ import { Heading, Text, Stack, StackSeparator, VStack, SimpleGrid } from "@chakr
 import { PageLayout } from "../themes/PageLayout"
 import { MyButton } from "../components/Button"
 import { StudentCard } from "../components/StudentCard"
+import { WelcomeSession } from "../components/WelcomeSession"
+import { useAuth } from "../contexts/AuthContext"
 
 const cards = []
 
@@ -12,17 +14,18 @@ for (let i = 1; i <= 6; i++) {
 }
 
 export default function Supervisor() {
+  const { display_name } = useAuth()
   return (
     <PageLayout>
       <Stack separator={<StackSeparator />}>
-        <VStack my="10vh" gap={8}>
-          <Heading color="gray.950" size="3xl">Welcome Name</Heading>
-          <Text>You can give feedback on students' Journals here.</Text>
-          <MyButton colorPalette="gray.950" variant="solid" size="2xl">Search Student</MyButton>
-        </VStack>
-          <SimpleGrid columns={3} columnGap="2" rowGap="4" my="5vh">
-            {cards}
-          </SimpleGrid>
+        <WelcomeSession
+          title={`Welcome Back, ${display_name}!`}
+          main="You can give feedback on students' Journals here."
+          button={<MyButton size="2xl">Search Student</MyButton>}
+        />
+        <SimpleGrid columns={3} columnGap="2" rowGap="4" my="5vh">
+          {cards}
+        </SimpleGrid>
       </Stack>
     </PageLayout>
   )

@@ -8,6 +8,7 @@ import { PageLayout } from "../themes/PageLayout"
 import { useAuth } from "../contexts/AuthContext"
 import { getPathForRole } from "../utils/routeHelpers"
 import { MyDialog } from "../components/Dialog"
+import { WelcomeSession } from "../components/WelcomeSession"
 
 export default function Home() {
   const [ name, setName ] = useState("")
@@ -15,16 +16,16 @@ export default function Home() {
   const [ password, setPassword ] = useState("")
   const [ isLoginDialog, setIsLoginDialog ] = useState(true)
 
-  const { token, role, login, logout } = useAuth()
+  const { token, role, login } = useAuth()
 
   const navigate = useNavigate()
 
   const API_URL = import.meta.env.VITE_API_URL
 
-  const handleLogin = async () => {
+  const handleLogin = async (skipAlert = false) => {
     try {
       const params = new URLSearchParams()
-      params.append("username", email)  // username = email
+      params.append("username", email)
       params.append("password", password)
 
       const response = await axios.post(
@@ -36,10 +37,11 @@ export default function Home() {
           }
         }
       )
-
-      const { access_token } = response.data;
+      const { access_token } = response.data
       login(access_token)
+      if (!skipAlert) {
       alert("Login success!")
+      }
     } catch (error) {
       console.error("Login failed:", error.response?.data || error.message)
       alert("Login failed!")
@@ -48,16 +50,16 @@ export default function Home() {
 
   const handleRegister = async () => {
     try {
-      const response = await axios.post(`${API_URL}/auth/register`, {
+      await axios.post(`${API_URL}/auth/register`, {
         email,
         display_name: name,
         password,
-        role: "supervisor",
-      });
-      console.log("Register success:", response.data);
-      alert("Register success!");
+        role: "student",
+      })
+      alert("Register success!")
+      await handleLogin(true)
     } catch (error) {
-      console.error("Register failed:", error.response?.data || error.message);
+      console.error("Register failed:", error.response?.data || error.message)
       alert("Register failed!");
     }
   }
@@ -65,14 +67,16 @@ export default function Home() {
   useEffect(() => {
     if (token && role) {
       const targetPath = getPathForRole(role, token)
-      console.log("Auth updated — navigating to:", targetPath)
       navigate(targetPath)
     }
   }, [token, role, navigate])
 
   return <>
     <PageLayout>
-        <VStack align="center" justify="center" gap={5} my={5} py="30vh">
+      <WelcomeSession 
+        title="Welcome to Reflective Journal System"
+        main="Please login or register to continue"
+        button={
           <MyDialog
             title={isLoginDialog ? "Login" : "Register"}
             confirmText={isLoginDialog ? "Login" : "Register"}
@@ -96,8 +100,8 @@ export default function Home() {
             firstTrigger={<MyButton size="2xl" onClick={() => setIsLoginDialog(true)}>Login</MyButton>}
             SecondTrigger={<MyButton size="2xl" variant="outline" onClick={() => setIsLoginDialog(false)}>Register</MyButton>}
             color="black">
-          </MyDialog>
-        </VStack>
+          </MyDialog>}
+      />
     </PageLayout>
   </>
 }

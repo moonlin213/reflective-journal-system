@@ -4,7 +4,7 @@ import { MyButton } from "./Button";
 export const MyDialog = ({ title, mainContent, confirmText, onConfirm, firstTrigger, SecondTrigger, color }) => {
   return (
     <Dialog.Root>
-        <ButtonGroup>
+        <ButtonGroup spacing={4}>
             <Dialog.Trigger asChild>
                 {firstTrigger}
             </Dialog.Trigger>
