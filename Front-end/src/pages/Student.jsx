@@ -21,7 +21,7 @@ export default function Student() {
         <WelcomeSession
           title="Patient Encounter Record"
           main="Submitting your reflective journal and get feedback"
-          button={<MyButton as={NavLink} to="/create">Create new Journal</MyButton>}
+          button={<MyButton as={NavLink} to="/create" size="2xl">Create new Journal</MyButton>}
         />
         <SimpleGrid columns={3} columnGap="2" rowGap="4" my="5vh">
           {cards}

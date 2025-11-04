@@ -8,7 +8,7 @@ export const getPathForRole = (role, token) => {
     case Roles.SUPERVISOR:
       return "/supervisor"
     case Roles.CONVENOR:
-      return "/summary"
+      return "/convenor"
     default:
       return "/"
   }

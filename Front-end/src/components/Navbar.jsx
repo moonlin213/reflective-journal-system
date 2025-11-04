@@ -1,15 +1,17 @@
-import { ButtonGroup, Flex, Heading } from "@chakra-ui/react"
+import { ButtonGroup, Flex } from "@chakra-ui/react"
 import { NavLink } from "react-router"
+import { MyHeading } from "./heading"
 import { MyButton } from "./Button"
 import { Roles } from "../constants/Roles"
 import { useAuth } from "../contexts/AuthContext"
 import { getPathForRole } from "../utils/routeHelpers"
 
 const linkMap = [
-  { name: "Home", path: "/summary", roles: [Roles.CONVENOR]  },
+  { name: "Home", path: "/convenor", roles: [Roles.CONVENOR]  },
   { name: "Home", path: "/student", roles: [Roles.STUDENT]  },
   { name: "Home", path: "/supervisor", roles: [Roles.SUPERVISOR]  },
-  { name: "User Management", path: "/user-management", roles: [Roles.CONVENOR]  },
+  { name: "Summary", path: "/summary", roles: [Roles.CONVENOR]  },
+  { name: "User Management", path: "/user-management", roles: [Roles.CONVENOR] },
   { name: "Create", path: "/create", roles: [Roles.STUDENT]  },
 ];
 
@@ -21,7 +23,9 @@ export const Navbar = () => {
   return (
     <Flex as="nav" direction="row" width="100%" padding="1rem" position="absolute" top="0" left="0"
           bg="bg.emphasized" justifyContent="space-between" alignItems="center">
-        <Heading as={NavLink} to={getPathForRole} role={role} token={token} color="gray.950" textStyle="2xl">Reflective Journal System</Heading>
+        <MyHeading as={NavLink} to={getPathForRole(role, token)}>
+          Reflective Journal System
+        </MyHeading>
         <ButtonGroup spacing={4}>
           {token && (
             filteredLinks.map((link) => (

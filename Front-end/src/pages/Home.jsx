@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react"
 import axios from "axios"
-import { VStack, HStack, Field, Input } from "@chakra-ui/react"
+import { Stack, StackSeparator, Field, Input } from "@chakra-ui/react"
 import { useNavigate } from "react-router"
 import { PasswordInput } from "../components/ui/password-input"
 import { MyButton } from "../components/Button"
@@ -73,35 +73,36 @@ export default function Home() {
 
   return <>
     <PageLayout>
+      <Stack separator={<StackSeparator />}>
       <WelcomeSession 
         title="Welcome to Reflective Journal System"
         main="Please login or register to continue"
-        button={
-          <MyDialog
-            title={isLoginDialog ? "Login" : "Register"}
-            confirmText={isLoginDialog ? "Login" : "Register"}
-            onConfirm={isLoginDialog ? handleLogin : handleRegister}
-            mainContent={
-              <>
-            <Field.Root>
-                <Field.Label>Email</Field.Label>
-                <Input placeholder="me@example.com" value={email} onChange={(e) => setEmail(e.target.value)}/>
-                {isLoginDialog ? null :
-                  (<>
-                  <Field.Label>Name</Field.Label>
-                    <Input value={name} onChange={(e) => setName(e.target.value)} />
-                    </>)
-                }
-                <Field.Label>Password</Field.Label>
-                <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)}/>
-            </Field.Root>
-            </>
-            }
-            firstTrigger={<MyButton size="2xl" onClick={() => setIsLoginDialog(true)}>Login</MyButton>}
-            SecondTrigger={<MyButton size="2xl" variant="outline" onClick={() => setIsLoginDialog(false)}>Register</MyButton>}
-            color="black">
-          </MyDialog>}
       />
+      <MyDialog
+        title={isLoginDialog ? "Login" : "Register"}
+        confirmText={isLoginDialog ? "Login" : "Register"}
+        onConfirm={isLoginDialog ? handleLogin : handleRegister}
+        mainContent={
+          <>
+        <Field.Root>
+            <Field.Label>Email</Field.Label>
+            <Input placeholder="me@example.com" value={email} onChange={(e) => setEmail(e.target.value)}/>
+            {isLoginDialog ? null :
+              (<>
+              <Field.Label>Name</Field.Label>
+                <Input value={name} onChange={(e) => setName(e.target.value)} />
+                </>)
+            }
+            <Field.Label>Password</Field.Label>
+            <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)}/>
+        </Field.Root>
+        </>
+        }
+        firstTrigger={<MyButton size="2xl" onClick={() => setIsLoginDialog(true)}>Login</MyButton>}
+        SecondTrigger={<MyButton size="2xl" variant="outline" onClick={() => setIsLoginDialog(false)}>Register</MyButton>}
+        color="black">
+      </MyDialog>
+      </Stack>
     </PageLayout>
   </>
 }
