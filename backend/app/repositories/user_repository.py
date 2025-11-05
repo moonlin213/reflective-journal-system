@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
-from backend.app.models import User
+from sqlalchemy import func
+from backend.app.models import User, Journal, Feedback
 from backend.app.schemas import UserCreate
 from backend.app.utils.security import get_password_hash
 
@@ -51,4 +52,43 @@ class UserRepository:
             self.db.delete(user)
             self.db.commit()
         return user
+
+    def list_students_with_stats(self):
+        """
+        List all students with their journal stats.
+        - total_journals: count of all journals created by the student.
+        - needs_feedback_count: count of submitted journals without feedback.
+        """
+        
+        # Subquery to count total journals per student
+        total_journals_sq = self.db.query(
+            Journal.student_id,
+            func.count(Journal.id).label("total_journals")
+        ).group_by(Journal.student_id).subquery()
+
+        # Subquery to count journals needing feedback per student
+        needs_feedback_sq = self.db.query(
+            Journal.student_id,
+            func.count(Journal.id).label("needs_feedback_count")
+        ).outerjoin(Feedback).filter(
+            Journal.status == 'submitted',
+            Feedback.id == None
+        ).group_by(Journal.student_id).subquery()
+
+        # Main query to get student details and join with stats
+        results = self.db.query(
+            User.id,
+            User.display_name,
+            User.email,
+            func.coalesce(total_journals_sq.c.total_journals, 0).label("total_journals"),
+            func.coalesce(needs_feedback_sq.c.needs_feedback_count, 0).label("needs_feedback_count")
+        ).filter(
+            User.role == 'student'
+        ).outerjoin(
+            total_journals_sq, User.id == total_journals_sq.c.student_id
+        ).outerjoin(
+            needs_feedback_sq, User.id == needs_feedback_sq.c.student_id
+        ).all()
+        
+        return results
 

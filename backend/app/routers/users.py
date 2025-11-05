@@ -4,10 +4,23 @@ from sqlalchemy.orm import Session
 
 from backend.app import schemas
 from backend.app.database import get_db
-from backend.app.dependencies import require_convenor
+from backend.app.dependencies import require_convenor, require_supervisor
 from backend.app.repositories.user_repository import UserRepository
 
 router = APIRouter()
+
+
+@router.get("/students-stats", response_model=list[schemas.StudentStats], dependencies=[Depends(require_supervisor)])
+def list_students_with_stats(
+    db: Session = Depends(get_db),
+):
+    """
+    Retrieve a list of students with their journal statistics.
+    Accessible only by supervisors and convenors.
+    """
+    user_repo = UserRepository(db)
+    students_stats = user_repo.list_students_with_stats()
+    return students_stats
 
 
 @router.get("", response_model=list[schemas.UserRead], dependencies=[Depends(require_convenor)])

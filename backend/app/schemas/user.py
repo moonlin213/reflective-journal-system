@@ -27,3 +27,11 @@ class UserRead(UserBase):
 
 class UserRoleUpdate(BaseModel):
     role: Literal["student", "supervisor", "convenor"]
+
+
+class StudentStats(BaseModel):
+    id: uuid.UUID
+    display_name: str
+    email: EmailStr
+    total_journals: int
+    needs_feedback_count: int
