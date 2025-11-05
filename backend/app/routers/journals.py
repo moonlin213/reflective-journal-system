@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
@@ -17,10 +17,25 @@ def list_journals(
     current_user: models.User = Depends(get_current_user),
     skip: int = 0,
     limit: int = 100,
+    user_id: Optional[uuid.UUID] = None,
 ):
-    """list journals for the current user"""
+    """
+    list journals.
+    - students can only list their own journals.
+    - supervisors/convenors can list all journals or filter by a specific user_id.
+    """
     repo = JournalRepository(db)
-    journals = repo.list_by_student(student_id=current_user.id, skip=skip, limit=limit)
+    
+    query_user_id = None
+    if current_user.role == "student":
+        query_user_id = current_user.id
+    elif current_user.role in ["supervisor", "convenor"]:
+        query_user_id = user_id
+    else:
+        # Should not happen with proper role setup, but as a safeguard
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You do not have permission to access this resource.")
+
+    journals = repo.list_journals(student_id=query_user_id, skip=skip, limit=limit)
     return journals
 
 

@@ -80,14 +80,22 @@ class JournalRepository:
         self.db.refresh(db_journal)
         return db_journal
 
-    def list_by_student(self, student_id: uuid.UUID, skip: int = 0, limit: int = 100) -> List[models.Journal]:
-        """list journals for a specific student"""
-        return self.db.query(models.Journal).options(
+    def list_journals(self, student_id: Optional[uuid.UUID] = None, skip: int = 0, limit: int = 100) -> List[models.Journal]:
+        """
+        list journals.
+        if student_id is provided, filter by that student.
+        otherwise, return all journals.
+        """
+        query = self.db.query(models.Journal).options(
             joinedload(models.Journal.consultation),
             joinedload(models.Journal.skills),
             joinedload(models.Journal.competencies_unsat),
             joinedload(models.Journal.custom_qas)
-        ).filter(models.Journal.student_id == student_id).offset(skip).limit(limit).all()
+        )
+        if student_id:
+            query = query.filter(models.Journal.student_id == student_id)
+        
+        return query.offset(skip).limit(limit).all()
 
     def update(self, journal: models.Journal, journal_in: schemas.JournalUpdate) -> models.Journal:
         """update a journal (drafts only)"""
