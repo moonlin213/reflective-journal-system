@@ -1,3 +1,4 @@
+import uuid
 from pydantic import BaseModel, EmailStr, Field
 
 from .user import UserCreate, UserRead
@@ -16,6 +17,11 @@ class AuthTokens(BaseModel):
     access_token: str
     refresh_token: str
     token_type: str = "bearer"
+
+
+class LoginResponse(AuthTokens):
+    user_id: uuid.UUID
+    role: str
 
 
 class TokenPayload(BaseModel):

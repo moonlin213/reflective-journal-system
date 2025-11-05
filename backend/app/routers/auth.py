@@ -24,7 +24,7 @@ def register(user_in: schemas.RegisterRequest, db: Session = Depends(get_db)):
     return user
 
 
-@router.post("/login", response_model=schemas.AuthTokens)
+@router.post("/login", response_model=schemas.LoginResponse)
 def login(db: Session = Depends(get_db), form_data: OAuth2PasswordRequestForm = Depends()):
     """login user and return tokens"""
     user_repo = UserRepository(db)
@@ -39,7 +39,12 @@ def login(db: Session = Depends(get_db), form_data: OAuth2PasswordRequestForm = 
     access_token_data = {"sub": user.email, "role": user.role}
     access_token = create_access_token(access_token_data)
     # in a real app, you'd create and store a refresh token
-    return schemas.AuthTokens(access_token=access_token, refresh_token=access_token)
+    return schemas.LoginResponse(
+        access_token=access_token,
+        refresh_token=access_token,
+        user_id=user.id,
+        role=user.role,
+    )
 
 
 @router.post("/refresh", response_model=schemas.AuthTokens)

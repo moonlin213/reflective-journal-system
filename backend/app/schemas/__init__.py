@@ -1,5 +1,5 @@
 from .user import UserBase, UserCreate, UserRead, UserRoleUpdate
-from .auth import RegisterRequest, LoginRequest, AuthTokens, TokenPayload
+from .auth import RegisterRequest, LoginRequest, AuthTokens, TokenPayload, LoginResponse
 from .analytics import AnalyticsOverview
 from .dicts import DictCourse, DictClinic, DictVisitType, DictPcConsultType, DictPcCompetency
 from .consultation import ConsultationBase, ConsultationCreate, ConsultationRead, ConsultationUpdate
