@@ -72,19 +72,21 @@ PC_CONSULT_TYPES = [
 ]
 
 PC_COMPETENCIES = [
-    {"code": "PAT_HIST", "label": "Patient History", "course_code": "OPTM8522"},
-    {"code": "EXAM_SKILLS", "label": "Examination Skills", "course_code": "OPTM8522"},
-    {"code": "DIAG_SKILLS", "label": "Diagnostic Skills", "course_code": "OPTM8522"},
-    {"code": "MGMT_SKILLS", "label": "Management Skills", "course_code": "OPTM8522"},
-    {"code": "COMM_SKILLS", "label": "Communication Skills", "course_code": "OPTM8522"},
-    {"code": "EVIDENCE_PRAC", "label": "Evidence-Based Practice", "course_code": "OPTM8522"},
-    {"code": "PROFESSIONALISM", "label": "Professionalism", "course_code": "OPTM8522"},
-    {"code": "SAFETY_PRAC", "label": "Safe Practice", "course_code": "OPTM8522"},
-    {"code": "COLLAB_LEARNING", "label": "Collaborative Learning", "course_code": "OPTM8522"},
-    {"code": "CULT_SENSITIVITY", "label": "Cultural Sensitivity", "course_code": "OPTM8522"},
-    {"code": "SELF_REFLECTION", "label": "Self-Reflection", "course_code": "OPTM8522"},
-    {"code": "ETHICAL_RESP", "label": "Ethical Responsibility", "course_code": "OPTM8522"},
-    {"code": "TIME_MGMT", "label": "Time Management", "course_code": "OPTM8522"},
+    {"code": "history_taking", "label": "History Taking", "course_code": "OPTM8522"},
+    {"code": "entrance_test", "label": "Entrance Test", "course_code": "OPTM8522"},
+    {"code": "refraction", "label": "Refraction", "course_code": "OPTM8522"},
+    {"code": "bv_accommodation", "label": "BV & Accommodation", "course_code": "OPTM8522"},
+    {"code": "anterior_eye", "label": "Anterior Eye", "course_code": "OPTM8522"},
+    {"code": "posterior_eye", "label": "Posterior Eye", "course_code": "OPTM8522"},
+    {"code": "intraocular_pressure", "label": "Intraocular Pressure", "course_code": "OPTM8522"},
+    {"code": "perimetry", "label": "Perimetry", "course_code": "OPTM8522"},
+    {"code": "ocular_imaging", "label": "Ocular Imaging", "course_code": "OPTM8522"},
+    {"code": "case_analysis", "label": "Case Analysis", "course_code": "OPTM8522"},
+    {"code": "plan_of_action", "label": "Plan of Action", "course_code": "OPTM8522"},
+    {"code": "dispensing_advice", "label": "Dispensing Advice", "course_code": "OPTM8522"},
+    {"code": "time_management", "label": "Time Management", "course_code": "OPTM8522"},
+    {"code": "professionalism", "label": "Professionalism", "course_code": "OPTM8522"},
+    {"code": "none", "label": "None", "course_code": "OPTM8522"},
 ]
 
 # sample users

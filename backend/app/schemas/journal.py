@@ -6,6 +6,15 @@ from datetime import datetime
 from .consultation import ConsultationCreate, ConsultationRead
 
 
+class PcCompetencyRead(BaseModel):
+    id: int
+    code: str
+    label: str
+
+    class Config:
+        from_attributes = True
+
+
 class JournalSkillRead(BaseModel):
     skill_id: int
     position: int
@@ -39,8 +48,19 @@ class JournalExtrasCreate(BaseModel):
     pc_competency_unsat_ids: Optional[List[int]] = []
 
 
+class JournalCustomQARead(BaseModel):
+    id: uuid.UUID
+    section_code: str
+    question: str
+    answer: str
+    order: int
+
+    class Config:
+        from_attributes = True
+
+
 class JournalCustomQACreate(BaseModel):
-    section: str
+    section_code: str
     question: str
     answer: str
     order: int
@@ -115,9 +135,9 @@ class JournalRead(BaseModel):
     
     consultation: Optional[ConsultationRead] = None
     skills: List[JournalSkillRead] = []
-    # competencies_unsat: List[...] # Needs a schema
+    competencies_unsat: List[PcCompetencyRead] = []
     supervisor_reflection: Optional[JournalSupervisorReflectionRead] = None
-    # custom_qas: List[...] # Needs a schema
+    custom_qas: List[JournalCustomQARead] = []
 
     class Config:
         from_attributes = True

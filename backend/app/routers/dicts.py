@@ -26,3 +26,9 @@ def list_visit_types(db: Session = Depends(get_db)):
     return repo.list_visit_types()
 
 
+@router.get("/pc_competencies", response_model=list[schemas.DictPcCompetency])
+def list_pc_competencies(db: Session = Depends(get_db)):
+    repo = DictRepository(db)
+    return repo.list_pc_competencies()
+
+

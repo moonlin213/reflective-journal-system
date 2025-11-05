@@ -2,6 +2,7 @@ from pydantic import BaseModel
 
 
 class DictBase(BaseModel):
+    id: int
     code: str
     label: str
     label_zh: str | None = None

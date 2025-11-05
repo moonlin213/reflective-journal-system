@@ -13,7 +13,12 @@ class JournalRepository:
 
     def get_by_id(self, journal_id: uuid.UUID,_preloads: List[str] = []) -> Optional[models.Journal]:
         """get a journal by id with optional relationship preloads"""
-        query = self.db.query(models.Journal)
+        query = self.db.query(models.Journal).options(
+            joinedload(models.Journal.consultation),
+            joinedload(models.Journal.skills),
+            joinedload(models.Journal.competencies_unsat),
+            joinedload(models.Journal.custom_qas)
+        )
         for preload in _preloads:
             query = query.options(joinedload(preload))
         return query.filter(models.Journal.id == journal_id).first()
@@ -62,13 +67,27 @@ class JournalRepository:
             competencies = self.db.query(models.DictPcCompetency).filter(models.DictPcCompetency.id.in_(journal_in.extras.pc_competency_unsat_ids)).all()
             db_journal.competencies_unsat.extend(competencies)
 
+        # 4. Handle 1:N Custom QAs
+        if journal_in.custom_qas:
+            for qa_in in journal_in.custom_qas:
+                db_qa = models.JournalCustomQA(
+                    journal_id=db_journal.id,
+                    **qa_in.model_dump()
+                )
+                self.db.add(db_qa)
+
         self.db.commit()
         self.db.refresh(db_journal)
         return db_journal
 
     def list_by_student(self, student_id: uuid.UUID, skip: int = 0, limit: int = 100) -> List[models.Journal]:
         """list journals for a specific student"""
-        return self.db.query(models.Journal).filter(models.Journal.student_id == student_id).offset(skip).limit(limit).all()
+        return self.db.query(models.Journal).options(
+            joinedload(models.Journal.consultation),
+            joinedload(models.Journal.skills),
+            joinedload(models.Journal.competencies_unsat),
+            joinedload(models.Journal.custom_qas)
+        ).filter(models.Journal.student_id == student_id).offset(skip).limit(limit).all()
 
     def update(self, journal: models.Journal, journal_in: schemas.JournalUpdate) -> models.Journal:
         """update a journal (drafts only)"""

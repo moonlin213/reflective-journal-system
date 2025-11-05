@@ -16,3 +16,6 @@ class DictRepository:
     def list_visit_types(self) -> list[models.DictVisitType]:
         return self.db.query(models.DictVisitType).all()
 
+    def list_pc_competencies(self) -> list[models.DictPcCompetency]:
+        return self.db.query(models.DictPcCompetency).all()
+
