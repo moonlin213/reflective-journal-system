@@ -8,7 +8,9 @@ export const JournalCard = ({ number }) => {
 			<Card.Body gap="2">
 				<Card.Title mt="2">Journal {number}</Card.Title>
 				<Card.Description>
-					This is a brief description of the journal entry.
+					<p>Course Code: </p>
+					<p>Submission Time: </p>
+					<p>Last Modified Time: </p>
 				</Card.Description>
 			</Card.Body>
 			<Card.Footer justifyContent="flex-start" gap="2">
