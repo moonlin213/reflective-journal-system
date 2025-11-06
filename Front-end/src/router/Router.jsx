@@ -13,7 +13,8 @@ export const Router = () => {
     <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/create" element={<Create />} />
-        <Route path="/details" element={<Details />} />
+        {/* <Route path="/details" element={<Details />} /> */}
+        <Route path="/details/:journalId" element={<Details />} />
         <Route path="/student" element={<Student />} />
         <Route path="/supervisor" element={<Supervisor />} />
         <Route path="/convenor" element={<Convenor />} />

@@ -47,15 +47,15 @@ export default function Student() {
     ) : (
       <VStack align="start" spacing={2} p={4} borderRadius="md">
         <Text fontSize="2xl" fontWeight="bold">
-          Student Name: {userRole}
+          {/* Student Name: {userRole} */}
+          Student Name: Name
         </Text>
         <Text fontSize="md" color="gray.600">
-          Student email: {userEmail}
+          {/* Student email: {userEmail} */}
+          Student email: student123@abc.com
         </Text>
       </VStack>
     );
-
-
 
   return (
     <PageLayout>

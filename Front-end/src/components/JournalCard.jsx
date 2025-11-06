@@ -14,7 +14,7 @@ export const JournalCard = ({ number }) => {
 				</Card.Description>
 			</Card.Body>
 			<Card.Footer justifyContent="flex-start" gap="2">
-				<MyButton as={NavLink} to="/details" variant="solid">
+				<MyButton as={NavLink} to={`/details/${number}`} variant="solid">
 					View Details
 				</MyButton>
 				<MyButton variant="subtle">View Feedback</MyButton>
