@@ -1,35 +1,34 @@
-import { createContext, useContext, useEffect, useState } from 'react'
-import axios from 'axios'
+import { createContext, useContext, useEffect, useState } from "react"
+import axios from "axios"
 
 const API_URL = import.meta.env.VITE_API_URL
 
 const DataContext = createContext()
 
 export const DataProvider = ({ children }) => {
-	const [courses, setCourses] = useState([])
-	const [consultationTypes, setConsultationTypes] = useState([])
-	const [competencies, setCompetencies] = useState([])
+	const [clinics, setClinics] = useState([])
+	const [visitTypes, setVisitTypes] = useState([])
+	const [pcCompetencies, setPcCompetencies] = useState([])
 
-	const [loading, setLoading] = useState(true)
-
-	useEffect(() => {
+	const fetchData = (endpoint, setter) => {
 		axios
-			.get(`${API_URL}/dicts/courses`)
+			.get(`${API_URL}/dicts/${endpoint}`)
 			.then((res) => {
-				setCourses(res.data)
-				console.log('Courses fetched:', res.data)
+				setter(res.data)
+				console.log(`${endpoint} fetched:`, res.data)
 			})
 			.catch((err) => {
-				console.error(
-					'Failed to fetch courses:',
-					err.response?.data || err.message
-				)
+				console.error(`Failed to fetch ${endpoint}:`, err.response?.data || err.message)
 			})
+	}
+
+	useEffect(() => {
+		fetchData("clinics", setClinics)
+		fetchData("visit_types", setVisitTypes)
+		fetchData("pc_competencies", setPcCompetencies)
 	}, [])
 
-	return (
-		<DataContext.Provider value={{ courses }}>{children}</DataContext.Provider>
-	)
+	return <DataContext.Provider value={{ clinics, visitTypes, pcCompetencies }}>{children}</DataContext.Provider>
 }
 
 export const useData = () => useContext(DataContext)

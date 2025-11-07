@@ -20,6 +20,7 @@ export default function UserManagement() {
 			})
 			.then((res) => {
 				setUsers(res.data)
+				console.log("Fetched users:", res.data)
 			})
 			.catch((err) => {
 				console.error("Failed to fetch users:", err.response?.data || err.message)
@@ -73,7 +74,9 @@ export default function UserManagement() {
 	return (
 		<PageLayout>
 			<MyHeading my={4}>Manage All Users</MyHeading>
-			<MyButton onClick={handleCreateUser}>Create New User</MyButton>
+			<MyButton onClick={handleCreateUser} my={4}>
+				Create New User
+			</MyButton>
 			<Table.ScrollArea height="60vh">
 				<Table.Root variant={"outline"}>
 					<Table.Header>

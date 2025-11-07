@@ -1,95 +1,96 @@
-import { useState, useRef, useEffect } from "react"
-import {
-	Heading,
-	Field,
-	HStack,
-	NativeSelect,
-	Input,
-	Checkbox,
-	Textarea,
-	CheckboxGroup,
-	SimpleGrid,
-	Text,
-	Flex,
-} from "@chakra-ui/react"
+import { useState, useEffect } from "react"
+import { Heading, Field, Fieldset, Stack, HStack, Text, Flex } from "@chakra-ui/react"
 import DatePicker from "react-date-picker"
 import TimePicker from "react-time-picker"
+import { useNavigate } from "react-router"
 import { PageLayout } from "../themes/PageLayout"
 import { MyButton } from "../components/Button"
-import { FaMicrophone, FaStop } from "react-icons/fa"
 import { useData } from "../contexts/DataContext"
-import { CourseFormMap } from "../constants/Courses"
+import { courseGroupLabels } from "../constants/Courses"
+import { MySelect } from "../components/Select"
+import { MyInputField } from "../components/InputField"
+import { consultationTypesPC, consultationTypesCL } from "../constants/ConsultationTypes"
+import { MyCheckboxGroup } from "../components/Checkbox"
+import { MyTextareaField } from "../components/TextareaField"
 
 export default function Create() {
-	const competencyOptions = [
-		"History Taking",
-		"Entrance Test",
-		"Refraction",
-		"BV & Accommodation",
-		"Anterior Eye",
-		"Posterior Eye",
-		"Intraocular Pressure",
-		"Perimetry",
-		"Ocular Imaging",
-		"Case Analysis",
-		"Plan of Action",
-		"Dispensing Advice",
-		"Time Management",
-		"Professionalism",
-		"None",
-	]
+	const [course, setCourse] = useState(courseGroupLabels.primaryCare)
 
-	const { courses } = useData()
-	const coursesGroupLabels = {
-		primaryCare: "OPTM8512/8522",
-		contactLens: "OPTM8521",
-	}
-	const primaryCareCourses = courses.filter((c) => CourseFormMap[c.code] === "primaryCare")
-	const contactLensCourses = courses.filter((c) => CourseFormMap[c.code] === "contactLens")
-	const [course, setCourse] = useState(primaryCareCourses[0].code)
+	const { pcCompetencies } = useData()
 
 	const [date, setDate] = useState(new Date())
 	const [time, setTime] = useState("09:00")
 
-	const [type, setType] = useState("")
-	const [otherText, setOtherText] = useState("")
+	const [patientID, setPatientID] = useState("")
+	const [patientInitials, setPatientInitials] = useState("")
+	const [patientAge, setPatientAge] = useState("")
 
-	const [recording, setRecording] = useState(false)
-	const [audioURL, setAudioURL] = useState(null)
-	const mediaRecorderRef = useRef(null)
-	const chunksRef = useRef([])
+	const [pcType, setPCType] = useState("")
+	const [otherPCText, setOtherPCText] = useState("")
+	const [clType, setCLType] = useState("")
+	const [otherCLText, setOtherCLText] = useState("")
 
-	const handleChange = (e) => {
-		const value = e.target.value
-		setType(value)
-		if (value !== "7") {
-			setOtherText("")
+	const [pcCompetenciesSelected, setPCCompetenciesSelected] = useState([])
+	const [clCompetenciesSelected, setCLCompetenciesSelected] = useState([])
+
+	const [caseSummary, setCaseSummary] = useState("")
+	const [strengths, setStrengths] = useState("")
+	const [improvements, setImprovements] = useState("")
+
+	const [consultationID, setConsultationID] = useState(null)
+
+	const navigate = useNavigate()
+
+	const handleConsultationID = () => {
+		const [hours, minutes] = time.split(":").map(Number)
+
+		const combinedDateTime = new Date(date)
+		combinedDateTime.setHours(hours)
+		combinedDateTime.setMinutes(minutes)
+		combinedDateTime.setSeconds(0)
+		combinedDateTime.setMilliseconds(0)
+
+		const newConsultationID = combinedDateTime.getTime()
+		setConsultationID(newConsultationID)
+
+		console.log("Generated Consultation ID:", consultationID)
+	}
+
+	const handleSelectPCType = (value) => {
+		setPCType(value)
+		if (value !== "4") {
+			setOtherPCText("")
 		}
 	}
 
-	const startRecording = async () => {
-		const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-		const mediaRecorder = new MediaRecorder(stream)
-		mediaRecorderRef.current = mediaRecorder
-		chunksRef.current = []
-
-		mediaRecorder.ondataavailable = (e) => chunksRef.current.push(e.data)
-		mediaRecorder.onstop = () => {
-			const blob = new Blob(chunksRef.current, { type: "audio/webm" })
-			setAudioURL(URL.createObjectURL(blob))
+	const handleSelectCLType = (value) => {
+		setCLType(value)
+		if (value !== "4") {
+			setOtherCLText("")
 		}
-
-		mediaRecorder.start()
-		setRecording(true)
-	}
-
-	const stopRecording = () => {
-		mediaRecorderRef.current.stop()
-		setRecording(false)
 	}
 
 	const handleSubmit = () => {
+		/* 		const newJournal = {
+			course,
+			date,
+			time,
+			patientID,
+			patientInitials,
+			patientAge,
+			consultationID,
+			pcType: pcType === "4" ? otherPCText : pcType,
+			clType: clType === "4" ? otherCLText : clType,
+			pcCompetenciesSelected,
+			clCompetenciesSelected,
+			caseSummary,
+			strengths,
+			improvements,
+		}
+		localStorage.setItem("journalData", JSON.stringify(newJournal))
+		console.log("Submitting Journal:", newJournal) */
 		alert("Form submitted!")
+		navigate("/details")
 	}
 
 	useEffect(() => {
@@ -103,137 +104,162 @@ export default function Create() {
 			</Heading>
 			<HStack spacing={4}>
 				<MyButton
-					variant={CourseFormMap[course] === "primaryCare" ? "solid" : "outline"}
-					onClick={() => setCourse(primaryCareCourses[0].code)}
+					variant={course === "OPTM8512/8522" ? "solid" : "outline"}
+					onClick={() => setCourse(courseGroupLabels.primaryCare)}
 				>
-					{coursesGroupLabels.primaryCare}
+					{courseGroupLabels.primaryCare}
 				</MyButton>
 				<MyButton
-					variant={CourseFormMap[course] === "contactLens" ? "solid" : "outline"}
-					onClick={() => setCourse(contactLensCourses[0].code)}
+					variant={course === "OPTM8521" ? "solid" : "outline"}
+					onClick={() => setCourse(courseGroupLabels.contactLens)}
 				>
-					{coursesGroupLabels.contactLens}
+					{courseGroupLabels.contactLens}
 				</MyButton>
 			</HStack>
 			<Field.Root my={2} colorPalette="gray.950">
 				<HStack>
-					<Field.Label color="gray.950">Consultation Date</Field.Label>
-					<DatePicker onChange={setDate} value={date} format="dd-MM-yyyy" clearIcon={null} />
-					<TimePicker onChange={setTime} value={time} clearIcon={null} disableClock={true} />
-				</HStack>
-				<Field.HelperText color="gray.950">Select the date of your consultation.</Field.HelperText>
-			</Field.Root>
-			<Field.Root my={2} colorPalette="gray.950">
-				<HStack>
-					<Field.Label color="gray.950" w="150px">
-						Patient ID Number
+					<Field.Label color="gray.950" fontSize="lg">
+						Consultation Date and Time
 					</Field.Label>
-					<Input placeholder="Enter patient ID number" />
+					<DatePicker onChange={setDate} value={date} format="dd-MM-yyyy" clearIcon={null} />
+					<TimePicker
+						onChange={(value) => {
+							setTime(value)
+							handleConsultationID()
+						}}
+						value={time}
+						clearIcon={null}
+						disableClock={true}
+						openClockOnFocus={true}
+						shouldOpenClock={({ reason }) => reason === "focus"}
+					/>
 				</HStack>
+				<Field.HelperText color="gray.950" fontSize="sm">
+					Select the date time of your consultation.
+				</Field.HelperText>
 			</Field.Root>
-			{CourseFormMap[course] === "primaryCare" && (
+			<Fieldset.Root size="xl">
+				<Stack>
+					<Fieldset.Legend fontSize="xl">Patient Information</Fieldset.Legend>
+					<Fieldset.HelperText color="gray.950">Please provide the following patient details.</Fieldset.HelperText>
+				</Stack>
+				<Fieldset.Content>
+					<HStack>
+						<MyInputField
+							label="Patient ID"
+							placeholder="Enter patient ID"
+							value={patientID}
+							onChange={(e) => setPatientID(e.target.value)}
+						/>
+						<MyInputField
+							label="Patient Initials"
+							placeholder="Enter patient initials"
+							value={patientInitials}
+							onChange={(e) => setPatientInitials(e.target.value)}
+						/>
+						<MyInputField
+							label="Patient Age"
+							placeholder="Enter patient age"
+							value={patientAge}
+							onChange={(e) => setPatientAge(e.target.value)}
+						/>
+					</HStack>
+				</Fieldset.Content>
+			</Fieldset.Root>
+
+			{course === "OPTM8512/8522" && (
 				<>
 					<Field.Root my={2} colorPalette="gray.950">
-						<HStack>
-							<Field.Label color="gray.950" w="150px">
+						<Flex w="45%">
+							<Field.Label color="gray.950" fontSize="lg" whiteSpace="nowrap" mr={2}>
 								Consulation Type
 							</Field.Label>
-							<NativeSelect.Root>
-								<NativeSelect.Field value={type} onChange={handleChange} placeholder="Select consultation type">
-									<option value="1">Laser screening</option>
-									<option value="2">Full Dilated</option>
-									<option value="3">Full Undilated</option>
-									<option value="4">DFE</option>
-									<option value="5">VF</option>
-									<option value="6">DFE & VF</option>
-									<option value="7">Other</option>
-								</NativeSelect.Field>
-								<NativeSelect.Indicator />
-							</NativeSelect.Root>
-						</HStack>
+							<MySelect
+								options={consultationTypesPC}
+								value={pcType}
+								onChange={handleSelectPCType}
+								useKeyValuePairs={true}
+								placeholder="Select consultation type"
+							/>
+						</Flex>
 					</Field.Root>
-					{type === "7" && (
-						<Field.Root my={2} colorPalette="gray.950">
-							<HStack>
-								<Field.Label w="60" color="gray.950">
-									Please specify
-								</Field.Label>
-								<Input
-									value={otherText}
-									onChange={(e) => setOtherText(e.target.value)}
-									placeholder="Specify other consultation type"
-								/>
-							</HStack>
-						</Field.Root>
+					{pcType === consultationTypesPC.length - 1 && (
+						<MyInputField
+							label="Please specify"
+							placeholder="Specify other consultation type"
+							value={otherPCText}
+							onChange={(e) => setOtherPCText(e.target.value)}
+						/>
 					)}
-					<Text>Competency Student Self-Assessment, Cross (X) all boxes you considerd Unsatisfactory</Text>
-					<CheckboxGroup>
-						<SimpleGrid columns={5} spacing={4} gap={2}>
-							{competencyOptions.map((option) => (
-								<Checkbox.Root key={option} value={option}>
-									<Checkbox.HiddenInput />
-									<Checkbox.Control />
-									<Checkbox.Label>{option}</Checkbox.Label>
-								</Checkbox.Root>
-							))}
-						</SimpleGrid>
-					</CheckboxGroup>
+
+					<Text fontSize="xl">
+						Competency Student Self-Assessment, Cross (X) all boxes you considerd Unsatisfactory
+					</Text>
+					<MyCheckboxGroup
+						options={pcCompetencies}
+						checkedValues={pcCompetenciesSelected}
+						onChange={(value) => {
+							setPCCompetenciesSelected(value)
+							console.log(value)
+						}}
+						column={5}
+					/>
 				</>
 			)}
-			{CourseFormMap[course] === "contactLens" && (
+			{course === "OPTM8521" && (
 				<>
 					<Field.Root my={2} colorPalette="gray.950">
-						<HStack>
-							<Field.Label color="gray.950" w="150px">
+						<Flex w="45%">
+							<Field.Label color="gray.950" fontSize="lg" whiteSpace="nowrap" mr={2}>
 								Consulation Type
 							</Field.Label>
-							<NativeSelect.Root>
-								<NativeSelect.Field value={type} onChange={handleChange} placeholder="Select consultation type">
-									<option value="1">Contact Lens Initial Assessment (no fit)</option>
-									<option value="2">Contact Lens Initial Assessment and Initial Fit</option>
-									<option value="3">Contact Lens Delivery</option>
-									<option value="4">Contact Lens Aftercare</option>
-									<option value="5">Contact Lens Teach</option>
-									<option value="6">Other</option>
-								</NativeSelect.Field>
-								<NativeSelect.Indicator />
-							</NativeSelect.Root>
-						</HStack>
+							<MySelect
+								options={consultationTypesCL}
+								value={clType}
+								onChange={handleSelectCLType}
+								useKeyValuePairs={true}
+								placeholder="Select consultation type"
+							/>
+						</Flex>
 					</Field.Root>
-					{type === "6" && (
-						<Field.Root my={2} colorPalette="gray.950">
-							<HStack>
-								<Field.Label w="60" color="gray.950">
-									Please specify
-								</Field.Label>
-								<Input
-									value={otherText}
-									onChange={(e) => setOtherText(e.target.value)}
-									placeholder="Specify other consultation type"
-								/>
-							</HStack>
-						</Field.Root>
+					{clType === consultationTypesCL.length - 1 && (
+						<MyInputField
+							label="Please specify"
+							placeholder="Specify other consultation type"
+							value={otherCLText}
+							onChange={(e) => setOtherCLText(e.target.value)}
+						/>
 					)}
+					<Text fontSize="xl">
+						Competency Student Self-Assessment, Cross (X) all boxes you considerd Unsatisfactory
+					</Text>
+					<MyCheckboxGroup
+						options={pcCompetencies}
+						checkedValues={clCompetenciesSelected}
+						onChange={setCLCompetenciesSelected}
+						column={5}
+					/>
 				</>
 			)}
-			<Field.Root my={2} colorPalette="gray.950">
-				<Field.Label color="gray.950">Case Summary</Field.Label>
-				<Field.HelperText color="gray.950">Must include case analysis, and patient management</Field.HelperText>
-				<Textarea placeholder="Click here to enter text" />
-			</Field.Root>
-			<Field.Root my={2} colorPalette="gray.950">
-				<Field.Label color="gray.950">What I did well</Field.Label>
-				<Textarea placeholder="Click here to enter text" />
-			</Field.Root>
-			<Field.Root my={2} colorPalette="gray.950">
-				<Field.Label color="gray.950">What I could improve on</Field.Label>
-				<Textarea placeholder="Click here to enter text" />
-			</Field.Root>
+			<MyTextareaField
+				label="Case Summary"
+				helperText="Must include case analysis, and patient management"
+				placeholder="Click here to enter text"
+				onChange={(value) => setCaseSummary(value)}
+			/>
+			<MyTextareaField
+				label="What I did well"
+				placeholder="Click here to enter text"
+				onChange={(value) => setStrengths(value)}
+			/>
+			<MyTextareaField
+				label="What I could improve on"
+				placeholder="Click here to enter text"
+				onChange={(value) => setImprovements(value)}
+			/>
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.Label color="gray.950">AI Generation</Field.Label>
-				<MyButton colorPalette="gray.950" variant="outline">
-					Generate AI prompts
-				</MyButton>
+				<MyButton variant="outline">Generate AI prompts</MyButton>
 			</Field.Root>
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.Label color="gray.950">Supervisor Feedback</Field.Label>
@@ -241,20 +267,7 @@ export default function Create() {
 				<Text textStyle="sm">Feedback will be provided by your supervisor after submission.</Text>
 			</Field.Root>
 			<Flex justify="flex-end" gap={2}>
-				<HStack spacing={4}>
-					{!recording ? (
-						<MyButton colorPalette="gray.950" onClick={startRecording}>
-							<FaMicrophone />
-							Start Recording
-						</MyButton>
-					) : (
-						<MyButton colorPalette="red" onClick={stopRecording}>
-							<FaStop />
-							Stop Recording
-						</MyButton>
-					)}
-					{audioURL && <audio controls src={audioURL} />}
-				</HStack>
+				<HStack spacing={4}></HStack>
 				<MyButton onClick={handleSubmit}>Submit Journal</MyButton>
 			</Flex>
 		</PageLayout>
