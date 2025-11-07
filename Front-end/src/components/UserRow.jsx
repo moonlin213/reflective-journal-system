@@ -26,6 +26,7 @@ export const UserRow = ({ user, onDelete, onEdit }) => {
 								setIsEdit(false)
 							}
 						}}
+						placeholder="Select role"
 					/>
 				) : (
 					user.role
