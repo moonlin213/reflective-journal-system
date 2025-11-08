@@ -5,6 +5,7 @@ import { PageLayout } from "../themes/PageLayout"
 import { MyHeading } from "../components/Heading"
 import { UserRow } from "../components/UserRow"
 import { MyButton } from "../components/Button"
+import { MyDialog } from "../components/Dialog"
 
 export default function UserManagement() {
 	const [users, setUsers] = useState([])

@@ -11,7 +11,7 @@ const AuthProvider = ({ children }) => {
 		try {
 			const decoded = jwtDecode(token)
 			setRole(decoded.role)
-			// console.log("Decoded token:", decoded)
+			console.log("Decoded token:", decoded)
 		} catch (error) {
 			console.error("Failed to decode token:", error)
 			logout()

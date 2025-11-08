@@ -1,11 +1,20 @@
 import { Checkbox, CheckboxGroup, SimpleGrid } from "@chakra-ui/react"
 
-export const MyCheckboxGroup = ({ options, checkedValues, onChange, column }) => {
+export const MyCheckbox = ({ options, selected, setSelected, column }) => {
+	const handleCheckedChange = (id, checked) => {
+		setSelected((prev) => (checked ? [...prev, id] : prev.filter((x) => x !== id)))
+	}
+
 	return (
-		<CheckboxGroup checked={checkedValues} onCheckedChange={onChange}>
-			<SimpleGrid columns={column} gap={2}>
+		<CheckboxGroup>
+			<SimpleGrid columns={column} gap={2} mt={2}>
 				{options.map((option) => (
-					<Checkbox.Root key={option.code} value={option.id}>
+					<Checkbox.Root
+						key={option.id}
+						value={option.id}
+						checked={selected.includes(option.id)}
+						onCheckedChange={(e) => handleCheckedChange(option.id, !!e.checked)}
+					>
 						<Checkbox.HiddenInput />
 						<Checkbox.Control />
 						<Checkbox.Label>{option.label}</Checkbox.Label>

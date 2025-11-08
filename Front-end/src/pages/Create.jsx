@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { Heading, Field, Fieldset, Stack, HStack, Text, Flex } from "@chakra-ui/react"
+import { Heading, Field, Fieldset, Stack, HStack, Text, Flex, StackSeparator } from "@chakra-ui/react"
 import DatePicker from "react-date-picker"
 import TimePicker from "react-time-picker"
 import { useNavigate } from "react-router"
@@ -9,9 +9,19 @@ import { useData } from "../contexts/DataContext"
 import { courseGroupLabels } from "../constants/Courses"
 import { MySelect } from "../components/Select"
 import { MyInputField } from "../components/InputField"
-import { consultationTypesPC, consultationTypesCL } from "../constants/ConsultationTypes"
-import { MyCheckboxGroup } from "../components/Checkbox"
+import { pcConsultationTypes, clConsultationTypes } from "../constants/ConsultationTypes"
+import { MyCheckbox } from "../components/Checkbox"
 import { MyTextareaField } from "../components/TextareaField"
+import { clCompetencies } from "../constants/Competencies"
+import { specialTechniques } from "../constants/SpecialTechniques"
+import {
+	RefractiveErrors,
+	BinocularVisionAnomalies,
+	AnteriorSegmentDiseases,
+	PosteriorSegmentDiseases,
+	NoneCondition,
+} from "../constants/Conditions"
+import { contactLensesTypes } from "../constants/ContactLensesTypes"
 
 export default function Create() {
 	const [course, setCourse] = useState(courseGroupLabels.primaryCare)
@@ -30,8 +40,12 @@ export default function Create() {
 	const [clType, setCLType] = useState("")
 	const [otherCLText, setOtherCLText] = useState("")
 
-	const [pcCompetenciesSelected, setPCCompetenciesSelected] = useState([])
-	const [clCompetenciesSelected, setCLCompetenciesSelected] = useState([])
+	const [selectedPCCompetencies, setSelectedPCCompetencies] = useState([])
+	const [selectedCLCompetencies, setSelectedCLCompetencies] = useState([])
+
+	const [selectedTechniques, setSelectedTechniques] = useState([])
+	const [selectedConditions, setSelectedConditions] = useState([])
+	const [selectedCLTypes, setSelectedCLTypes] = useState([])
 
 	const [caseSummary, setCaseSummary] = useState("")
 	const [strengths, setStrengths] = useState("")
@@ -71,7 +85,8 @@ export default function Create() {
 	}
 
 	const handleSubmit = () => {
-		/* 		const newJournal = {
+		const journalId = 1
+		const newJournal = {
 			course,
 			date,
 			time,
@@ -88,9 +103,9 @@ export default function Create() {
 			improvements,
 		}
 		localStorage.setItem("journalData", JSON.stringify(newJournal))
-		console.log("Submitting Journal:", newJournal) */
+		console.log("Submitting Journal:", newJournal)
 		alert("Form submitted!")
-		navigate("/details")
+		navigate(`/details/${journalId}`)
 	}
 
 	useEffect(() => {
@@ -175,7 +190,7 @@ export default function Create() {
 								Consulation Type
 							</Field.Label>
 							<MySelect
-								options={consultationTypesPC}
+								options={pcConsultationTypes}
 								value={pcType}
 								onChange={handleSelectPCType}
 								useKeyValuePairs={true}
@@ -183,7 +198,7 @@ export default function Create() {
 							/>
 						</Flex>
 					</Field.Root>
-					{pcType === consultationTypesPC.length - 1 && (
+					{pcType === pcConsultationTypes.length - 1 && (
 						<MyInputField
 							label="Please specify"
 							placeholder="Specify other consultation type"
@@ -192,18 +207,38 @@ export default function Create() {
 						/>
 					)}
 
-					<Text fontSize="xl">
-						Competency Student Self-Assessment, Cross (X) all boxes you considerd Unsatisfactory
-					</Text>
-					<MyCheckboxGroup
+					<Text fontSize="xl">Competency Student Self-Assessment, Tick (✓) all boxes you considerd Unsatisfactory</Text>
+					<MyCheckbox
 						options={pcCompetencies}
-						checkedValues={pcCompetenciesSelected}
-						onChange={(value) => {
-							setPCCompetenciesSelected(value)
-							console.log(value)
-						}}
+						selected={selectedPCCompetencies}
+						setSelected={setSelectedPCCompetencies}
 						column={5}
 					/>
+					<Text>Special Technique conducted</Text>
+					<MyCheckbox
+						options={specialTechniques}
+						selected={selectedTechniques}
+						setSelected={setSelectedTechniques}
+						column={4}
+					/>
+					<Text>Condition in the patient seen</Text>
+					{[
+						RefractiveErrors,
+						BinocularVisionAnomalies,
+						AnteriorSegmentDiseases,
+						PosteriorSegmentDiseases,
+						NoneCondition,
+					].map((group) => (
+						<Stack separator={StackSeparator}>
+							<MyCheckbox
+								options={group}
+								selected={selectedConditions}
+								setSelected={setSelectedConditions}
+								column={3}
+							/>
+						</Stack>
+					))}
+					<Text>Selected IDs: {JSON.stringify(selectedConditions)}</Text>
 				</>
 			)}
 			{course === "OPTM8521" && (
@@ -214,7 +249,7 @@ export default function Create() {
 								Consulation Type
 							</Field.Label>
 							<MySelect
-								options={consultationTypesCL}
+								options={clConsultationTypes}
 								value={clType}
 								onChange={handleSelectCLType}
 								useKeyValuePairs={true}
@@ -222,7 +257,7 @@ export default function Create() {
 							/>
 						</Flex>
 					</Field.Root>
-					{clType === consultationTypesCL.length - 1 && (
+					{clType === clConsultationTypes.length - 1 && (
 						<MyInputField
 							label="Please specify"
 							placeholder="Specify other consultation type"
@@ -233,11 +268,19 @@ export default function Create() {
 					<Text fontSize="xl">
 						Competency Student Self-Assessment, Cross (X) all boxes you considerd Unsatisfactory
 					</Text>
-					<MyCheckboxGroup
-						options={pcCompetencies}
-						checkedValues={clCompetenciesSelected}
-						onChange={setCLCompetenciesSelected}
-						column={5}
+					<MyCheckbox
+						options={clCompetencies}
+						selected={selectedCLCompetencies}
+						setSelected={setSelectedCLCompetencies}
+						column={2}
+					/>
+					<Text>Selected IDs: {JSON.stringify(selectedCLCompetencies)}</Text>
+					<Text>Types of Contact Lenses used</Text>
+					<MyCheckbox
+						options={contactLensesTypes}
+						selected={selectedCLTypes}
+						setSelected={setSelectedCLTypes}
+						column={3}
 					/>
 				</>
 			)}
@@ -268,6 +311,7 @@ export default function Create() {
 			</Field.Root>
 			<Flex justify="flex-end" gap={2}>
 				<HStack spacing={4}></HStack>
+				<MyButton variant="surface">Save</MyButton>
 				<MyButton onClick={handleSubmit}>Submit Journal</MyButton>
 			</Flex>
 		</PageLayout>
