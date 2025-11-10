@@ -1,16 +1,27 @@
 import { useEffect, useState } from "react"
 import axios from "axios"
-import { Table } from "@chakra-ui/react"
+import { Table, Field } from "@chakra-ui/react"
 import { PageLayout } from "../themes/PageLayout"
 import { MyHeading } from "../components/Heading"
 import { UserRow } from "../components/UserRow"
 import { MyButton } from "../components/Button"
 import { MyDialog } from "../components/Dialog"
+import { MyInputField } from "../components/InputField"
+import { PasswordInput } from "../components/ui/password-input"
+import React from "react"
+import { MySelect } from "../components/Select"
+import { Roles } from "../constants/Roles"
 
 export default function UserManagement() {
 	const [users, setUsers] = useState([])
 	const API_URL = import.meta.env.VITE_API_URL
 	const token = localStorage.getItem("token")
+	const [name, setName] = useState("")
+	const [email, setEmail] = useState("")
+	const [password, setPassword] = useState("")
+	const [role, setRole] = useState("student")
+
+	const roleCollections = Object.values(Roles)
 
 	useEffect(() => {
 		axios
@@ -68,16 +79,51 @@ export default function UserManagement() {
 			})
 	}
 
-	const handleCreateUser = () => {
-		alert("User created!")
+	const handleCreateUser = async () => {
+		try {
+			await axios.post(`${API_URL}/auth/register`, {
+				email,
+				display_name: name,
+				password,
+				role,
+			})
+			alert("Create new user success!")
+		} catch (error) {
+			console.error("Create new user failed:", error.response?.data || error.message)
+			alert("Create new user failed!")
+		}
 	}
-
 	return (
 		<PageLayout>
 			<MyHeading my={4}>Manage All Users</MyHeading>
-			<MyButton onClick={handleCreateUser} my={4}>
-				Create New User
-			</MyButton>
+			<MyDialog
+				title="Create New User"
+				confirmText="Create"
+				onConfirm={handleCreateUser}
+				mainContent={
+					<>
+						<MyInputField
+							label="Email"
+							placeholder="me@ad.unsw.edu.au"
+							value={email}
+							onChange={(e) => setEmail(e.target.value)}
+						/>
+						<MyInputField label="Name" placeholder="John Doe" value={name} onChange={(e) => setName(e.target.value)} />
+						<Field.Root>
+							<Field.Label fontSize="lg">Password</Field.Label>
+							<PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} />
+						</Field.Root>
+						<MySelect
+							label="Role"
+							options={roleCollections}
+							value={role}
+							onChange={setRole}
+							placeholder="Select role"
+						/>
+					</>
+				}
+				firstTrigger={<MyButton my={4}>Create New User</MyButton>}
+			/>
 			<Table.ScrollArea height="60vh">
 				<Table.Root variant={"outline"}>
 					<Table.Header>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react"
 import axios from "axios"
-import { Stack, StackSeparator, Field, Input } from "@chakra-ui/react"
+import { Stack, StackSeparator, Field } from "@chakra-ui/react"
 import { useNavigate } from "react-router"
 import { PasswordInput } from "../components/ui/password-input"
 import { MyButton } from "../components/Button"
@@ -51,7 +51,7 @@ export default function Home() {
 				email,
 				display_name: name,
 				password,
-				role: "student",
+				role: "convenor",
 			})
 			alert("Register success!")
 			await handleLogin(true)

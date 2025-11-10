@@ -2,17 +2,18 @@ import { useState, useEffect } from "react"
 import { Heading, Field, Fieldset, Stack, HStack, Text, Flex, StackSeparator } from "@chakra-ui/react"
 import DatePicker from "react-date-picker"
 import TimePicker from "react-time-picker"
+import { v4 } from "uuid"
+import axios from "axios"
 import { useNavigate } from "react-router"
 import { PageLayout } from "../themes/PageLayout"
 import { MyButton } from "../components/Button"
-import { useData } from "../contexts/DataContext"
 import { courseGroupLabels } from "../constants/Courses"
 import { MySelect } from "../components/Select"
 import { MyInputField } from "../components/InputField"
 import { pcConsultationTypes, clConsultationTypes } from "../constants/ConsultationTypes"
 import { MyCheckbox } from "../components/Checkbox"
 import { MyTextareaField } from "../components/TextareaField"
-import { clCompetencies } from "../constants/Competencies"
+import { pcCompetencies, clCompetencies } from "../constants/Competencies"
 import { specialTechniques } from "../constants/SpecialTechniques"
 import {
 	RefractiveErrors,
@@ -24,20 +25,20 @@ import {
 import { contactLensesTypes } from "../constants/ContactLensesTypes"
 
 export default function Create() {
+	const API_URL = import.meta.env.VITE_API_URL
+	const token = localStorage.getItem("token")
 	const [course, setCourse] = useState(courseGroupLabels.primaryCare)
 
-	const { pcCompetencies } = useData()
-
-	const [date, setDate] = useState(new Date())
-	const [time, setTime] = useState("09:00")
+	const [consultationDate, setConsultationDate] = useState(new Date())
+	const [consultationTime, setConsultationTime] = useState("09:00")
 
 	const [patientID, setPatientID] = useState("")
 	const [patientInitials, setPatientInitials] = useState("")
 	const [patientAge, setPatientAge] = useState("")
 
-	const [pcType, setPCType] = useState("")
+	const [pcType, setPCType] = useState("0")
 	const [otherPCText, setOtherPCText] = useState("")
-	const [clType, setCLType] = useState("")
+	const [clType, setCLType] = useState("0")
 	const [otherCLText, setOtherCLText] = useState("")
 
 	const [selectedPCCompetencies, setSelectedPCCompetencies] = useState([])
@@ -55,21 +56,6 @@ export default function Create() {
 
 	const navigate = useNavigate()
 
-	const handleConsultationID = () => {
-		const [hours, minutes] = time.split(":").map(Number)
-
-		const combinedDateTime = new Date(date)
-		combinedDateTime.setHours(hours)
-		combinedDateTime.setMinutes(minutes)
-		combinedDateTime.setSeconds(0)
-		combinedDateTime.setMilliseconds(0)
-
-		const newConsultationID = combinedDateTime.getTime()
-		setConsultationID(newConsultationID)
-
-		console.log("Generated Consultation ID:", consultationID)
-	}
-
 	const handleSelectPCType = (value) => {
 		setPCType(value)
 		if (value !== "4") {
@@ -85,32 +71,60 @@ export default function Create() {
 	}
 
 	const handleSubmit = () => {
-		const journalId = 1
+		const trimmedCourse = course.includes("/") ? course.split("/")[0] : course
 		const newJournal = {
-			course,
-			date,
-			time,
-			patientID,
-			patientInitials,
-			patientAge,
-			consultationID,
-			pcType: pcType === "4" ? otherPCText : pcType,
-			clType: clType === "4" ? otherCLText : clType,
-			pcCompetenciesSelected,
-			clCompetenciesSelected,
-			caseSummary,
-			strengths,
-			improvements,
+			course_code: trimmedCourse,
+			consultation_id: consultationID,
+			consultation: {
+				course_code: trimmedCourse,
+				clinic_id: 1,
+				visit_type_id: 1,
+				clinic_other_text: "",
+				visit_other_text: "",
+				consultation_date: consultationDate.toISOString().split("T")[0],
+				consultation_time: consultationTime,
+				patient_initials: patientInitials,
+				patient_local_id: patientID,
+				patient_age_years: Number(patientAge),
+			},
+			case: {
+				summary: caseSummary,
+				concluding_comments: "",
+			},
+			self_eval: {
+				good: strengths,
+				improve: improvements,
+			},
+			extras: {
+				cl_type_id: clType,
+				cl_type_other_text: otherCLText,
+				cl_main_indication_id: 0,
+				cl_indication_other_text: "",
+				skills_top5_ids: [0, 0, 0, 0, 0],
+				skills_other_text: "",
+				pc_consult_type_id: pcType,
+				pc_consult_type_other_text: otherPCText,
+				pc_competency_unsat_ids: selectedPCCompetencies,
+			},
+			custom_qas: [],
 		}
-		localStorage.setItem("journalData", JSON.stringify(newJournal))
-		console.log("Submitting Journal:", newJournal)
+		axios
+			.post(`${API_URL}/journals`, newJournal, {
+				headers: {
+					Authorization: `Bearer ${token}`,
+					"Content-Type": "application/json",
+				},
+			})
+			.then((res) => console.log(res))
+
 		alert("Form submitted!")
-		navigate(`/details/${journalId}`)
+		// navigate(`/details/${journalId}`)
 	}
 
 	useEffect(() => {
-		return
-	}, [course])
+		const consultationUUID = v4()
+		console.log("Generated Consultation UUID:", consultationUUID)
+	}, [])
 
 	return (
 		<PageLayout>
@@ -119,7 +133,7 @@ export default function Create() {
 			</Heading>
 			<HStack spacing={4}>
 				<MyButton
-					variant={course === "OPTM8512/8522" ? "solid" : "outline"}
+					variant={course === "OPTM8522/8512" ? "solid" : "outline"}
 					onClick={() => setCourse(courseGroupLabels.primaryCare)}
 				>
 					{courseGroupLabels.primaryCare}
@@ -136,13 +150,12 @@ export default function Create() {
 					<Field.Label color="gray.950" fontSize="lg">
 						Consultation Date and Time
 					</Field.Label>
-					<DatePicker onChange={setDate} value={date} format="dd-MM-yyyy" clearIcon={null} />
+					<DatePicker onChange={setConsultationDate} value={consultationDate} format="dd-MM-yyyy" clearIcon={null} />
 					<TimePicker
 						onChange={(value) => {
-							setTime(value)
-							handleConsultationID()
+							setConsultationTime(value)
 						}}
-						value={time}
+						value={consultationTime}
 						clearIcon={null}
 						disableClock={true}
 						openClockOnFocus={true}
@@ -182,7 +195,7 @@ export default function Create() {
 				</Fieldset.Content>
 			</Fieldset.Root>
 
-			{course === "OPTM8512/8522" && (
+			{course === "OPTM8522/8512" && (
 				<>
 					<Field.Root my={2} colorPalette="gray.950">
 						<Flex w="45%">
@@ -198,7 +211,7 @@ export default function Create() {
 							/>
 						</Flex>
 					</Field.Root>
-					{pcType === pcConsultationTypes.length - 1 && (
+					{pcType === pcConsultationTypes.length && (
 						<MyInputField
 							label="Please specify"
 							placeholder="Specify other consultation type"
@@ -257,7 +270,7 @@ export default function Create() {
 							/>
 						</Flex>
 					</Field.Root>
-					{clType === clConsultationTypes.length - 1 && (
+					{clType === clConsultationTypes.length && (
 						<MyInputField
 							label="Please specify"
 							placeholder="Specify other consultation type"

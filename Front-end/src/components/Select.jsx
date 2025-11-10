@@ -31,7 +31,7 @@ export const MySelect = ({ options, value, onChange, onCancel, useKeyValuePairs 
 			</Select.Control>
 			<Portal>
 				<Select.Positioner>
-					<Select.Content>
+					<Select.Content zIndex={2000}>
 						{collections.items.map((item) => (
 							<Select.Item key={item.value} item={item}>
 								<Select.ItemText>{item.label}</Select.ItemText>

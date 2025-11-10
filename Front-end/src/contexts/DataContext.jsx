@@ -15,7 +15,6 @@ export const DataProvider = ({ children }) => {
 			.get(`${API_URL}/dicts/${endpoint}`)
 			.then((res) => {
 				setter(res.data)
-				console.log(`${endpoint} fetched:`, res.data)
 			})
 			.catch((err) => {
 				console.error(`Failed to fetch ${endpoint}:`, err.response?.data || err.message)
