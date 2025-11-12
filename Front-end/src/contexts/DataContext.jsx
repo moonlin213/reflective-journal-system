@@ -6,28 +6,28 @@ const API_URL = import.meta.env.VITE_API_URL
 const DataContext = createContext()
 
 export const DataProvider = ({ children }) => {
-  const [courses, setCourses] = useState([])
-  const [consultationTypes, setConsultationTypes] = useState([])
-  const [competencies, setCompetencies] = useState([])
-  
-  const [loading, setLoading] = useState(true)
+	const [clinics, setClinics] = useState([])
+	const [visitTypes, setVisitTypes] = useState([])
+	const [pcCompetencies, setPcCompetencies] = useState([])
 
-  useEffect(() => {
-    axios
-        .get(`${API_URL}/dicts/courses`)
-        .then((res) => {
-        setCourses(res.data);
-        })
-        .catch((err) => {
-        console.error("Failed to fetch courses:", err.response?.data || err.message)
-        })
-    }, [])
+	const fetchData = (endpoint, setter) => {
+		axios
+			.get(`${API_URL}/dicts/${endpoint}`)
+			.then((res) => {
+				setter(res.data)
+			})
+			.catch((err) => {
+				console.error(`Failed to fetch ${endpoint}:`, err.response?.data || err.message)
+			})
+	}
 
-  return (
-    <DataContext.Provider value={{ courses }}>
-      {children}
-    </DataContext.Provider>
-  )
+	useEffect(() => {
+		fetchData("clinics", setClinics)
+		fetchData("visit_types", setVisitTypes)
+		fetchData("pc_competencies", setPcCompetencies)
+	}, [])
+
+	return <DataContext.Provider value={{ clinics, visitTypes, pcCompetencies }}>{children}</DataContext.Provider>
 }
 
 export const useData = () => useContext(DataContext)

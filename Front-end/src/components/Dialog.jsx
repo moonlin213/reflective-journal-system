@@ -1,38 +1,45 @@
-import { Dialog, CloseButton, Portal } from "@chakra-ui/react";
-import { MyButton } from "./Button";
+import { Dialog, CloseButton, Portal, ButtonGroup } from '@chakra-ui/react'
+import { MyButton } from './Button'
 
-export const MyDialog = ({ mainContent, confirmText, onConfirm, children }) => {
-  return (
-    <Dialog.Root>
-        <Dialog.Trigger asChild>
-            {children}
-        </Dialog.Trigger>
-        <Portal>
-            <Dialog.Backdrop />
-            <Dialog.Positioner>
-                <Dialog.Content>
-                    <Dialog.Header>
-                        <Dialog.Title>Warning</Dialog.Title>
-                    </Dialog.Header>
-                    <Dialog.Body>
-                        {mainContent}
-                    </Dialog.Body>
-                    <Dialog.Footer>
-                        <Dialog.ActionTrigger asChild>
-                            <MyButton variant="outline">
-                                Cancel
-                            </MyButton>
-                        </Dialog.ActionTrigger>
-                        <MyButton colorPalette="red" onClick={onConfirm}>
-                            {confirmText}
-                        </MyButton>
-                    </Dialog.Footer>
-                    <Dialog.CloseTrigger asChild>
-                        <CloseButton />
-                    </Dialog.CloseTrigger>
-                </Dialog.Content>
-            </Dialog.Positioner>
-        </Portal>
-    </Dialog.Root>
-  )
+export const MyDialog = ({
+	title,
+	mainContent,
+	confirmText,
+	onConfirm,
+	firstTrigger,
+	SecondTrigger,
+	color,
+}) => {
+	return (
+		<Dialog.Root>
+			<ButtonGroup gap={8} my={8} justify="center">
+				<Dialog.Trigger asChild>{firstTrigger}</Dialog.Trigger>
+				{SecondTrigger && (
+					<Dialog.Trigger asChild>{SecondTrigger}</Dialog.Trigger>
+				)}
+			</ButtonGroup>
+			<Portal>
+				<Dialog.Backdrop />
+				<Dialog.Positioner>
+					<Dialog.Content>
+						<Dialog.Header>
+							<Dialog.Title color={color}>{title}</Dialog.Title>
+						</Dialog.Header>
+						<Dialog.Body>{mainContent}</Dialog.Body>
+						<Dialog.Footer>
+							<Dialog.ActionTrigger asChild>
+								<MyButton variant="outline">Cancel</MyButton>
+							</Dialog.ActionTrigger>
+							<MyButton colorPalette={color} onClick={onConfirm}>
+								{confirmText}
+							</MyButton>
+						</Dialog.Footer>
+						<Dialog.CloseTrigger asChild>
+							<CloseButton />
+						</Dialog.CloseTrigger>
+					</Dialog.Content>
+				</Dialog.Positioner>
+			</Portal>
+		</Dialog.Root>
+	)
 }
