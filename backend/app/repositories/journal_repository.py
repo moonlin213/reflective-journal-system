@@ -88,6 +88,7 @@ class JournalRepository:
         skip: int = 0, 
         limit: int = 100,
         student_name: Optional[str] = None,
+        course_code: Optional[str] = None,
         start_date: Optional[date] = None,
         end_date: Optional[date] = None,
         sort_by: str = "created_at",
@@ -109,6 +110,9 @@ class JournalRepository:
         if student_id:
             query = query.filter(models.Journal.student_id == student_id)
         
+        if course_code:
+            query = query.filter(models.Journal.course_code == course_code)
+
         if student_name:
             query = query.join(models.User).filter(models.User.display_name.ilike(f"%{student_name}%"))
 
