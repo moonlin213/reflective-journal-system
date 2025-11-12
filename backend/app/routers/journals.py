@@ -1,7 +1,10 @@
 from typing import List, Optional
 from datetime import date
 import uuid
+import io
+import csv
 from fastapi import APIRouter, Depends, HTTPException, status, Query
+from starlette.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from backend.app import models, schemas
@@ -57,6 +60,83 @@ def list_journals(
         sort_order=sort_order
     )
     return journals
+
+
+@router.get("/export/csv", response_class=StreamingResponse)
+def export_journals_to_csv(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+    export_scope: str = Query("page", enum=["page", "all"], description="Export current page or all matching results"),
+    # All filtering and sorting parameters from list_journals are repeated here
+    page: int = Query(1, ge=1, description="Page number, starting from 1"),
+    page_size: int = Query(20, ge=1, le=100, alias="pageSize", description="Number of items per page"),
+    user_id: Optional[uuid.UUID] = None,
+    course_code: Optional[str] = Query(None, description="Filter by course code"),
+    student_name: Optional[str] = Query(None, description="Filter by student name (case-insensitive, partial match)"),
+    start_date: Optional[date] = Query(None, description="Filter by journals created on or after this date (YYYY-MM-DD)"),
+    end_date: Optional[date] = Query(None, description="Filter by journals created on or before this date (YYYY-MM-DD)"),
+    sort_by: str = Query("created_at", description="Sort by field"),
+    sort_order: str = Query("desc", description="Sort order ('asc' or 'desc')"),
+):
+    """
+    Export journals to a CSV file based on the provided filters.
+    """
+    repo = JournalRepository(db)
+
+    # Apply the same role-based logic for user_id
+    query_user_id = None
+    if current_user.role == "student":
+        query_user_id = current_user.id
+    elif current_user.role in ["supervisor", "convenor"]:
+        query_user_id = user_id
+    else:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You do not have permission to access this resource.")
+
+    # Build the base query with all filters
+    base_query = repo._build_journal_query(
+        student_id=query_user_id,
+        student_name=student_name,
+        course_code=course_code,
+        start_date=start_date,
+        end_date=end_date,
+        sort_by=sort_by,
+        sort_order=sort_order,
+    )
+
+    # Fetch data based on the export scope
+    if export_scope == "page":
+        skip = (page - 1) * page_size
+        limit = page_size
+        journals_data = base_query.offset(skip).limit(limit).all()
+    else: # export_scope == "all"
+        journals_data = base_query.all()
+
+    # Generate CSV in memory
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    # Write header
+    writer.writerow(["ID", "Student Name", "Course Code", "Status", "Created At", "Submitted At", "Case Summary"])
+
+    # Write data rows
+    for journal in journals_data:
+        writer.writerow([
+            journal.id,
+            journal.student.display_name if journal.student else "",
+            journal.course_code,
+            journal.status,
+            journal.created_at.strftime("%Y-%m-%d %H:%M:%S") if journal.created_at else "",
+            journal.submitted_at.strftime("%Y-%m-%d %H:%M:%S") if journal.submitted_at else "",
+            journal.case_summary,
+        ])
+
+    # Create the response
+    response = StreamingResponse(
+        iter([output.getvalue()]),
+        media_type="text/csv"
+    )
+    response.headers["Content-Disposition"] = "attachment; filename=journals.csv"
+    return response
 
 
 @router.post("", response_model=schemas.JournalRead, status_code=status.HTTP_201_CREATED)

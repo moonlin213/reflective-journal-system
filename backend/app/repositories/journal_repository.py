@@ -1,6 +1,6 @@
 import uuid
 from typing import List, Optional
-from datetime import date
+from datetime import date, timedelta
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import asc, desc
 from backend.app import models, schemas
@@ -82,24 +82,17 @@ class JournalRepository:
         self.db.refresh(db_journal)
         return db_journal
 
-    def list_journals(
+    def _build_journal_query(
         self, 
         student_id: Optional[uuid.UUID] = None, 
-        skip: int = 0, 
-        limit: int = 100,
         student_name: Optional[str] = None,
         course_code: Optional[str] = None,
         start_date: Optional[date] = None,
         end_date: Optional[date] = None,
         sort_by: str = "created_at",
         sort_order: str = "desc",
-    ) -> List[models.Journal]:
-        """
-        list journals.
-        if student_id is provided, filter by that student.
-        otherwise, return all journals.
-        Supports filtering by student_name, date range, and sorting.
-        """
+    ):
+        """Builds the base query for listing journals with all filters and sorting."""
         query = self.db.query(models.Journal).options(
             joinedload(models.Journal.student),
             joinedload(models.Journal.consultation),
@@ -120,7 +113,8 @@ class JournalRepository:
             query = query.filter(models.Journal.created_at >= start_date)
         
         if end_date:
-            query = query.filter(models.Journal.created_at <= end_date)
+            # To include the entire end_date, we can check for less than the next day
+            query = query.filter(models.Journal.created_at < end_date + timedelta(days=1))
 
         # Sorting logic
         if hasattr(models.Journal, sort_by):
@@ -129,7 +123,34 @@ class JournalRepository:
                 query = query.order_by(asc(sort_column))
             else:
                 query = query.order_by(desc(sort_column))
+        
+        return query
 
+    def list_journals(
+        self, 
+        student_id: Optional[uuid.UUID] = None, 
+        skip: int = 0, 
+        limit: int = 100,
+        student_name: Optional[str] = None,
+        course_code: Optional[str] = None,
+        start_date: Optional[date] = None,
+        end_date: Optional[date] = None,
+        sort_by: str = "created_at",
+        sort_order: str = "desc",
+    ) -> List[models.Journal]:
+        """
+        List journals with pagination.
+        Filters and sorting are handled by the base query builder.
+        """
+        query = self._build_journal_query(
+            student_id=student_id,
+            student_name=student_name,
+            course_code=course_code,
+            start_date=start_date,
+            end_date=end_date,
+            sort_by=sort_by,
+            sort_order=sort_order
+        )
         return query.offset(skip).limit(limit).all()
 
     def update(self, journal: models.Journal, journal_in: schemas.JournalUpdate) -> models.Journal:
