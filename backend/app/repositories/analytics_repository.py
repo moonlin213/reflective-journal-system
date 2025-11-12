@@ -12,13 +12,11 @@ class AnalyticsRepository:
     def get_overview_analytics(self):
         """get overview analytics for the dashboard"""
         
-        # for simplicity, we are not filtering by date/course in this MVP implementation
         
         # 1. submit count
         submit_count = self.db.query(Journal).filter(Journal.status == "submitted").count()
 
         # 2. on time rate (placeholder logic: submitted within 7 days of consultation)
-        # in a real app, this would be based on course-specific deadlines
         on_time_submissions = self.db.query(Journal).join(Journal.consultation).filter(
             Journal.status == "submitted",
             Journal.submitted_at <= Journal.consultation.consultation_date + text("INTERVAL '7 days'")
@@ -32,7 +30,6 @@ class AnalyticsRepository:
         supervisor_coverage_rate = (journals_with_feedback / submit_count) if submit_count > 0 else 0.0
         
         # 4. feedback turnaround median hours
-        # using percentile_cont for median calculation
         turnaround_subquery = self.db.query(
             func.extract('epoch', Feedback.created_at - Journal.submitted_at) / 3600
         ).join(Journal).subquery()

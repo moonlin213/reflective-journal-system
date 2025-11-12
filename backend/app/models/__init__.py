@@ -3,11 +3,11 @@ from .user import User, Assignment
 from .dicts import (
     DictCourse, DictClinic, DictVisitType, DictSkill, DictSpecialTech,
     DictCondition, DictClType, DictClIndication, DictCompetency,
-    DictPcConsultType, DictPcCompetency
+    DictPcConsultType, DictPcCompetency, DictClCompetency, DictPcSpecialTech,
+    DictPcPatientCondition, DictClLensType
 )
-from .consultation import Consultation
 from .journal import (
-    Journal, JournalSkill, JournalVersion,
+    Journal, JournalVersion,
     JournalSupervisorReflection, JournalCustomQA
 )
 from .feedback import Feedback, AudioBlob, Transcript

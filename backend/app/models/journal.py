@@ -1,10 +1,17 @@
 import uuid
 from typing import List
-from sqlalchemy import Text, Integer, ForeignKey, JSON, UniqueConstraint, Table, Column, Boolean, Index
+from datetime import date, time
+from sqlalchemy import Text, Integer, ForeignKey, JSON, UniqueConstraint, Table, Column, Boolean, Index, Date, Time
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .base import Base, TimestampMixin, LockVersionMixin, gen_uuid
 from datetime import datetime
+
+from .dicts import (
+    DictPcCompetency, DictClCompetency, DictPcSpecialTech,
+    DictPcPatientCondition, DictClLensType
+)
+from .user import User
 
 
 class Journal(Base, TimestampMixin, LockVersionMixin):
@@ -13,7 +20,16 @@ class Journal(Base, TimestampMixin, LockVersionMixin):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=gen_uuid)
     student_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     course_code: Mapped[str] = mapped_column(ForeignKey("dict_course.code"))
-    consultation_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("consultations.id"))
+    clinic_id: Mapped[int | None] = mapped_column(ForeignKey("dict_clinic.id"))
+    visit_type_id: Mapped[int | None] = mapped_column(ForeignKey("dict_visit_type.id"))
+    clinic_other_text: Mapped[str | None] = mapped_column(Text)
+    visit_other_text: Mapped[str | None] = mapped_column(Text)
+    consultation_date: Mapped[date | None] = mapped_column(Date)
+    consultation_time: Mapped[time | None] = mapped_column(Time)
+    patient_initials: Mapped[str | None] = mapped_column(Text)
+    patient_local_id: Mapped[str | None] = mapped_column(Text)
+    patient_age_years: Mapped[int | None]
+    
     status: Mapped[str] = mapped_column(Text, default="draft")  # 'draft' or 'submitted'
     case_summary: Mapped[str] = mapped_column(Text)
     self_eval_good: Mapped[str] = mapped_column(Text)
@@ -23,9 +39,6 @@ class Journal(Base, TimestampMixin, LockVersionMixin):
     # 8521: CL fields
     cl_type_id: Mapped[int | None] = mapped_column(ForeignKey("dict_cl_type.id"))
     cl_type_other_text: Mapped[str | None] = mapped_column(Text)
-    cl_main_indication_id: Mapped[int | None] = mapped_column(ForeignKey("dict_cl_indication.id"))
-    cl_indication_other_text: Mapped[str | None] = mapped_column(Text)
-    skills_other_text: Mapped[str | None] = mapped_column(Text)
 
     # 8522: PC fields
     pc_consult_type_id: Mapped[int | None] = mapped_column(ForeignKey("dict_pc_consult_type.id"))
@@ -38,29 +51,17 @@ class Journal(Base, TimestampMixin, LockVersionMixin):
 
     # relationships
     student: Mapped["User"] = relationship("User")
-    consultation: Mapped["Consultation"] = relationship("Consultation")
-    skills: Mapped[List["JournalSkill"]] = relationship("JournalSkill", back_populates="journal", cascade="all, delete-orphan")
-    competencies_unsat: Mapped[List["DictPcCompetency"]] = relationship(secondary="journal_competency_unsat")
+    pc_competencies_unsat: Mapped[List[DictPcCompetency]] = relationship(secondary="journal_pc_competency_unsat")
+    cl_competencies_unsat: Mapped[List[DictClCompetency]] = relationship(secondary="journal_cl_competency_unsat")
+    pc_special_techniques: Mapped[List[DictPcSpecialTech]] = relationship(secondary="journal_pc_special_tech")
+    pc_patient_conditions: Mapped[List[DictPcPatientCondition]] = relationship(secondary="journal_pc_patient_condition")
+    cl_lens_types: Mapped[List[DictClLensType]] = relationship(secondary="journal_cl_lens_type")
+
     supervisor_reflection: Mapped["JournalSupervisorReflection"] = relationship(back_populates="journal", cascade="all, delete-orphan")
     custom_qas: Mapped[List["JournalCustomQA"]] = relationship(back_populates="journal", cascade="all, delete-orphan")
 
     __table_args__ = (
-        Index('uq_journal_student_consultation', student_id, consultation_id, unique=True, postgresql_where=consultation_id.isnot(None)),
-    )
-
-
-class JournalSkill(Base):
-    __tablename__ = "journal_skills"
-
-    journal_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("journals.id"), primary_key=True)
-    skill_id: Mapped[int] = mapped_column(ForeignKey("dict_skill.id"), primary_key=True)
-    position: Mapped[int] = mapped_column(Integer, nullable=False)
-
-    journal: Mapped["Journal"] = relationship("Journal", back_populates="skills")
-    skill: Mapped["DictSkill"] = relationship("DictSkill")
-
-    __table_args__ = (
-        UniqueConstraint('journal_id', 'position', name='uq_journal_skill_position'),
+        # Index('uq_journal_student_consultation', student_id, consultation_id, unique=True, postgresql_where=consultation_id.isnot(None)),
     )
 
 
@@ -69,6 +70,41 @@ journal_competency_unsat = Table(
     Base.metadata,
     Column('journal_id', UUID(as_uuid=True), ForeignKey('journals.id'), primary_key=True),
     Column('competency_id', Integer, ForeignKey('dict_pc_competency.id'), primary_key=True)
+)
+
+journal_pc_competency_unsat = Table(
+    'journal_pc_competency_unsat',
+    Base.metadata,
+    Column('journal_id', UUID(as_uuid=True), ForeignKey('journals.id'), primary_key=True),
+    Column('competency_id', Integer, ForeignKey('dict_pc_competency.id'), primary_key=True)
+)
+
+journal_cl_competency_unsat = Table(
+    'journal_cl_competency_unsat',
+    Base.metadata,
+    Column('journal_id', UUID(as_uuid=True), ForeignKey('journals.id'), primary_key=True),
+    Column('competency_id', Integer, ForeignKey('dict_cl_competency.id'), primary_key=True)
+)
+
+journal_pc_special_tech = Table(
+    'journal_pc_special_tech',
+    Base.metadata,
+    Column('journal_id', UUID(as_uuid=True), ForeignKey('journals.id'), primary_key=True),
+    Column('technique_id', Integer, ForeignKey('dict_pc_special_tech.id'), primary_key=True)
+)
+
+journal_pc_patient_condition = Table(
+    'journal_pc_patient_condition',
+    Base.metadata,
+    Column('journal_id', UUID(as_uuid=True), ForeignKey('journals.id'), primary_key=True),
+    Column('condition_id', Integer, ForeignKey('dict_pc_patient_condition.id'), primary_key=True)
+)
+
+journal_cl_lens_type = Table(
+    'journal_cl_lens_type',
+    Base.metadata,
+    Column('journal_id', UUID(as_uuid=True), ForeignKey('journals.id'), primary_key=True),
+    Column('lens_type_id', Integer, ForeignKey('dict_cl_lens_type.id'), primary_key=True)
 )
 
 
@@ -94,17 +130,17 @@ class JournalSupervisorReflection(Base, LockVersionMixin):
     journal: Mapped["Journal"] = relationship("Journal", back_populates="supervisor_reflection")
 
 
-class JournalCustomQA(Base):
+class JournalCustomQA(Base, TimestampMixin):
     __tablename__ = "journal_custom_qas"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=gen_uuid)
-    journal_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("journals.id"))
-    section_code: Mapped[str] = mapped_column(Text)
-    question: Mapped[str] = mapped_column(Text)
-    answer: Mapped[str] = mapped_column(Text)
-    order: Mapped[int] = mapped_column(Integer)
+    journal_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("journals.id"), index=True)
+    section_code: Mapped[str]
+    question: Mapped[str]
+    answer: Mapped[str]
+    order: Mapped[int]
 
-    journal: Mapped["Journal"] = relationship("Journal", back_populates="custom_qas")
+    journal: Mapped["Journal"] = relationship(back_populates="custom_qas")
 
 
 class JournalVersion(Base):

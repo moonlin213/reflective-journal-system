@@ -1,9 +1,7 @@
 import uuid
 from typing import List, Literal, Optional
 from pydantic import BaseModel, Field, conlist
-from datetime import datetime
-
-from .consultation import ConsultationCreate, ConsultationRead
+from datetime import datetime, date, time
 
 
 class StudentBrief(BaseModel):
@@ -45,15 +43,16 @@ class JournalExtrasCreate(BaseModel):
     # 8521
     cl_type_id: Optional[int] = None
     cl_type_other_text: Optional[str] = None
-    cl_main_indication_id: Optional[int] = None
-    cl_indication_other_text: Optional[str] = None
-    skills_top5_ids: Optional[conlist(int, min_length=5, max_length=5)] = None
-    skills_other_text: Optional[str] = None
-
+    
     # 8522
     pc_consult_type_id: Optional[int] = None
     pc_consult_type_other_text: Optional[str] = None
+    
     pc_competency_unsat_ids: Optional[List[int]] = []
+    cl_competency_unsat_ids: Optional[List[int]] = []
+    pc_special_techniques_ids: Optional[List[int]] = []
+    pc_patient_conditions_ids: Optional[List[int]] = []
+    cl_lens_types_ids: Optional[List[int]] = []
 
 
 class JournalCustomQARead(BaseModel):
@@ -75,9 +74,18 @@ class JournalCustomQACreate(BaseModel):
 
 
 class JournalCreate(BaseModel):
-    course_code: Literal["OPTM8521", "OPTM8522"]
-    consultation_id: Optional[uuid.UUID] = None
-    consultation: Optional[ConsultationCreate] = None
+    course_code: Literal["OPTM8512/21", "OPTM8522"]
+
+    clinic_id: Optional[int] = None
+    visit_type_id: Optional[int] = None
+    clinic_other_text: Optional[str] = None
+    visit_other_text: Optional[str] = None
+    consultation_date: Optional[date] = None
+    consultation_time: Optional[time] = None
+    patient_initials: Optional[str] = None
+    patient_local_id: Optional[str] = None
+    patient_age_years: Optional[int] = None
+
     case: JournalCaseCreate
     self_eval: JournalSelfEvalCreate
     extras: JournalExtrasCreate
@@ -85,7 +93,16 @@ class JournalCreate(BaseModel):
 
 
 class JournalUpdate(BaseModel):
-    # Supports partial updates
+    clinic_id: Optional[int] = None
+    visit_type_id: Optional[int] = None
+    clinic_other_text: Optional[str] = None
+    visit_other_text: Optional[str] = None
+    consultation_date: Optional[date] = None
+    consultation_time: Optional[time] = None
+    patient_initials: Optional[str] = None
+    patient_local_id: Optional[str] = None
+    patient_age_years: Optional[int] = None
+    
     case: Optional[JournalCaseCreate] = None
     self_eval: Optional[JournalSelfEvalCreate] = None
     extras: Optional[JournalExtrasCreate] = None
@@ -118,21 +135,26 @@ class JournalSupervisorReflectionRead(JournalSupervisorReflectionBase):
 class JournalRead(BaseModel):
     id: uuid.UUID
     student: StudentBrief
-    course_code: str # This should be populated from consultation
+    course_code: str
     status: str
+
+    clinic_id: Optional[int] = None
+    visit_type_id: Optional[int] = None
+    clinic_other_text: Optional[str] = None
+    visit_other_text: Optional[str] = None
+    consultation_date: Optional[date] = None
+    consultation_time: Optional[time] = None
+    patient_initials: Optional[str] = None
+    patient_local_id: Optional[str] = None
+    patient_age_years: Optional[int] = None
+
     case_summary: str
     self_eval_good: str
     self_eval_improve: str
     concluding_comments: Optional[str] = None
     
-    # 8521
     cl_type_id: Optional[int] = None
     cl_type_other_text: Optional[str] = None
-    cl_main_indication_id: Optional[int] = None
-    cl_indication_other_text: Optional[str] = None
-    skills_other_text: Optional[str] = None
-
-    # 8522
     pc_consult_type_id: Optional[int] = None
     pc_consult_type_other_text: Optional[str] = None
     
@@ -141,9 +163,12 @@ class JournalRead(BaseModel):
     created_at: datetime
     updated_at: datetime
     
-    consultation: Optional[ConsultationRead] = None
-    skills: List[JournalSkillRead] = []
-    competencies_unsat: List[PcCompetencyRead] = []
+    pc_competencies_unsat: List[PcCompetencyRead] = []
+    cl_competencies_unsat: List[PcCompetencyRead] = [] 
+    pc_special_techniques: List[PcCompetencyRead] = [] 
+    pc_patient_conditions: List[PcCompetencyRead] = [] 
+    cl_lens_types: List[PcCompetencyRead] = []         
+
     supervisor_reflection: Optional[JournalSupervisorReflectionRead] = None
     custom_qas: List[JournalCustomQARead] = []
 

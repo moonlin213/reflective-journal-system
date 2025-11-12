@@ -66,3 +66,18 @@ class DictPcConsultType(DictBase):
 class DictPcCompetency(DictBase):
     __tablename__ = "dict_pc_competency"
 
+
+class DictClCompetency(DictBase):
+    __tablename__ = "dict_cl_competency"
+
+
+class DictPcSpecialTech(DictBase):
+    __tablename__ = "dict_pc_special_tech"
+
+
+class DictPcPatientCondition(DictBase):
+    __tablename__ = "dict_pc_patient_condition"
+
+
+class DictClLensType(DictBase):
+    __tablename__ = "dict_cl_lens_type"

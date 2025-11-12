@@ -4,7 +4,6 @@ from datetime import date, timedelta
 from sqlalchemy.orm import Session, joinedload, Load
 from sqlalchemy import asc, desc
 from backend.app import models, schemas
-from .consultation_repository import ConsultationRepository
 
 
 class JournalRepository:
@@ -23,48 +22,50 @@ class JournalRepository:
     def create(self, journal_in: schemas.JournalCreate, student_id: uuid.UUID) -> models.Journal:
         """create a new journal"""
         
-        # 1. Handle Consultation
-        consultation_id = journal_in.consultation_id
-        if not consultation_id and journal_in.consultation:
-            consult_repo = ConsultationRepository(self.db)
-            new_consult = consult_repo.create(journal_in.consultation, user_id=student_id)
-            consultation_id = new_consult.id
-        
-        # 2. Prepare main journal data
-        journal_data = {
+        # 1. Prepare main journal data
+        journal_data = journal_in.model_dump(exclude={"case", "self_eval", "extras", "custom_qas"})
+        journal_data.update({
             "student_id": student_id,
-            "course_code": journal_in.course_code,
-            "consultation_id": consultation_id,
             "case_summary": journal_in.case.summary,
             "concluding_comments": journal_in.case.concluding_comments,
             "self_eval_good": journal_in.self_eval.good,
             "self_eval_improve": journal_in.self_eval.improve,
-            **journal_in.extras.model_dump()
-        }
-        
-        # Remove empty skills list if it exists
-        journal_data.pop('skills_top5_ids', None)
-        journal_data.pop('pc_competency_unsat_ids', None)
+            **journal_in.extras.model_dump(exclude={
+                "pc_competency_unsat_ids", 
+                "cl_competency_unsat_ids", 
+                "pc_special_techniques_ids",
+                "pc_patient_conditions_ids",
+                "cl_lens_types_ids"
+            })
+        })
 
         db_journal = models.Journal(**journal_data)
         self.db.add(db_journal)
         self.db.flush()
 
-        # 3. Handle M:N relationships
-        # 8521 Skills
-        if journal_in.extras.skills_top5_ids:
-            for i, skill_id in enumerate(journal_in.extras.skills_top5_ids):
-                db_skill = models.JournalSkill(journal_id=db_journal.id, skill_id=skill_id, position=i + 1)
-                self.db.add(db_skill)
+        # 2. Handle M:N relationships
+        extras = journal_in.extras
+        if extras.pc_competency_unsat_ids:
+            items = self.db.query(models.DictPcCompetency).filter(models.DictPcCompetency.id.in_(extras.pc_competency_unsat_ids)).all()
+            db_journal.pc_competencies_unsat.extend(items)
         
-        # 8522 Competencies
-        if journal_in.extras.pc_competency_unsat_ids:
-            # Assumes pc_competency_unsat_ids is a list of competency IDs.
-            # The relationship is handled by SQLAlchemy via the secondary table.
-            competencies = self.db.query(models.DictPcCompetency).filter(models.DictPcCompetency.id.in_(journal_in.extras.pc_competency_unsat_ids)).all()
-            db_journal.competencies_unsat.extend(competencies)
+        if extras.cl_competency_unsat_ids:
+            items = self.db.query(models.DictClCompetency).filter(models.DictClCompetency.id.in_(extras.cl_competency_unsat_ids)).all()
+            db_journal.cl_competencies_unsat.extend(items)
 
-        # 4. Handle 1:N Custom QAs
+        if extras.pc_special_techniques_ids:
+            items = self.db.query(models.DictPcSpecialTech).filter(models.DictPcSpecialTech.id.in_(extras.pc_special_techniques_ids)).all()
+            db_journal.pc_special_techniques.extend(items)
+
+        if extras.pc_patient_conditions_ids:
+            items = self.db.query(models.DictPcPatientCondition).filter(models.DictPcPatientCondition.id.in_(extras.pc_patient_conditions_ids)).all()
+            db_journal.pc_patient_conditions.extend(items)
+            
+        if extras.cl_lens_types_ids:
+            items = self.db.query(models.DictClLensType).filter(models.DictClLensType.id.in_(extras.cl_lens_types_ids)).all()
+            db_journal.cl_lens_types.extend(items)
+
+        # 3. Handle 1:N Custom QAs
         if journal_in.custom_qas:
             for qa_in in journal_in.custom_qas:
                 db_qa = models.JournalCustomQA(
@@ -90,9 +91,11 @@ class JournalRepository:
         """Builds the base query for listing journals with all filters and sorting."""
         query = self.db.query(models.Journal).options(
             joinedload(models.Journal.student),
-            joinedload(models.Journal.consultation),
-            joinedload(models.Journal.skills),
-            joinedload(models.Journal.competencies_unsat),
+            joinedload(models.Journal.pc_competencies_unsat),
+            joinedload(models.Journal.cl_competencies_unsat),
+            joinedload(models.Journal.pc_special_techniques),
+            joinedload(models.Journal.pc_patient_conditions),
+            joinedload(models.Journal.cl_lens_types),
             joinedload(models.Journal.custom_qas)
         )
         if student_id:
@@ -108,7 +111,6 @@ class JournalRepository:
             query = query.filter(models.Journal.created_at >= start_date)
         
         if end_date:
-            # To include the entire end_date, we can check for less than the next day
             query = query.filter(models.Journal.created_at < end_date + timedelta(days=1))
 
         # Sorting logic
@@ -150,7 +152,6 @@ class JournalRepository:
 
     def update(self, journal: models.Journal, journal_in: schemas.JournalUpdate) -> models.Journal:
         """update a journal (drafts only)"""
-        # This is a simplified update, can be expanded for PATCH later
         if journal_in.case:
             journal.case_summary = journal_in.case.summary
             journal.concluding_comments = journal_in.case.concluding_comments
@@ -168,7 +169,6 @@ class JournalRepository:
 
     def submit(self, journal: models.Journal) -> models.Journal:
         """submit a journal, create a version snapshot, and freeze it"""
-        # This needs a more detailed snapshot based on the new model
         snapshot_data = schemas.JournalRead.from_orm(journal).model_dump(mode='json')
         
         version_no = self.db.query(models.JournalVersion).filter(models.JournalVersion.journal_id == journal.id).count() + 1

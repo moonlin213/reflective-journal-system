@@ -11,9 +11,13 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./SRJ_DB_Schema_v2.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
     networks:
       - srj_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U srj -d srj"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   minio:
     image: quay.io/minio/minio:RELEASE.2024-05-10T01-41-38Z
@@ -37,7 +41,8 @@ services:
     env_file:
       - .env
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     networks:
       - srj_network
 
