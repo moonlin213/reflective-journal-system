@@ -384,4 +384,39 @@ def upsert_student_supervisor_feedback(
     reflection = repo.add_supervisor_reflection(journal, reflection_in)
     return reflection
 
+@router.post("/{journal_id}/summary", response_model=schemas.JournalRead)
+def summary_journal(
+    journal_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """submit a journal and create a version snapshot"""
+    repo = JournalRepository(db)
+    journal = repo.get_by_id(journal_id)
+    if not journal or journal.student_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Journal not found")
+    if journal.status != "submitted":
+        raise HTTPException(status_code=409, detail="Journal not submitted")
+        
+    # Call summary function
+    # generate_summary(journal)
+    return {"summary": "summary text"}
+
+@router.post("/{journal_id}/generate_question", response_model=schemas.JournalRead)
+def generate_question(
+    journal_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """submit a journal and create a version snapshot"""
+    repo = JournalRepository(db)
+    journal = repo.get_by_id(journal_id)
+    if not journal or journal.student_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Journal not found")
+    if journal.status != "submitted":
+        raise HTTPException(status_code=409, detail="Journal not submitted")
+        
+    # Call question function
+    # generate_question(journal)
+    return {"1": "First question","2":"Second question" }
 
