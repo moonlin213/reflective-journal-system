@@ -15,8 +15,8 @@ router = APIRouter()
 def list_journals(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
-    skip: int = 0,
-    limit: int = 100,
+    page: int = Query(1, ge=1, description="Page number, starting from 1"),
+    page_size: int = Query(100, ge=1, le=200, alias="pageSize", description="Number of items per page"),
     user_id: Optional[uuid.UUID] = None,
 ):
     """
@@ -34,6 +34,9 @@ def list_journals(
     else:
         # Should not happen with proper role setup, but as a safeguard
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You do not have permission to access this resource.")
+
+    skip = (page - 1) * page_size
+    limit = page_size
 
     journals = repo.list_journals(student_id=query_user_id, skip=skip, limit=limit)
     return journals
