@@ -1,6 +1,10 @@
 from .analytics import AnalyticsOverview
 from .auth import RegisterRequest, LoginRequest, AuthTokens, LoginResponse, TokenPayload, RegisterResponse
-from .dicts import DictBase, DictCourse, DictClinic, DictVisitType, DictPcConsultType, DictPcCompetency
+from .dicts import (
+    DictBase, DictCourse, DictClinic, DictVisitType, DictPcConsultType,
+    DictPcCompetency, DictClCompetency, DictPcSpecialTech,
+    DictPcPatientCondition, DictClLensType
+)
 from .feedback import FeedbackBase, FeedbackCreate, FeedbackRead
 from .followup_and_prompt import FollowUpBase, FollowUpCreate, FollowUpRead, PromptRead
 from .journal import (
@@ -16,7 +20,9 @@ __all__ = [
     "UserBase", "UserCreate", "UserRead", "UserRoleUpdate", "StudentStats",
     "RegisterRequest", "LoginRequest", "AuthTokens", "LoginResponse", "TokenPayload", "RegisterResponse",
     # Dictionaries
-    "DictBase", "DictCourse", "DictClinic", "DictVisitType", "DictPcConsultType", "DictPcCompetency",
+    "DictBase", "DictCourse", "DictClinic", "DictVisitType", "DictPcConsultType",
+    "DictPcCompetency", "DictClCompetency", "DictPcSpecialTech",
+    "DictPcPatientCondition", "DictClLensType",
     # Journals
     "JournalRead", "JournalCreate", "JournalUpdate",
     "JournalSkillRead", "JournalSupervisorReflectionRead",

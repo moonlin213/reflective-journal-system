@@ -29,7 +29,6 @@ def on_startup():
 
 
 # CORS middleware
-# Adjust origins based on your frontend URL
 origins = [
     "http://localhost",
     "http://localhost:3000",

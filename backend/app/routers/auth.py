@@ -38,7 +38,6 @@ def login(db: Session = Depends(get_db), form_data: OAuth2PasswordRequestForm = 
     
     access_token_data = {"sub": user.email, "role": user.role}
     access_token = create_access_token(access_token_data)
-    # in a real app, you'd create and store a refresh token
     return schemas.LoginResponse(
         access_token=access_token,
         refresh_token=access_token,
@@ -50,7 +49,7 @@ def login(db: Session = Depends(get_db), form_data: OAuth2PasswordRequestForm = 
 @router.post("/refresh", response_model=schemas.AuthTokens)
 def refresh():
     """refresh token endpoint (placeholder)"""
-    # this would normally take a refresh token and issue a new access token
+    # take a refresh token and issue a new access token
     raise HTTPException(status_code=501, detail="Not implemented")
 
 

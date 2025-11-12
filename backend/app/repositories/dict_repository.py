@@ -19,3 +19,15 @@ class DictRepository:
     def list_pc_competencies(self) -> list[models.DictPcCompetency]:
         return self.db.query(models.DictPcCompetency).all()
 
+    def list_cl_competencies(self) -> list[models.DictClCompetency]:
+        return self.db.query(models.DictClCompetency).all()
+
+    def list_pc_special_techs(self) -> list[models.DictPcSpecialTech]:
+        return self.db.query(models.DictPcSpecialTech).all()
+
+    def list_pc_patient_conditions(self) -> list[models.DictPcPatientCondition]:
+        return self.db.query(models.DictPcPatientCondition).all()
+
+    def list_cl_lens_types(self) -> list[models.DictClLensType]:
+        return self.db.query(models.DictClLensType).all()
+

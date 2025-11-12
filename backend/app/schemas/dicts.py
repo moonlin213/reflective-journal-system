@@ -31,3 +31,19 @@ class DictPcConsultType(DictBase):
 class DictPcCompetency(DictBase):
     pass
 
+
+class DictClCompetency(DictBase):
+    pass
+
+
+class DictPcSpecialTech(DictBase):
+    pass
+
+
+class DictPcPatientCondition(DictBase):
+    pass
+
+
+class DictClLensType(DictBase):
+    pass
+

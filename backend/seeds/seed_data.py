@@ -131,7 +131,6 @@ PC_PATIENT_CONDITIONS = [
     {"code": "none", "label": "None", "course_code": "OPTM8522"},
 ]
 
-# This seems to be a new list, maybe a replacement for CL_TYPES for multi-select
 CL_LENS_TYPES = [
     {"code": "spherical_soft", "label": "Spherical Soft Contact Lenses", "course_code": "OPTM8512/21"},
     {"code": "toric_soft", "label": "Toric Soft Contact Lenses", "course_code": "OPTM8512/21"},
