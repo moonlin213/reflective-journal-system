@@ -1,7 +1,7 @@
 import uuid
 from typing import List, Optional
 from datetime import date, timedelta
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, Load
 from sqlalchemy import asc, desc
 from backend.app import models, schemas
 from .consultation_repository import ConsultationRepository
@@ -13,16 +13,11 @@ class JournalRepository:
     def __init__(self, db: Session):
         self.db = db
 
-    def get_by_id(self, journal_id: uuid.UUID,_preloads: List[str] = []) -> Optional[models.Journal]:
-        """get a journal by id with optional relationship preloads"""
-        query = self.db.query(models.Journal).options(
-            joinedload(models.Journal.consultation),
-            joinedload(models.Journal.skills),
-            joinedload(models.Journal.competencies_unsat),
-            joinedload(models.Journal.custom_qas)
-        )
-        for preload in _preloads:
-            query = query.options(joinedload(preload))
+    def get_by_id(self, journal_id: uuid.UUID, *options) -> Optional[models.Journal]:
+        """get a journal by id with optional loader options"""
+        query = self.db.query(models.Journal)
+        if options:
+            query = query.options(*options)
         return query.filter(models.Journal.id == journal_id).first()
 
     def create(self, journal_in: schemas.JournalCreate, student_id: uuid.UUID) -> models.Journal:

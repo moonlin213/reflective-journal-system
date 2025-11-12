@@ -5,7 +5,9 @@ import io
 import csv
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from starlette.responses import StreamingResponse
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
+from docx import Document
+from docx.shared import Pt
 
 from backend.app import models, schemas
 from backend.app.database import get_db
@@ -188,6 +190,102 @@ def export_journals_to_csv(
     return response
 
 
+@router.get("/{journal_id}/export/docx", response_class=StreamingResponse)
+def export_journal_to_docx(
+    journal_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """
+    Export a single journal to a .docx file.
+    """
+    repo = JournalRepository(db)
+    
+    # Fetch journal with all necessary related data using class-bound attributes
+    journal = repo.get_by_id(
+        journal_id, 
+        joinedload(models.Journal.student),
+        joinedload(models.Journal.consultation),
+        joinedload(models.Journal.skills).joinedload(models.JournalSkill.skill),
+        joinedload(models.Journal.competencies_unsat),
+        joinedload(models.Journal.supervisor_reflection),
+        joinedload(models.Journal.custom_qas)
+    )
+
+    # Authorization check
+    if not journal:
+        raise HTTPException(status_code=status.HTTP_404, detail="Journal not found")
+    if current_user.role == "student" and journal.student_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to access this journal")
+    # Supervisors/convenors are implicitly allowed if they can get here
+
+    # --- Document Generation ---
+    doc = Document()
+    doc.add_heading(f"Reflection Journal: {journal.student.display_name}", level=0)
+    
+    # Consultation Details
+    doc.add_heading("Consultation Details", level=1)
+    if journal.consultation:
+        consultation = journal.consultation
+        table = doc.add_table(rows=1, cols=2)
+        table.style = 'Table Grid'
+        table.cell(0, 0).text = "Course"
+        table.cell(0, 1).text = journal.course_code
+        
+        row_data = [
+            ("Date", str(consultation.consultation_date)),
+            ("Time", consultation.consultation_time.strftime("%H:%M") if consultation.consultation_time else ""),
+            ("Patient Initials", consultation.patient_initials),
+            ("Patient Age", str(consultation.patient_age_years)),
+        ]
+        for key, value in row_data:
+            row_cells = table.add_row().cells
+            row_cells[0].text = key
+            row_cells[1].text = value
+    
+    # Case Summary
+    doc.add_heading("Case Summary", level=1)
+    doc.add_paragraph(journal.case_summary or "")
+
+    # Self Evaluation
+    doc.add_heading("Self Evaluation", level=1)
+    doc.add_heading("What went well?", level=2)
+    doc.add_paragraph(journal.self_eval_good or "")
+    doc.add_heading("What could be improved?", level=2)
+    doc.add_paragraph(journal.self_eval_improve or "")
+
+    # Skills and Competencies
+    if journal.skills or journal.competencies_unsat:
+        doc.add_heading("Skills & Competencies", level=1)
+        if journal.skills:
+            doc.add_paragraph("Top 5 Skills:")
+            for journal_skill in sorted(journal.skills, key=lambda s: s.position):
+                doc.add_paragraph(journal_skill.skill.label, style='List Bullet')
+        if journal.competencies_unsat:
+            doc.add_paragraph("Unsatisfactory Competencies:")
+            for competency in journal.competencies_unsat:
+                doc.add_paragraph(competency.label, style='List Bullet')
+
+    # Concluding Comments
+    if journal.concluding_comments:
+        doc.add_heading("Concluding Comments", level=1)
+        doc.add_paragraph(journal.concluding_comments)
+
+    # --- Save to Memory and Return ---
+    file_stream = io.BytesIO()
+    doc.save(file_stream)
+    file_stream.seek(0)
+
+    headers = {
+        'Content-Disposition': f'attachment; filename="journal_{journal.student.display_name}_{journal.created_at.date()}.docx"'
+    }
+    return StreamingResponse(
+        file_stream,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers=headers
+    )
+
+
 @router.post("", response_model=schemas.JournalRead, status_code=status.HTTP_201_CREATED)
 def create_journal(
     journal_in: schemas.JournalCreate,
@@ -214,19 +312,18 @@ def get_journal(
     """get a journal by id, with optional related data"""
     repo = JournalRepository(db)
     
-    preloads = []
+    options = []
     if include:
         if "feedbacks" in include:
-            # This assumes a 'feedbacks' relationship exists on the Journal model
-            preloads.append("feedbacks") 
+            options.append(joinedload(models.Journal.feedbacks)) 
         if "studentSupervisorFeedback" in include:
-            preloads.append("supervisor_reflection")
+            options.append(joinedload(models.Journal.supervisor_reflection))
         if "customQAs" in include:
-            preloads.append("custom_qas")
+            options.append(joinedload(models.Journal.custom_qas))
             
-    journal = repo.get_by_id(journal_id, _preloads=preloads)
+    journal = repo.get_by_id(journal_id, *options)
     if not journal or journal.student_id != current_user.id:
-        raise HTTPException(status_code=404, detail="Journal not found")
+        raise HTTPException(status_code=status.HTTP_404, detail="Journal not found")
     return journal
 
 
