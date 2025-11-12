@@ -18,7 +18,7 @@ export const MySelect = ({ options, value, onChange, onCancel, useKeyValuePairs 
 			value={[value]}
 			collection={collections}
 			onValueChange={(v) => onChange(v.value[0])}
-			onInteractOutside={(e) => onCancel(e)}
+			onInteractOutside={onCancel}
 		>
 			<Select.HiddenSelect />
 			<Select.Control>

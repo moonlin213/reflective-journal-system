@@ -1,4 +1,6 @@
-import { Routes, Route } from "react-router"
+import { Routes, Route, Navigate } from "react-router"
+import { useAuth } from "../contexts/AuthContext"
+import { getPathForRole } from "../utils/routeHelpers"
 import Home from "../pages/Home"
 import Create from "../pages/Create"
 import Details from "../pages/Details"
@@ -8,18 +10,51 @@ import Convenor from "../pages/Convenor"
 import Summary from "../pages/Summary"
 import UserManagement from "../pages/UserManagement"
 
+const ProtectedRoute = ({ children, allowedRoles }) => {
+	const { role, token } = useAuth()
+	const targetPath = getPathForRole(role, token)
+	if (!token) {
+		return <Navigate to="/" replace />
+	}
+
+	if (!allowedRoles.includes(role)) {
+		return <Navigate to={targetPath} replace />
+	}
+
+	return children
+}
+
 export const Router = () => {
-  return (
-    <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/create" element={<Create />} />
-        {/* <Route path="/details" element={<Details />} /> */}
-        <Route path="/details/:journalId" element={<Details />} />
-        <Route path="/student" element={<Student />} />
-        <Route path="/supervisor" element={<Supervisor />} />
-        <Route path="/convenor" element={<Convenor />} />
-        <Route path="/summary" element={<Summary />} />
-        <Route path="/user-management" element={<UserManagement />} />
-    </Routes>
-  )
+	const { token } = useAuth()
+
+	if (!token) {
+		return (
+			<Routes>
+				<Route path="*" element={<Home />} />
+			</Routes>
+		)
+	}
+
+	return (
+		<Routes>
+			<Route path="/" element={<Home />} />
+			<Route path="/create" element={<ProtectedRoute children={<Create />} allowedRoles={["student"]} />} />
+			<Route path="/student" element={<ProtectedRoute children={<Student />} allowedRoles={["student"]} />} />
+			<Route
+				path="/details/:journalId"
+				element={<ProtectedRoute children={<Details />} allowedRoles={["student", "supervisor"]} />}
+			/>
+			<Route path="/supervisor" element={<ProtectedRoute children={<Supervisor />} allowedRoles={["supervisor"]} />} />
+			<Route
+				path="/student/:userId"
+				element={<ProtectedRoute children={<Student />} allowedRoles={["supervisor"]} />}
+			/>
+			<Route path="/convenor" element={<ProtectedRoute children={<Convenor />} allowedRoles={["convenor"]} />} />
+			<Route path="/summary" element={<ProtectedRoute children={<Summary />} allowedRoles={["convenor"]} />} />
+			<Route
+				path="/user-management"
+				element={<ProtectedRoute children={<UserManagement />} allowedRoles={["convenor"]} />}
+			/>
+		</Routes>
+	)
 }

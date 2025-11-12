@@ -113,13 +113,16 @@ export default function UserManagement() {
 							<Field.Label fontSize="lg">Password</Field.Label>
 							<PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} />
 						</Field.Root>
-						<MySelect
-							label="Role"
-							options={roleCollections}
-							value={role}
-							onChange={setRole}
-							placeholder="Select role"
-						/>
+						<Field.Root>
+							<Field.Label fontSize="lg">Role</Field.Label>
+							<MySelect
+								label="Role"
+								options={roleCollections}
+								value={role}
+								onChange={setRole}
+								placeholder="Select role"
+							/>
+						</Field.Root>
 					</>
 				}
 				firstTrigger={<MyButton my={4}>Create New User</MyButton>}

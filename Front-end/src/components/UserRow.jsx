@@ -20,11 +20,9 @@ export const UserRow = ({ user, onDelete, onEdit }) => {
 						options={roleCollections}
 						value={currentRole}
 						onChange={(newRole) => setCurrentRole(newRole)}
-						onCancel={(e) => {
-							if (e.target.closest(".save-button")) return
-							else {
-								setIsEdit(false)
-							}
+						onCancel={() => {
+							setCurrentRole(user.role)
+							setIsEdit(false)
 						}}
 						placeholder="Select role"
 					/>
