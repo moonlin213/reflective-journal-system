@@ -1,5 +1,5 @@
 import uuid
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 
 from backend.app import schemas
@@ -25,14 +25,18 @@ def list_students_with_stats(
 
 @router.get("", response_model=list[schemas.UserRead], dependencies=[Depends(require_convenor)])
 def list_users(
+    page: int = Query(1, ge=1, description="Page number, starting from 1"),
+    page_size: int = Query(100, ge=1, le=200, alias="pageSize", description="Number of items per page"),
     db: Session = Depends(get_db),
-    skip: int = 0,
-    limit: int = 100,
 ):
     """
-    Retrieve users.
+    Retrieve users with pagination (page and pageSize).
     """
     user_repo = UserRepository(db)
+    
+    skip = (page - 1) * page_size
+    limit = page_size
+    
     users = user_repo.get_multi(skip=skip, limit=limit)
     return users
 
