@@ -53,7 +53,7 @@ class UserRepository:
             self.db.commit()
         return user
 
-    def list_students_with_stats(self):
+    def list_students_with_stats(self, skip: int = 0, limit: int = 100):
         """
         List all students with their journal stats.
         - total_journals: count of all journals created by the student.
@@ -88,7 +88,7 @@ class UserRepository:
             total_journals_sq, User.id == total_journals_sq.c.student_id
         ).outerjoin(
             needs_feedback_sq, User.id == needs_feedback_sq.c.student_id
-        ).all()
+        ).offset(skip).limit(limit).all()
         
         return results
 

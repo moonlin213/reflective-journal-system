@@ -12,6 +12,8 @@ router = APIRouter()
 
 @router.get("/students-stats", response_model=list[schemas.StudentStats], dependencies=[Depends(require_supervisor)])
 def list_students_with_stats(
+    page: int = Query(1, ge=1, description="Page number, starting from 1"),
+    page_size: int = Query(100, ge=1, le=200, alias="pageSize", description="Number of items per page"),
     db: Session = Depends(get_db),
 ):
     """
@@ -19,7 +21,11 @@ def list_students_with_stats(
     Accessible only by supervisors and convenors.
     """
     user_repo = UserRepository(db)
-    students_stats = user_repo.list_students_with_stats()
+    
+    skip = (page - 1) * page_size
+    limit = page_size
+
+    students_stats = user_repo.list_students_with_stats(skip=skip, limit=limit)
     return students_stats
 
 
