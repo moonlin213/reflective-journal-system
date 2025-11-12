@@ -1,6 +1,8 @@
 import uuid
 from typing import List, Optional
+from datetime import date
 from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import asc, desc
 from backend.app import models, schemas
 from .consultation_repository import ConsultationRepository
 
@@ -80,13 +82,25 @@ class JournalRepository:
         self.db.refresh(db_journal)
         return db_journal
 
-    def list_journals(self, student_id: Optional[uuid.UUID] = None, skip: int = 0, limit: int = 100) -> List[models.Journal]:
+    def list_journals(
+        self, 
+        student_id: Optional[uuid.UUID] = None, 
+        skip: int = 0, 
+        limit: int = 100,
+        student_name: Optional[str] = None,
+        start_date: Optional[date] = None,
+        end_date: Optional[date] = None,
+        sort_by: str = "created_at",
+        sort_order: str = "desc",
+    ) -> List[models.Journal]:
         """
         list journals.
         if student_id is provided, filter by that student.
         otherwise, return all journals.
+        Supports filtering by student_name, date range, and sorting.
         """
         query = self.db.query(models.Journal).options(
+            joinedload(models.Journal.student),
             joinedload(models.Journal.consultation),
             joinedload(models.Journal.skills),
             joinedload(models.Journal.competencies_unsat),
@@ -95,6 +109,23 @@ class JournalRepository:
         if student_id:
             query = query.filter(models.Journal.student_id == student_id)
         
+        if student_name:
+            query = query.join(models.User).filter(models.User.display_name.ilike(f"%{student_name}%"))
+
+        if start_date:
+            query = query.filter(models.Journal.created_at >= start_date)
+        
+        if end_date:
+            query = query.filter(models.Journal.created_at <= end_date)
+
+        # Sorting logic
+        if hasattr(models.Journal, sort_by):
+            sort_column = getattr(models.Journal, sort_by)
+            if sort_order == "asc":
+                query = query.order_by(asc(sort_column))
+            else:
+                query = query.order_by(desc(sort_column))
+
         return query.offset(skip).limit(limit).all()
 
     def update(self, journal: models.Journal, journal_in: schemas.JournalUpdate) -> models.Journal:

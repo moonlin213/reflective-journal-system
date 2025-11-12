@@ -1,4 +1,5 @@
 from typing import List, Optional
+from datetime import date
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
@@ -16,8 +17,13 @@ def list_journals(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
     page: int = Query(1, ge=1, description="Page number, starting from 1"),
-    page_size: int = Query(100, ge=1, le=200, alias="pageSize", description="Number of items per page"),
+    page_size: int = Query(20, ge=1, le=100, alias="pageSize", description="Number of items per page"),
     user_id: Optional[uuid.UUID] = None,
+    student_name: Optional[str] = Query(None, description="Filter by student name (case-insensitive, partial match)"),
+    start_date: Optional[date] = Query(None, description="Filter by journals created on or after this date (YYYY-MM-DD)"),
+    end_date: Optional[date] = Query(None, description="Filter by journals created on or before this date (YYYY-MM-DD)"),
+    sort_by: str = Query("created_at", description="Sort by field"),
+    sort_order: str = Query("desc", description="Sort order ('asc' or 'desc')"),
 ):
     """
     list journals.
@@ -38,7 +44,16 @@ def list_journals(
     skip = (page - 1) * page_size
     limit = page_size
 
-    journals = repo.list_journals(student_id=query_user_id, skip=skip, limit=limit)
+    journals = repo.list_journals(
+        student_id=query_user_id, 
+        skip=skip, 
+        limit=limit,
+        student_name=student_name,
+        start_date=start_date,
+        end_date=end_date,
+        sort_by=sort_by,
+        sort_order=sort_order
+    )
     return journals
 
 

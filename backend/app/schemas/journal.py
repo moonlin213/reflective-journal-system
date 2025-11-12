@@ -6,6 +6,14 @@ from datetime import datetime
 from .consultation import ConsultationCreate, ConsultationRead
 
 
+class StudentBrief(BaseModel):
+    id: uuid.UUID
+    display_name: str
+
+    class Config:
+        from_attributes = True
+
+
 class PcCompetencyRead(BaseModel):
     id: int
     code: str
@@ -109,7 +117,7 @@ class JournalSupervisorReflectionRead(JournalSupervisorReflectionBase):
 
 class JournalRead(BaseModel):
     id: uuid.UUID
-    student_id: uuid.UUID
+    student: StudentBrief
     course_code: str # This should be populated from consultation
     status: str
     case_summary: str
