@@ -67,6 +67,7 @@ def export_journals_to_csv(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
     export_scope: str = Query("page", enum=["page", "all"], description="Export current page or all matching results"),
+    template: str = Query("brief", enum=["brief", "full"], description="Export template: 'brief' for curated columns, 'full' for all data"),
     # All filtering and sorting parameters from list_journals are repeated here
     page: int = Query(1, ge=1, description="Page number, starting from 1"),
     page_size: int = Query(20, ge=1, le=100, alias="pageSize", description="Number of items per page"),
@@ -111,24 +112,72 @@ def export_journals_to_csv(
     else: # export_scope == "all"
         journals_data = base_query.all()
 
-    # Generate CSV in memory
+    # Generate CSV in memory based on the template
     output = io.StringIO()
     writer = csv.writer(output)
 
-    # Write header
-    writer.writerow(["ID", "Student Name", "Course Code", "Status", "Created At", "Submitted At", "Case Summary"])
+    def get_excerpt(text: Optional[str], length: int = 50) -> str:
+        if not text:
+            return ""
+        return text[:length] + "..." if len(text) > length else text
 
-    # Write data rows
-    for journal in journals_data:
+    if template == "brief":
         writer.writerow([
-            journal.id,
-            journal.student.display_name if journal.student else "",
-            journal.course_code,
-            journal.status,
-            journal.created_at.strftime("%Y-%m-%d %H:%M:%S") if journal.created_at else "",
-            journal.submitted_at.strftime("%Y-%m-%d %H:%M:%S") if journal.submitted_at else "",
-            journal.case_summary,
+            "journal_id", "student_id", "student_name", "course_code", "status",
+            "consultation_date", "consultation_time", "clinic_id", "visit_type_id", "pc_consult_type_id",
+            "competencies_unsat_codes", "competencies_unsat_labels",
+            "word_count", "submitted_at", "created_at", "updated_at", "has_supervisor_feedback",
+            "case_summary_excerpt", "self_improve_excerpt"
         ])
+        for journal in journals_data:
+            competency_codes = "; ".join([comp.code for comp in journal.competencies_unsat])
+            competency_labels = "; ".join([comp.label for comp in journal.competencies_unsat])
+            writer.writerow([
+                journal.id,
+                journal.student.id,
+                journal.student.display_name,
+                journal.course_code,
+                journal.status,
+                journal.consultation.consultation_date if journal.consultation else "",
+                journal.consultation.consultation_time.strftime("%H:%M:%S") if journal.consultation and journal.consultation.consultation_time else "",
+                journal.consultation.clinic_id if journal.consultation else "",
+                journal.consultation.visit_type_id if journal.consultation else "",
+                journal.pc_consult_type_id,
+                competency_codes,
+                competency_labels,
+                journal.word_count,
+                journal.submitted_at,
+                journal.created_at,
+                journal.updated_at,
+                bool(journal.supervisor_reflection),
+                get_excerpt(journal.case_summary),
+                get_excerpt(journal.self_eval_improve),
+            ])
+    else:  # template == "full"
+        # Define a more comprehensive header for the full export
+        writer.writerow([
+            "ID", "Student Name", "Course Code", "Status", "Created At", "Updated At", "Submitted At",
+            "Case Summary", "Self-Eval Good", "Self-Eval Improve", "Concluding Comments",
+            "Word Count", "Has Supervisor Feedback", "Competencies Unsat Labels"
+        ])
+        for journal in journals_data:
+            competency_labels = "; ".join([comp.label for comp in journal.competencies_unsat])
+            writer.writerow([
+                journal.id,
+                journal.student.display_name,
+                journal.course_code,
+                journal.status,
+                journal.created_at,
+                journal.updated_at,
+                journal.submitted_at,
+                journal.case_summary,
+                journal.self_eval_good,
+                journal.self_eval_improve,
+                journal.concluding_comments,
+                journal.word_count,
+                bool(journal.supervisor_reflection),
+                competency_labels,
+            ])
 
     # Create the response
     response = StreamingResponse(
