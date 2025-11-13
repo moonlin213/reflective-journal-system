@@ -2,7 +2,6 @@ import { useState, useEffect } from "react"
 import { Heading, Field, Fieldset, Stack, HStack, Text, Flex, StackSeparator } from "@chakra-ui/react"
 import DatePicker from "react-date-picker"
 import TimePicker from "react-time-picker"
-import { v4 } from "uuid"
 import axios from "axios"
 import { useNavigate } from "react-router"
 import { PageLayout } from "../themes/PageLayout"
@@ -10,23 +9,37 @@ import { MyButton } from "../components/Button"
 import { courseGroupLabels } from "../constants/Courses"
 import { MySelect } from "../components/Select"
 import { MyInputField } from "../components/InputField"
-import { pcConsultationTypes, clConsultationTypes } from "../constants/ConsultationTypes"
+// import { pcConsultationTypes, clConsultationTypes } from "../constants/ConsultationTypes"
 import { MyCheckbox } from "../components/Checkbox"
 import { MyTextareaField } from "../components/TextareaField"
-import { pcCompetencies, clCompetencies } from "../constants/Competencies"
-import { specialTechniques } from "../constants/SpecialTechniques"
-import {
-	RefractiveErrors,
-	BinocularVisionAnomalies,
-	AnteriorSegmentDiseases,
-	PosteriorSegmentDiseases,
-	NoneCondition,
-} from "../constants/Conditions"
-import { contactLensesTypes } from "../constants/ContactLensesTypes"
+// import { pcCompetencies, clCompetencies } from "../constants/Competencies"
+// import { specialTechniques } from "../constants/SpecialTechniques"
+// import {
+// 	RefractiveErrors,
+// 	BinocularVisionAnomalies,
+// 	AnteriorSegmentDiseases,
+// 	PosteriorSegmentDiseases,
+// 	NoneCondition,
+// } from "../constants/Conditions"
+// import { contactLensesTypes } from "../constants/ContactLensesTypes"
+import { useData } from "../contexts/DataContext"
 
 export default function Create() {
 	const API_URL = import.meta.env.VITE_API_URL
 	const token = localStorage.getItem("token")
+
+	const {
+		clinics,
+		visitTypes,
+		pcCompetencies,
+		clCompetencies,
+		pcSpecialTechniques,
+		pcConditions,
+		clLensTypes,
+		pcConsultationTypes,
+		clConsultationTypes,
+	} = useData()
+
 	const [course, setCourse] = useState(courseGroupLabels.primaryCare)
 
 	const [consultationDate, setConsultationDate] = useState(new Date())
@@ -36,9 +49,9 @@ export default function Create() {
 	const [patientInitials, setPatientInitials] = useState("")
 	const [patientAge, setPatientAge] = useState("")
 
-	const [pcType, setPCType] = useState("0")
+	const [pcType, setPCType] = useState(null)
 	const [otherPCText, setOtherPCText] = useState("")
-	const [clType, setCLType] = useState("0")
+	const [clType, setCLType] = useState(null)
 	const [otherCLText, setOtherCLText] = useState("")
 
 	const [selectedPCCompetencies, setSelectedPCCompetencies] = useState([])
@@ -46,47 +59,42 @@ export default function Create() {
 
 	const [selectedTechniques, setSelectedTechniques] = useState([])
 	const [selectedConditions, setSelectedConditions] = useState([])
-	const [selectedCLTypes, setSelectedCLTypes] = useState([])
+	const [selectedLensTypes, setSelectedLensTypes] = useState([])
 
 	const [caseSummary, setCaseSummary] = useState("")
 	const [strengths, setStrengths] = useState("")
 	const [improvements, setImprovements] = useState("")
 
-	const [consultationID, setConsultationID] = useState(null)
-
 	const navigate = useNavigate()
 
 	const handleSelectPCType = (value) => {
-		setPCType(value)
-		if (value !== "4") {
+		const numericValue = Number(value)
+		setPCType(numericValue)
+		if (numericValue !== pcConsultationTypes.length) {
 			setOtherPCText("")
 		}
 	}
 
 	const handleSelectCLType = (value) => {
-		setCLType(value)
-		if (value !== "4") {
+		const numericValue = Number(value)
+		if (numericValue !== clConsultationTypes.length) {
 			setOtherCLText("")
 		}
 	}
 
 	const handleSubmit = () => {
-		const trimmedCourse = course.includes("/") ? course.split("/")[0] : course
+		// const trimmedCourse = course.includes("/") ? course.split("/")[0] : course
 		const newJournal = {
-			course_code: trimmedCourse,
-			consultation_id: consultationID,
-			consultation: {
-				course_code: trimmedCourse,
-				clinic_id: 1,
-				visit_type_id: 1,
-				clinic_other_text: "",
-				visit_other_text: "",
-				consultation_date: consultationDate.toISOString().split("T")[0],
-				consultation_time: consultationTime,
-				patient_initials: patientInitials,
-				patient_local_id: patientID,
-				patient_age_years: Number(patientAge),
-			},
+			course_code: course,
+			clinic_id: 1,
+			visit_type_id: 1,
+			clinic_other_text: "",
+			visit_other_text: "",
+			consultation_date: consultationDate.toISOString().split("T")[0],
+			consultation_time: consultationTime,
+			patient_initials: patientInitials,
+			patient_local_id: patientID,
+			patient_age_years: Number(patientAge),
 			case: {
 				summary: caseSummary,
 				concluding_comments: "",
@@ -98,13 +106,13 @@ export default function Create() {
 			extras: {
 				cl_type_id: clType,
 				cl_type_other_text: otherCLText,
-				cl_main_indication_id: 0,
-				cl_indication_other_text: "",
-				skills_top5_ids: [0, 0, 0, 0, 0],
-				skills_other_text: "",
 				pc_consult_type_id: pcType,
 				pc_consult_type_other_text: otherPCText,
 				pc_competency_unsat_ids: selectedPCCompetencies,
+				cl_competency_unsat_ids: selectedCLCompetencies,
+				pc_special_technique_ids: selectedTechniques,
+				pc_patient_condition_ids: selectedConditions,
+				cl_lens_type_ids: selectedLensTypes,
 			},
 			custom_qas: [],
 		}
@@ -115,15 +123,14 @@ export default function Create() {
 					"Content-Type": "application/json",
 				},
 			})
-			.then((res) => console.log(res))
-
-		alert("Form submitted!")
-		// navigate(`/details/${journalId}`)
+			.then((res) => {
+				console.log(res.data), alert("Form submitted!"), navigate(`/details/${res.data.id}`)
+			})
+			.catch((err) => console.error(err))
 	}
 
 	useEffect(() => {
-		const consultationUUID = v4()
-		console.log("Generated Consultation UUID:", consultationUUID)
+		return
 	}, [])
 
 	return (
@@ -133,13 +140,13 @@ export default function Create() {
 			</Heading>
 			<HStack spacing={4}>
 				<MyButton
-					variant={course === "OPTM8522/8512" ? "solid" : "outline"}
+					variant={course === courseGroupLabels.primaryCare ? "solid" : "outline"}
 					onClick={() => setCourse(courseGroupLabels.primaryCare)}
 				>
 					{courseGroupLabels.primaryCare}
 				</MyButton>
 				<MyButton
-					variant={course === "OPTM8521" ? "solid" : "outline"}
+					variant={course === courseGroupLabels.contactLens ? "solid" : "outline"}
 					onClick={() => setCourse(courseGroupLabels.contactLens)}
 				>
 					{courseGroupLabels.contactLens}
@@ -195,7 +202,7 @@ export default function Create() {
 				</Fieldset.Content>
 			</Fieldset.Root>
 
-			{course === "OPTM8522/8512" && (
+			{course === courseGroupLabels.primaryCare && (
 				<>
 					<Field.Root my={2} colorPalette="gray.950">
 						<Flex w="45%">
@@ -227,34 +234,23 @@ export default function Create() {
 						setSelected={setSelectedPCCompetencies}
 						column={5}
 					/>
-					<Text>Special Technique conducted</Text>
+					<Text fontSize="xl">Special Technique conducted</Text>
 					<MyCheckbox
-						options={specialTechniques}
+						options={pcSpecialTechniques}
 						selected={selectedTechniques}
 						setSelected={setSelectedTechniques}
 						column={4}
 					/>
-					<Text>Condition in the patient seen</Text>
-					{[
-						RefractiveErrors,
-						BinocularVisionAnomalies,
-						AnteriorSegmentDiseases,
-						PosteriorSegmentDiseases,
-						NoneCondition,
-					].map((group) => (
-						<Stack separator={StackSeparator}>
-							<MyCheckbox
-								options={group}
-								selected={selectedConditions}
-								setSelected={setSelectedConditions}
-								column={3}
-							/>
-						</Stack>
-					))}
-					<Text>Selected IDs: {JSON.stringify(selectedConditions)}</Text>
+					<Text fontSize="xl">Condition in the patient seen</Text>
+					<MyCheckbox
+						options={pcConditions}
+						selected={selectedConditions}
+						setSelected={setSelectedConditions}
+						column={3}
+					/>
 				</>
 			)}
-			{course === "OPTM8521" && (
+			{course === courseGroupLabels.contactLens && (
 				<>
 					<Field.Root my={2} colorPalette="gray.950">
 						<Flex w="45%">
@@ -287,12 +283,11 @@ export default function Create() {
 						setSelected={setSelectedCLCompetencies}
 						column={2}
 					/>
-					<Text>Selected IDs: {JSON.stringify(selectedCLCompetencies)}</Text>
-					<Text>Types of Contact Lenses used</Text>
+					<Text fontSize="xl">Types of Contact Lenses used</Text>
 					<MyCheckbox
-						options={contactLensesTypes}
-						selected={selectedCLTypes}
-						setSelected={setSelectedCLTypes}
+						options={clLensTypes}
+						selected={selectedLensTypes}
+						setSelected={setSelectedLensTypes}
 						column={3}
 					/>
 				</>
@@ -314,11 +309,15 @@ export default function Create() {
 				onChange={(value) => setImprovements(value)}
 			/>
 			<Field.Root my={2} colorPalette="gray.950">
-				<Field.Label color="gray.950">AI Generation</Field.Label>
+				<Field.Label color="gray.950" fontSize="xl">
+					AI Generation
+				</Field.Label>
 				<MyButton variant="outline">Generate AI prompts</MyButton>
 			</Field.Root>
 			<Field.Root my={2} colorPalette="gray.950">
-				<Field.Label color="gray.950">Supervisor Feedback</Field.Label>
+				<Field.Label color="gray.950" fontSize="xl">
+					Supervisor Feedback
+				</Field.Label>
 				<Text textStlye="sm">Supervisor: </Text>
 				<Text textStyle="sm">Feedback will be provided by your supervisor after submission.</Text>
 			</Field.Root>

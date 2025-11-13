@@ -14,7 +14,6 @@ const AuthProvider = ({ children }) => {
 			setRole(decoded.role)
 			setExp(decoded.exp)
 			console.log("Decoded token:", decoded)
-			console.log("Current token will be expired at:", new Date(decoded.exp * 1000).toLocaleString())
 		} catch (error) {
 			console.error("Failed to decode token:", error)
 			logout()
@@ -47,7 +46,6 @@ const AuthProvider = ({ children }) => {
 			if (savedToken) {
 				const decoded = jwtDecode(savedToken)
 				const now = Math.floor(Date.now() / 1000)
-				console.log("now:", now, "exp:", decoded.exp)
 				if (decoded.exp && decoded.exp < now) {
 					logout()
 				}
