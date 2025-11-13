@@ -1,0 +1,605 @@
+
+openapi: 3.0.3
+info:
+  title: Student Reflection Journal API
+  version: 0.2.0
+  description: >
+    Optimized API with nested resources, controlled dictionaries (dict_*),
+    idempotency support, ETag/If-Match for optimistic concurrency, problem+json errors,
+    and transcription async workflow.
+servers:
+  - url: https://api.example.com
+security:
+  - bearerAuth: []
+
+paths:
+  /auth/register:
+    post:
+      summary: Register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/AuthTokens' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /auth/login:
+    post:
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AuthTokens' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/refresh:
+    post:
+      summary: Refresh access token
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AuthTokens' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /dicts/{type}:
+    get:
+      summary: Fetch dictionary options
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [course, clinic, visit_type, skill, special_tech, condition, cl_type, cl_indication, competency]
+        - name: course
+          in: query
+          required: false
+          schema: { type: string, example: OPTM8521 }
+        - name: active
+          in: query
+          required: false
+          schema: { type: boolean, default: true }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/DictItem' }
+
+  /consultations:
+    get:
+      summary: List consultations
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - in: query
+          name: fromDate
+          schema: { type: string, format: date }
+        - in: query
+          name: toDate
+          schema: { type: string, format: date }
+        - in: query
+          name: clinicId
+          schema: { type: integer }
+        - in: query
+          name: visitTypeId
+          schema: { type: integer }
+        - in: query
+          name: courseCode
+          schema: { type: string, example: OPTM8521 }
+      responses:
+        '200':
+          description: OK
+          headers:
+            Next-Cursor: { schema: { type: string } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Consultation' }
+    post:
+      summary: Create consultation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsultationCreate' }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Consultation' } } } }
+
+  /consultations/{id}:
+    get:
+      summary: Get consultation
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Consultation' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      summary: Update consultation
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsultationUpdate' }
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Consultation' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+
+  /journals:
+    get:
+      summary: List journals
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - in: query
+          name: mine
+          schema: { type: boolean }
+          description: Student=only mine; Supervisor=assigned students; Convenor=all.
+        - in: query
+          name: course
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string, enum: [draft, submitted] }
+        - in: query
+          name: fromDate
+          schema: { type: string, format: date }
+        - in: query
+          name: toDate
+          schema: { type: string, format: date }
+        - in: query
+          name: clinicId
+          schema: { type: integer }
+        - in: query
+          name: include
+          schema: { type: string, example: 'feedback,followups' }
+        - in: query
+          name: fields
+          schema: { type: string, example: 'id,submittedAt,wordCount' }
+      responses:
+        '200':
+          description: OK
+          headers:
+            Next-Cursor: { schema: { type: string } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Journal' }
+    post:
+      summary: Create journal (draft)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/JournalCreate' }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Journal' } } } }
+
+  /journals/{id}:
+    get:
+      summary: Get journal
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Journal' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      summary: Update journal (only when draft)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/JournalUpdate' }
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Journal' }
+        '409': { description: Journal already submitted (frozen) }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+    delete:
+      summary: Delete journal (only when draft)
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '204': { description: Deleted }
+        '409': { description: Journal already submitted (frozen) }
+
+  /journals/{id}/submit:
+    post:
+      summary: Submit journal (freeze main body, create version snapshot)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200': { description: Submitted, content: { application/json: { schema: { $ref: '#/components/schemas/Journal' } } } }
+        '409': { description: Already submitted }
+
+  /journals/{id}/followups:
+    get:
+      summary: List follow-ups for a journal
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/FollowUp' } } } } }
+    post:
+      summary: Add a follow-up reflection
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FollowUpCreate' }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/FollowUp' } } } }
+
+  /journals/{id}/versions:
+    get:
+      summary: List versions for a journal
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/JournalVersion' } } } } }
+
+  /journal-versions/{versionId}:
+    get:
+      summary: Get a journal version
+      parameters: [ { name: versionId, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/JournalVersion' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /journals/{journalId}/feedback:
+    get:
+      summary: List feedback for a journal
+      parameters: [ { name: journalId, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Feedback' } } } } }
+    post:
+      summary: Create textual feedback
+      parameters: [ { name: journalId, in: path, required: true, schema: { type: string, format: uuid } } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FeedbackCreate' }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Feedback' } } } }
+
+  /feedback/{feedbackId}/audio:
+    post:
+      summary: Request presigned upload URL for audio
+      parameters: [ { name: feedbackId, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UploadPolicy' }
+
+  /feedback/{feedbackId}/transcribe:
+    post:
+      summary: Start transcription job
+      parameters: [ { name: feedbackId, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '202':
+          description: Accepted
+          headers:
+            Location: { schema: { type: string }, description: "URL to poll job status" }
+
+  /transcriptions/{jobId}:
+    get:
+      summary: Poll transcription job status
+      parameters: [ { name: jobId, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TranscriptionJob' }
+
+  /journals/{id}/prompts:
+    post:
+      summary: Generate AI guiding questions
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PromptSet' } } } }
+
+  /analytics/overview:
+    get:
+      summary: Overview metrics
+      parameters:
+        - in: query
+          name: from
+          schema: { type: string, format: date }
+        - in: query
+          name: to
+          schema: { type: string, format: date }
+        - in: query
+          name: course
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnalyticsOverview' }
+
+  /convenor/entries.csv:
+    get:
+      summary: Export filtered entries as CSV (de-identified)
+      parameters:
+        - in: query
+          name: from
+          schema: { type: string, format: date }
+        - in: query
+          name: to
+          schema: { type: string, format: date }
+        - in: query
+          name: course
+          schema: { type: string }
+      responses:
+        '200':
+          description: CSV
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Cursor: { name: cursor, in: query, schema: { type: string }, required: false }
+    Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 }, required: false }
+    IdempotencyKey: { name: Idempotency-Key, in: header, schema: { type: string }, required: false }
+    IfMatch: { name: If-Match, in: header, schema: { type: string }, required: false }
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetails' }
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetails' }
+    NotFound:
+      description: Not found
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetails' }
+    PreconditionFailed:
+      description: Precondition failed (ETag / If-Match mismatch)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetails' }
+
+  schemas:
+    ProblemDetails:
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+
+    DictItem:
+      type: object
+      properties:
+        id: { type: integer, nullable: true }
+        code: { type: string }
+        label: { type: string }
+        labelZh: { type: string, nullable: true }
+        active: { type: boolean }
+
+    RegisterRequest:
+      type: object
+      required: [email, password, role, displayName]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+        role: { type: string, enum: [student, supervisor, convenor] }
+        displayName: { type: string }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+
+    AuthTokens:
+      type: object
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+
+    ConsultationBase:
+      type: object
+      properties:
+        courseCode: { type: string, example: OPTM8521 }
+        clinicId: { type: integer }
+        visitTypeId: { type: integer }
+        consultationDate: { type: string, format: date }
+        consultationTime: { type: string, example: "14:30" }
+        patientInitials: { type: string }
+        patientLocalId: { type: string, nullable: true }
+        patientAgeYears: { type: integer, minimum: 0, maximum: 120 }
+
+    ConsultationCreate:
+      allOf: [ { $ref: '#/components/schemas/ConsultationBase' } ]
+
+    ConsultationUpdate:
+      allOf: [ { $ref: '#/components/schemas/ConsultationBase' } ]
+
+    Consultation:
+      allOf:
+        - $ref: '#/components/schemas/ConsultationBase'
+        - type: object
+          properties:
+            id: { type: string, format: uuid }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+
+    JournalBase:
+      type: object
+      properties:
+        consultationId: { type: string, format: uuid, nullable: true }
+        caseSummary: { type: string }
+        selfEvalGood: { type: string }
+        selfEvalImprove: { type: string }
+        clTypeId: { type: integer, nullable: true }
+        clMainIndicationId: { type: integer, nullable: true }
+        clOtherText: { type: string, nullable: true }
+        skillIds:
+          type: array
+          maxItems: 5
+          items: { type: integer }
+
+    JournalCreate:
+      allOf: [ { $ref: '#/components/schemas/JournalBase' } ]
+
+    JournalUpdate:
+      allOf: [ { $ref: '#/components/schemas/JournalBase' } ]
+
+    Journal:
+      allOf:
+        - $ref: '#/components/schemas/JournalBase'
+        - type: object
+          properties:
+            id: { type: string, format: uuid }
+            studentId: { type: string, format: uuid }
+            status: { type: string, enum: [draft, submitted] }
+            submittedAt: { type: string, format: date-time, nullable: true }
+            wordCount: { type: integer }
+            submittedVersionId: { type: string, format: uuid, nullable: true }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+
+    JournalVersion:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        journalId: { type: string, format: uuid }
+        versionNo: { type: integer }
+        snapshot: { type: object }  # JSON
+        createdAt: { type: string, format: date-time }
+        createdBy: { type: string, format: uuid, nullable: true }
+
+    FollowUpCreate:
+      type: object
+      required: [learnings, application, nextSteps]
+      properties:
+        learnings: { type: string }
+        application: { type: string }
+        nextSteps: { type: string }
+
+    FollowUp:
+      allOf:
+        - $ref: '#/components/schemas/FollowUpCreate'
+        - type: object
+          properties:
+            id: { type: string, format: uuid }
+            journalId: { type: string, format: uuid }
+            createdAt: { type: string, format: date-time }
+            createdBy: { type: string, format: uuid, nullable: true }
+
+    FeedbackCreate:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string }
+        rating: { type: integer, minimum: 1, maximum: 5, nullable: true }
+
+    Feedback:
+      allOf:
+        - $ref: '#/components/schemas/FeedbackCreate'
+        - type: object
+          properties:
+            id: { type: string, format: uuid }
+            journalId: { type: string, format: uuid }
+            supervisorId: { type: string, format: uuid }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+            audioBlob: { $ref: '#/components/schemas/AudioBlob', nullable: true }
+            transcript: { $ref: '#/components/schemas/Transcript', nullable: true }
+
+    AudioBlob:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        objectKey: { type: string }
+        contentType: { type: string }
+        sizeBytes: { type: integer }
+        status: { type: string, enum: [uploaded, processing, done, failed] }
+        createdAt: { type: string, format: date-time }
+
+    Transcript:
+      type: object
+      properties:
+        audioBlobId: { type: string, format: uuid }
+        text: { type: string }
+        segments: { type: array, items: { type: object } }
+        engine: { type: string }
+        lang: { type: string }
+        confidence: { type: number, format: float }
+
+    UploadPolicy:
+      type: object
+      properties:
+        uploadUrl: { type: string }
+        contentTypeAllowed: { type: array, items: { type: string }, example: ["audio/mpeg","audio/wav","audio/mp4"] }
+        maxSizeBytes: { type: integer, example: 52428800 }
+        expiresInSec: { type: integer, example: 600 }
+        audioBlobId: { type: string, format: uuid }
+
+    TranscriptionJob:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [queued, processing, done, failed] }
+        progress: { type: number, format: float }
+        audioBlobId: { type: string, format: uuid }
+        feedbackId: { type: string, format: uuid }
+        transcriptId: { type: string, format: uuid, nullable: true }
+
+    PromptSet:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        questions: { type: array, items: { type: string } }
+        adopted: { type: array, items: { type: integer } }
+
+    AnalyticsOverview:
+      type: object
+      properties:
+        submitCount: { type: integer }
+        onTimeRate: { type: number, format: float }
+        supervisorCoverageRate: { type: number, format: float }
+        feedbackTurnaroundMedianHours: { type: number, format: float }
