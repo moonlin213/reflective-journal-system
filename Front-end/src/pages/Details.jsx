@@ -1,4 +1,4 @@
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect } from "react"
 import {
 	Heading,
 	Field,
@@ -26,11 +26,13 @@ import { useData } from "../contexts/DataContext"
 // import { NavLink } from "react-router-dom"
 import { useParams } from "react-router"
 import { jwtDecode } from "jwt-decode"
+import axios from "axios"
 
 export default function Details() {
 	// Get journal id
 	const { journalId } = useParams()
 	console.log("Journal ID:", journalId)
+	const API_URL = import.meta.env.VITE_API_URL
 
 	// Get user role
 	const token = localStorage.getItem("token")
@@ -152,6 +154,20 @@ export default function Details() {
 	// const [date, setDate] = useState(new Date());
 	// const [type, setType] = useState("");
 	// const [otherText, setOtherText] = useState("");
+	useEffect(() => {
+		// Fetch journal details using journalId
+		// For demonstration, we'll just log the journalId
+		console.log("Fetching details for journal ID:", journalId)
+		axios
+			.get(`${API_URL}/journals/${journalId}`)
+			.then((res) => {
+				console.log("Journal details:", res.data)
+				// Here you would set the state with the fetched journal details
+			})
+			.catch((error) => {
+				console.error("Error fetching journal details:", error)
+			})
+	}, [journalId])
 
 	return (
 		<PageLayout>

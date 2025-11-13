@@ -13,8 +13,8 @@ export const UserRow = ({ user, onDelete, onEdit }) => {
 
 	return (
 		<Table.Row>
-			<Table.Cell>{user.display_name}</Table.Cell>
-			<Table.Cell>
+			<Table.Cell py={0}>{user.display_name}</Table.Cell>
+			<Table.Cell py={0}>
 				{isEdit ? (
 					<MySelect
 						options={roleCollections}
@@ -30,7 +30,7 @@ export const UserRow = ({ user, onDelete, onEdit }) => {
 					user.role
 				)}
 			</Table.Cell>
-			<Table.Cell>
+			<Table.Cell py={0}>
 				<ButtonGroup spacing={4}>
 					{user.role !== Roles.CONVENOR &&
 						(isEdit ? (

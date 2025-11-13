@@ -3,7 +3,7 @@ import { createListCollection, Select, Portal } from "@chakra-ui/react"
 export const MySelect = ({ options, value, onChange, onCancel, useKeyValuePairs = false, placeholder }) => {
 	const items = useKeyValuePairs
 		? options.map((o) => ({
-				value: o.value,
+				value: o.id,
 				label: o.label,
 		  }))
 		: options.map((o) => ({
