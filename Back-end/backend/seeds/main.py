@@ -3,11 +3,13 @@ from sqlalchemy.orm import Session
 from backend.app.database import SessionLocal
 from backend.app.models import (
     DictCourse, DictClinic, DictVisitType, DictSkill, DictClType, DictClIndication, User,
-    DictPcConsultType, DictPcCompetency
+    DictPcConsultType, DictPcCompetency, DictClCompetency, DictPcSpecialTech,
+    DictPcPatientCondition, DictClLensType
 )
 from backend.seeds.seed_data import (
     COURSES, CLINICS, VISIT_TYPES, SKILLS, CL_TYPES, CL_INDICATIONS, USERS,
-    PC_CONSULT_TYPES, PC_COMPETENCIES
+    PC_CONSULT_TYPES, PC_COMPETENCIES, CL_COMPETENCIES, PC_SPECIAL_TECHNIQUES,
+    PC_PATIENT_CONDITIONS, CL_LENS_TYPES
 )
 from backend.app.utils.security import get_password_hash
 
@@ -47,11 +49,16 @@ def main():
         seed_dict(db, DictCourse, COURSES)
         seed_dict(db, DictClinic, CLINICS)
         seed_dict(db, DictVisitType, VISIT_TYPES)
-        seed_dict(db, DictSkill, SKILLS)
+        # seed_dict(db, DictSkill, SKILLS)
         seed_dict(db, DictClType, CL_TYPES)
-        seed_dict(db, DictClIndication, CL_INDICATIONS)
+        # seed_dict(db, DictClIndication, CL_INDICATIONS)
         seed_dict(db, DictPcConsultType, PC_CONSULT_TYPES)
         seed_dict(db, DictPcCompetency, PC_COMPETENCIES)
+        seed_dict(db, DictClCompetency, CL_COMPETENCIES)
+        seed_dict(db, DictPcSpecialTech, PC_SPECIAL_TECHNIQUES)
+        seed_dict(db, DictPcPatientCondition, PC_PATIENT_CONDITIONS)
+        seed_dict(db, DictClLensType, CL_LENS_TYPES)
+
         seed_users(db)
         logger.info("seeding finished successfully")
     except Exception as e:

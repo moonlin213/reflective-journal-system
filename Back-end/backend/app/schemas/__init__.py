@@ -3,7 +3,7 @@ from .auth import RegisterRequest, LoginRequest, AuthTokens, LoginResponse, Toke
 from .dicts import (
     DictBase, DictCourse, DictClinic, DictVisitType, DictPcConsultType,
     DictPcCompetency, DictClCompetency, DictPcSpecialTech,
-    DictPcPatientCondition, DictClLensType
+    DictPcPatientCondition, DictClLensType, DictClType
 )
 from .feedback import FeedbackBase, FeedbackCreate, FeedbackRead
 from .followup_and_prompt import FollowUpBase, FollowUpCreate, FollowUpRead, PromptRead
@@ -22,7 +22,7 @@ __all__ = [
     # Dictionaries
     "DictBase", "DictCourse", "DictClinic", "DictVisitType", "DictPcConsultType",
     "DictPcCompetency", "DictClCompetency", "DictPcSpecialTech",
-    "DictPcPatientCondition", "DictClLensType",
+    "DictPcPatientCondition", "DictClLensType", "DictClType",
     # Journals
     "JournalRead", "JournalCreate", "JournalUpdate",
     "JournalSkillRead", "JournalSupervisorReflectionRead",

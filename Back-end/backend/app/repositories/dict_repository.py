@@ -31,3 +31,9 @@ class DictRepository:
     def list_cl_lens_types(self) -> list[models.DictClLensType]:
         return self.db.query(models.DictClLensType).all()
 
+    def list_pc_consult_types(self) -> list[models.DictPcConsultType]:
+        return self.db.query(models.DictPcConsultType).all()
+
+    def list_cl_types(self) -> list[models.DictClType]:
+        return self.db.query(models.DictClType).all()
+

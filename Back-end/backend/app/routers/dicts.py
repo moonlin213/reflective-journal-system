@@ -56,3 +56,15 @@ def list_cl_lens_types(db: Session = Depends(get_db)):
     return repo.list_cl_lens_types()
 
 
+@router.get("/pc_consult_types", response_model=list[schemas.DictPcConsultType])
+def list_pc_consult_types(db: Session = Depends(get_db)):
+    repo = DictRepository(db)
+    return repo.list_pc_consult_types()
+
+
+@router.get("/cl_types", response_model=list[schemas.DictClType])
+def list_cl_types(db: Session = Depends(get_db)):
+    repo = DictRepository(db)
+    return repo.list_cl_types()
+
+

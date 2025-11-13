@@ -47,3 +47,6 @@ class DictPcPatientCondition(DictBase):
 class DictClLensType(DictBase):
     pass
 
+
+class DictClType(DictBase):
+    pass
