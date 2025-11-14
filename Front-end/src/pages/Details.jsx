@@ -33,6 +33,7 @@ export default function Details() {
 	const { journalId } = useParams()
 	console.log("Journal ID:", journalId)
 	const API_URL = import.meta.env.VITE_API_URL
+	const journalTempId = "42bc6bac-c6b7-420d-a902-11ee80c0b83f"
 
 	// Get user role
 	const token = localStorage.getItem("token")
@@ -46,6 +47,34 @@ export default function Details() {
 	}
 	const userRole = decoded.role || "ABC"
 	console.log("UserRole:", userRole)
+	
+	// Export journal as docx file
+	const exportDocx = (id) => {
+		axios
+			.get(`${API_URL}/journals/${id}/export/docx`, {
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+				responseType: "blob",
+			})
+			.then((res) => {
+				const blob = new Blob([res.data], {
+					type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+				});
+
+				const url = window.URL.createObjectURL(blob);
+				const a = document.createElement("a");
+
+				a.href = url;
+				a.download = `journal_${id}.docx`;
+				a.click();
+
+				window.URL.revokeObjectURL(url);
+			})
+			.catch((err) => console.error(err));
+	};
+
+
 
 	// Student can edit journal
 	const editJornal =
@@ -55,9 +84,14 @@ export default function Details() {
 					<Field.Label color="gray.950">Course Code: </Field.Label>
 					<Text textStyle="sm">OPTM8512</Text>
 				</HStack>
-				<MyButton colorPalette="gray.950" variant="solid">
-					Edit Journal
-				</MyButton>
+				<HStack>
+					<MyButton colorPalette="gray.950" variant="solid">
+						Edit Journal
+					</MyButton>
+					<MyButton colorPalette="gray.950" variant="solid" onClick={() => exportDocx(journalId)}>
+						Export as .docx
+					</MyButton>
+				</HStack>
 			</Flex>
 		) : (
 			<HStack>
@@ -155,19 +189,21 @@ export default function Details() {
 	// const [type, setType] = useState("");
 	// const [otherText, setOtherText] = useState("");
 	useEffect(() => {
-		// Fetch journal details using journalId
-		// For demonstration, we'll just log the journalId
-		console.log("Fetching details for journal ID:", journalId)
-		axios
-			.get(`${API_URL}/journals/${journalId}`)
-			.then((res) => {
-				console.log("Journal details:", res.data)
-				// Here you would set the state with the fetched journal details
-			})
-			.catch((error) => {
-				console.error("Error fetching journal details:", error)
-			})
-	}, [journalId])
+    console.log("Fetching journal ID:", journalTempId);
+    axios
+        .get(`${API_URL}/journals/${journalTempId}`, {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+        })
+        .then((res) => {
+            console.log("Journal details:", res.data);
+            // setJournalDetails(res.data)
+        })
+        .catch((error) => {
+            console.error("Error fetching journal details:", error);
+        });
+	}, [journalTempId]);
 
 	return (
 		<PageLayout>
