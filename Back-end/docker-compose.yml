@@ -30,6 +30,8 @@ services:
       - "9001:9001"
     volumes:
       - minio-data:/data
+    networks:
+      - srj_network
 
   api:
     build: .
