@@ -4,8 +4,8 @@ based on DataDictionary_ReflectionJournal_v1.md
 """
 
 COURSES = [
-    {"code": "OPTM8512/21", "label": "OPTM8512/21"},
-    {"code": "OPTM8522", "label": "OPTM8522"},
+    {"code": "OPTM8512/22", "label": "OPTM8512/22"},
+    {"code": "OPTM8521", "label": "OPTM8521"},
 ]
 
 CLINICS = [
