@@ -1,5 +1,5 @@
 import uuid
-from typing import List
+from typing import List,Optional
 from sqlalchemy.orm import Session
 from backend.app.models import Feedback
 from backend.app.schemas import FeedbackCreate
@@ -26,4 +26,8 @@ class FeedbackRepository:
     def list_by_journal(self, journal_id: uuid.UUID) -> List[Feedback]:
         """list feedback for a specific journal"""
         return self.db.query(Feedback).filter(Feedback.journal_id == journal_id).all()
+    
+    def get_by_id(self, feedback_id: uuid.UUID) -> Optional[Feedback]:
+        """list feedback for a specific journal"""
+        return self.db.query(Feedback).filter(Feedback.id == feedback_id).first()
 
