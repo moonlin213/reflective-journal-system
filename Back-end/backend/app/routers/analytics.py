@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from backend.app import schemas, models
 from backend.app.database import get_db
-from backend.app.dependencies import get_current_user
+from backend.app.dependencies import get_current_user, require_convenor
 from backend.app.repositories.analytics_repository import AnalyticsRepository
 
 router = APIRouter()
@@ -19,10 +19,9 @@ def overview(
         example="2025-03-03",
     ),
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    current_user: models.User = Depends(require_convenor),
 ):
     """get overview analytics"""
-    # permission check (e.g., only convenors) can be added here
     repo = AnalyticsRepository(db)
     overall = repo.get_overview_analytics()
     weekly = None
@@ -59,7 +58,7 @@ def consultation_mix(
         description="return values as absolute counts or percentages",
     ),
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    current_user: models.User = Depends(require_convenor),
 ):
     """consultation mix across pc/cl consultation types with optional course grouping"""
     if from_date and to_date and from_date > to_date:
@@ -93,7 +92,7 @@ def course_summary(
         description="optional course code to focus on a single course",
     ),
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    current_user: models.User = Depends(require_convenor),
 ):
     """course-level summary including overview metrics and exposure counts"""
     if from_date and to_date and from_date > to_date:
