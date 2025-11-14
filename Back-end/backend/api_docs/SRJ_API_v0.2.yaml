@@ -337,6 +337,42 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/AnalyticsOverviewResponse' }
 
+  /analytics/consultation-mix:
+    get:
+      summary: Consultation mix grouped by course and consultation type
+      parameters:
+        - in: query
+          name: from
+          schema: { type: string, format: date }
+          required: false
+          description: inclusive start date (consultation_date)
+        - in: query
+          name: to
+          schema: { type: string, format: date }
+          required: false
+          description: inclusive end date (consultation_date)
+        - in: query
+          name: course_code
+          schema: { type: string }
+          required: false
+          description: optional course code filter (e.g. OPTM8521)
+        - in: query
+          name: group_by
+          schema: { type: string, enum: [course, none], default: course }
+          required: false
+          description: return one series per course or aggregate across all courses
+        - in: query
+          name: metric
+          schema: { type: string, enum: [count, percentage], default: count }
+          required: false
+          description: choose absolute counts or per-course percentages
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConsultationMixResponse' }
+
   /convenor/entries.csv:
     get:
       summary: Export filtered entries as CSV (de-identified)
@@ -607,5 +643,34 @@ components:
           allOf:
             - $ref: '#/components/schemas/AnalyticsOverview'
           nullable: true
+
+    ConsultationMixBreakdown:
+      type: object
+      properties:
+        consultation_type_id: { type: integer, nullable: true }
+        consultation_type_code: { type: string, nullable: true }
+        consultation_type_label: { type: string }
+        family: { type: string, enum: [pc, cl] }
+        count: { type: integer }
+        percentage: { type: number, format: float }
+        value: { type: number, format: float }
+
+    ConsultationMixSeries:
+      type: object
+      properties:
+        course_code: { type: string, nullable: true }
+        total: { type: integer }
+        breakdown:
+          type: array
+          items: { $ref: '#/components/schemas/ConsultationMixBreakdown' }
+
+    ConsultationMixResponse:
+      type: object
+      properties:
+        group_by: { type: string, enum: [course, none] }
+        metric: { type: string, enum: [count, percentage] }
+        series:
+          type: array
+          items: { $ref: '#/components/schemas/ConsultationMixSeries' }
 
 
