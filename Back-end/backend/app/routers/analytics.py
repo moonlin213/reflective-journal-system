@@ -76,3 +76,35 @@ def consultation_mix(
     return analytics_data
 
 
+@router.get("/course-summary", response_model=schemas.CourseSummaryResponse)
+def course_summary(
+    from_date: date | None = Query(
+        default=None,
+        alias="from",
+        description="inclusive start date filter (consultation_date)",
+    ),
+    to_date: date | None = Query(
+        default=None,
+        alias="to",
+        description="inclusive end date filter (consultation_date)",
+    ),
+    course_code: str | None = Query(
+        default=None,
+        description="optional course code to focus on a single course",
+    ),
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """course-level summary including overview metrics and exposure counts"""
+    if from_date and to_date and from_date > to_date:
+        raise HTTPException(status_code=400, detail="'from' date must be before 'to' date")
+
+    repo = AnalyticsRepository(db)
+    summaries = repo.get_course_summary(
+        start_date=from_date,
+        end_date=to_date,
+        course_code=course_code,
+    )
+    return {"items": summaries}
+
+

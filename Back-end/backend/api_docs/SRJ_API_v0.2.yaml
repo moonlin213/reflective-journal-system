@@ -373,6 +373,32 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ConsultationMixResponse' }
 
+  /analytics/course-summary:
+    get:
+      summary: Course level summary metrics and exposures
+      parameters:
+        - in: query
+          name: from
+          schema: { type: string, format: date }
+          required: false
+          description: inclusive start date (consultation_date)
+        - in: query
+          name: to
+          schema: { type: string, format: date }
+          required: false
+          description: inclusive end date (consultation_date)
+        - in: query
+          name: course_code
+          schema: { type: string }
+          required: false
+          description: optional course code filter (e.g. OPTM8521)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CourseSummaryResponse' }
+
   /convenor/entries.csv:
     get:
       summary: Export filtered entries as CSV (de-identified)
@@ -672,5 +698,45 @@ components:
         series:
           type: array
           items: { $ref: '#/components/schemas/ConsultationMixSeries' }
+
+    CourseExposureItem:
+      type: object
+      properties:
+        item_id: { type: integer, nullable: true }
+        code: { type: string, nullable: true }
+        label: { type: string }
+        count: { type: integer }
+        percentage: { type: number, format: float }
+
+    CourseSummary:
+      type: object
+      properties:
+        course_code: { type: string }
+        submit_count: { type: integer }
+        on_time_rate: { type: number, format: float }
+        supervisor_coverage_rate: { type: number, format: float }
+        feedback_turnaround_median_hours: { type: number, format: float }
+        pc_consult_types:
+          type: array
+          items: { $ref: '#/components/schemas/CourseExposureItem' }
+        cl_types:
+          type: array
+          items: { $ref: '#/components/schemas/CourseExposureItem' }
+        pc_special_techniques:
+          type: array
+          items: { $ref: '#/components/schemas/CourseExposureItem' }
+        pc_patient_conditions:
+          type: array
+          items: { $ref: '#/components/schemas/CourseExposureItem' }
+        cl_lens_types:
+          type: array
+          items: { $ref: '#/components/schemas/CourseExposureItem' }
+
+    CourseSummaryResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CourseSummary' }
 
 
