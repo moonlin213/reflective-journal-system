@@ -1,4 +1,9 @@
-from .analytics import AnalyticsOverview
+from .analytics import (
+    AnalyticsOverview,
+    AnalyticsOverviewResponse,
+    ConsultationMixResponse,
+    CourseSummaryResponse,
+)
 from .auth import RegisterRequest, LoginRequest, AuthTokens, LoginResponse, TokenPayload, RegisterResponse
 from .dicts import (
     DictBase, DictCourse, DictClinic, DictVisitType, DictPcConsultType,
@@ -35,4 +40,7 @@ __all__ = [
     "PromptRead",
     # Analytics
     "AnalyticsOverview",
+    "AnalyticsOverviewResponse",
+    "ConsultationMixResponse",
+    "CourseSummaryResponse",
 ]
