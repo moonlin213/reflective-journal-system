@@ -2,6 +2,7 @@ from .analytics import (
     AnalyticsOverview,
     AnalyticsOverviewResponse,
     ConsultationMixResponse,
+    CourseSummaryResponse,
 )
 from .auth import RegisterRequest, LoginRequest, AuthTokens, LoginResponse, TokenPayload, RegisterResponse
 from .dicts import (
@@ -41,4 +42,5 @@ __all__ = [
     "AnalyticsOverview",
     "AnalyticsOverviewResponse",
     "ConsultationMixResponse",
+    "CourseSummaryResponse",
 ]
