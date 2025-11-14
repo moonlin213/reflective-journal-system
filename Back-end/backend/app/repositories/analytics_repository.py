@@ -1,7 +1,13 @@
 from datetime import date
+from collections import defaultdict
 from sqlalchemy.orm import Session
 from sqlalchemy import func
-from backend.app.models import Journal, Feedback
+from backend.app.models import (
+    Journal,
+    Feedback,
+    DictPcConsultType,
+    DictClType,
+)
 
 
 class AnalyticsRepository:
@@ -112,4 +118,153 @@ class AnalyticsRepository:
         )
 
         return median_hours_result
+
+    def get_consultation_mix(
+        self,
+        start_date: date | None = None,
+        end_date: date | None = None,
+        course_code: str | None = None,
+        group_by: str = "course",
+        metric: str = "count",
+    ):
+        """aggregate consultation mix grouped by course and consultation type"""
+
+        base_filters = [
+            Journal.status == "submitted",
+            Journal.consultation_date.isnot(None),
+        ]
+
+        if start_date:
+            base_filters.append(Journal.consultation_date >= start_date)
+        if end_date:
+            base_filters.append(Journal.consultation_date <= end_date)
+        if course_code:
+            base_filters.append(Journal.course_code == course_code)
+
+        pc_rows = (
+            self.db.query(
+                Journal.course_code.label("course_code"),
+                DictPcConsultType.id.label("type_id"),
+                DictPcConsultType.code.label("type_code"),
+                DictPcConsultType.label.label("type_label"),
+                func.count(Journal.id).label("record_count"),
+            )
+            .join(DictPcConsultType, Journal.pc_consult_type_id == DictPcConsultType.id)
+            .filter(Journal.pc_consult_type_id.isnot(None), *base_filters)
+            .group_by(
+                Journal.course_code,
+                DictPcConsultType.id,
+                DictPcConsultType.code,
+                DictPcConsultType.label,
+            )
+            .all()
+        )
+
+        cl_rows = (
+            self.db.query(
+                Journal.course_code.label("course_code"),
+                DictClType.id.label("type_id"),
+                DictClType.code.label("type_code"),
+                DictClType.label.label("type_label"),
+                func.count(Journal.id).label("record_count"),
+            )
+            .join(DictClType, Journal.cl_type_id == DictClType.id)
+            .filter(Journal.cl_type_id.isnot(None), *base_filters)
+            .group_by(
+                Journal.course_code,
+                DictClType.id,
+                DictClType.code,
+                DictClType.label,
+            )
+            .all()
+        )
+
+        datapoints: list[dict] = []
+        for row in pc_rows:
+            datapoints.append(
+                {
+                    "course_code": row.course_code,
+                    "type_id": row.type_id,
+                    "type_code": row.type_code,
+                    "type_label": row.type_label,
+                    "family": "pc",
+                    "count": row.record_count,
+                }
+            )
+        for row in cl_rows:
+            datapoints.append(
+                {
+                    "course_code": row.course_code,
+                    "type_id": row.type_id,
+                    "type_code": row.type_code,
+                    "type_label": row.type_label,
+                    "family": "cl",
+                    "count": row.record_count,
+                }
+            )
+
+        if not datapoints:
+            return {
+                "group_by": group_by,
+                "metric": metric,
+                "series": [],
+            }
+
+        grouped: dict[str | None, list[dict]] = defaultdict(list)
+
+        if group_by == "course":
+            for point in datapoints:
+                grouped[point["course_code"]].append(point)
+        else:
+            aggregate_map: dict[tuple, dict] = {}
+            for point in datapoints:
+                key = (point["type_id"], point["type_code"], point["type_label"], point["family"])
+                target = aggregate_map.setdefault(
+                    key,
+                    {
+                        "course_code": None,
+                        "type_id": point["type_id"],
+                        "type_code": point["type_code"],
+                        "type_label": point["type_label"],
+                        "family": point["family"],
+                        "count": 0,
+                    },
+                )
+                target["count"] += point["count"]
+            grouped[None] = list(aggregate_map.values())
+
+        series: list[dict] = []
+        for course_key, points in grouped.items():
+            total = sum(p["count"] for p in points)
+            sorted_points = sorted(points, key=lambda p: (p["family"], p["type_label"] or "", p["type_code"] or ""))
+            breakdown = []
+            for point in sorted_points:
+                percentage = (point["count"] / total) if total else 0.0
+                value = point["count"] if metric == "count" else percentage
+                breakdown.append(
+                    {
+                        "consultation_type_id": point["type_id"],
+                        "consultation_type_code": point["type_code"],
+                        "consultation_type_label": point["type_label"],
+                        "family": point["family"],
+                        "count": point["count"],
+                        "percentage": percentage,
+                        "value": value,
+                    }
+                )
+            series.append(
+                {
+                    "course_code": course_key if group_by == "course" else None,
+                    "total": total,
+                    "breakdown": breakdown,
+                }
+            )
+
+        series.sort(key=lambda item: item["course_code"] or "")
+
+        return {
+            "group_by": group_by,
+            "metric": metric,
+            "series": series,
+        }
 

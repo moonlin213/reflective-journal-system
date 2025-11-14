@@ -1,3 +1,4 @@
+from typing import Literal
 from pydantic import BaseModel
 
 
@@ -14,3 +15,25 @@ class AnalyticsOverview(BaseModel):
 class AnalyticsOverviewResponse(BaseModel):
     overall: AnalyticsOverview
     weekly: AnalyticsOverview | None = None
+
+
+class ConsultationMixBreakdown(BaseModel):
+    consultation_type_id: int | None
+    consultation_type_code: str | None
+    consultation_type_label: str
+    family: Literal["pc", "cl"]
+    count: int
+    percentage: float
+    value: float
+
+
+class ConsultationMixSeries(BaseModel):
+    course_code: str | None
+    total: int
+    breakdown: list[ConsultationMixBreakdown]
+
+
+class ConsultationMixResponse(BaseModel):
+    group_by: Literal["course", "none"]
+    metric: Literal["count", "percentage"]
+    series: list[ConsultationMixSeries]
