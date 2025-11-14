@@ -10,6 +10,8 @@ import {
 } from "@chakra-ui/react"
 import { PageLayout } from "../themes/PageLayout"
 import * as echarts from "echarts"
+import axios from "axios"
+import { useAuth } from "../contexts/AuthContext"
 
 const pickColor = (lightValue, _darkValue) => lightValue
 
@@ -202,24 +204,43 @@ const FiltersBar = ({ courseOptions, values, onChange, onApply, onReset }) => {
 	)
 }
 
+const getDefaultDateRange = () => {
+	const today = new Date()
+	const endDate = today.toISOString().split("T")[0]
+	const past = new Date(today)
+	past.setDate(past.getDate() - 7)
+	const startDate = past.toISOString().split("T")[0]
+	return { startDate, endDate }
+}
+
+const initialFilterState = {
+	course: "All courses",
+	...getDefaultDateRange(),
+}
+
 export default function Summary() {
-	const [filters, setFilters] = useState({
-		course: "All courses",
-		startDate: "",
-		endDate: "",
-	})
+	const API_URL = import.meta.env.VITE_API_URL
+	const { token } = useAuth()
+
+	const [filters, setFilters] = useState(initialFilterState)
+	const [appliedFilters, setAppliedFilters] = useState(initialFilterState)
 	const [weekStart, setWeekStart] = useState("")
 	const [mixOptions, setMixOptions] = useState({
 		groupBy: "course",
 		metric: "count",
 	})
 
-	const overviewData = {
-		submit_count: 1234,
-		on_time_rate: 0.81,
-		supervisor_coverage_rate: 0.74,
-		feedback_turnaround_median_hours: 26,
-	}
+	const [overviewData, setOverviewData] = useState(null)
+	const [overviewLoading, setOverviewLoading] = useState(false)
+	const [overviewError, setOverviewError] = useState("")
+
+	const [mixData, setMixData] = useState(null)
+	const [mixLoading, setMixLoading] = useState(false)
+	const [mixError, setMixError] = useState("")
+
+	const [courseSummaryData, setCourseSummaryData] = useState([])
+	const [courseSummaryLoading, setCourseSummaryLoading] = useState(false)
+	const [courseSummaryError, setCourseSummaryError] = useState("")
 
 	const summaryBg = pickColor("gray.50", "gray.900")
 	const courseOptions = ["All courses", "OPTM8521", "OPTM8512/22"]
@@ -228,59 +249,141 @@ export default function Summary() {
 		setFilters((prev) => ({ ...prev, ...partial }))
 	}
 
-	const consultationMixOption = useMemo(
-		() => ({
-			tooltip: { trigger: "axis" },
-			legend: { data: ["OPTM8521", "OPTM8512/22"] },
-			grid: { left: "3%", right: "3%", bottom: "3%", containLabel: true },
-			xAxis: {
-				type: "category",
-				data: ["Initial", "Follow-up", "Urgent", "External", "Lab"],
-			},
-			yAxis: { type: "value" },
-			series: [
-				{ name: "OPTM8521", type: "bar", data: [20, 40, 33, 12, 25], barWidth: 16 },
-				{ name: "OPTM8512/22", type: "bar", data: [15, 28, 20, 30, 18], barWidth: 16 },
-			],
-		}),
-		[]
-	)
+	const authHeaders = useMemo(() => {
+		if (!token) return {}
+		return { Authorization: `Bearer ${token}` }
+	}, [token])
 
-	const courseSummaryItems = [
-		{
-			course_code: "OPTM8521",
-			submit_count: 640,
-			on_time_rate: 0.78,
-			supervisor_coverage_rate: 0.82,
-			feedback_turnaround_median_hours: 18,
-			pc_consult_types: [
-				{ label: "FULL_DFE", count: 240, percentage: 0.38 },
-				{ label: "VF_ONLY", count: 120, percentage: 0.19 },
-			],
-			cl_types: [{ label: "CL_INITIAL_AND_FIT", count: 80, percentage: 0.13 }],
-			pc_special_techniques: [{ label: "OCT", count: 300, percentage: 0.47 }],
-			pc_patient_conditions: [{ label: "Glaucoma", count: 150, percentage: 0.23 }],
-			cl_lens_types: [{ label: "Spherical soft", count: 70, percentage: 0.11 }],
-		},
-		{
-			course_code: "OPTM8512/22",
-			submit_count: 420,
-			on_time_rate: 0.86,
-			supervisor_coverage_rate: 0.69,
-			feedback_turnaround_median_hours: 30,
-			pc_consult_types: [
-				{ label: "FULL_NO_DFE", count: 200, percentage: 0.48 },
-				{ label: "DFE_ONLY", count: 60, percentage: 0.14 },
-			],
-			cl_types: [
-				{ label: "CL_AFTERCARE", count: 110, percentage: 0.26 },
-				{ label: "CL_DELIVERY", count: 70, percentage: 0.17 },
-			],
-			pc_special_techniques: [{ label: "Funduscopy", count: 190, percentage: 0.45 }],
-			pc_patient_conditions: [{ label: "Myopia", count: 160, percentage: 0.38 }],
-			cl_lens_types: [{ label: "Advanced RGP", count: 55, percentage: 0.13 }],
-		},
-	]
+	const buildDateParams = (sourceFilters) => {
+		const params = {}
+		if (sourceFilters.startDate) params.from = sourceFilters.startDate
+		if (sourceFilters.endDate) params.to = sourceFilters.endDate
+		if (sourceFilters.course && sourceFilters.course !== "All courses") {
+			params.course_code = sourceFilters.course
+		}
+		return params
+	}
+
+	const fetchOverview = async () => {
+		if (!token) return
+		setOverviewLoading(true)
+		setOverviewError("")
+		try {
+			const params = {}
+			if (weekStart) params.week_start = weekStart
+			const response = await axios.get(`${API_URL}/analytics/overview`, {
+				params,
+				headers: authHeaders,
+			})
+			setOverviewData(response.data)
+		} catch (error) {
+			console.error("Failed to load overview metrics", error)
+			setOverviewError("Failed to load overview metrics.")
+		} finally {
+			setOverviewLoading(false)
+		}
+	}
+
+	const fetchConsultationMix = async () => {
+		if (!token) return
+		setMixLoading(true)
+		setMixError("")
+		try {
+			const params = {
+				...buildDateParams(appliedFilters),
+				group_by: mixOptions.groupBy,
+				metric: mixOptions.metric,
+			}
+			const response = await axios.get(`${API_URL}/analytics/consultation-mix`, {
+				params,
+				headers: authHeaders,
+			})
+			setMixData(response.data)
+		} catch (error) {
+			console.error("Failed to load consultation mix", error)
+			setMixError("Failed to load consultation mix.")
+		} finally {
+			setMixLoading(false)
+		}
+	}
+
+	const fetchCourseSummary = async () => {
+		if (!token) return
+		setCourseSummaryLoading(true)
+		setCourseSummaryError("")
+		try {
+			const params = buildDateParams(appliedFilters)
+			const response = await axios.get(`${API_URL}/analytics/course-summary`, {
+				params,
+				headers: authHeaders,
+			})
+			setCourseSummaryData(response.data?.items || [])
+		} catch (error) {
+			console.error("Failed to load course summary", error)
+			setCourseSummaryError("Failed to load course summary.")
+		} finally {
+			setCourseSummaryLoading(false)
+		}
+	}
+
+	useEffect(() => {
+		fetchOverview()
+	}, [token, weekStart])
+
+	useEffect(() => {
+		fetchConsultationMix()
+		fetchCourseSummary()
+	}, [token, appliedFilters, mixOptions])
+
+	const consultationMixOption = useMemo(() => {
+		if (!mixData?.series?.length) {
+			return {
+				title: { text: "No data" },
+			}
+		}
+
+		const categoryMap = new Map()
+		const addCategory = (item) => {
+			const key = `${item.family}:${item.consultation_type_label}`
+			if (!categoryMap.has(key)) {
+				categoryMap.set(key, {
+					label: `${item.consultation_type_label} (${item.family.toUpperCase()})`,
+					key,
+				})
+			}
+		}
+
+		mixData.series.forEach((series) => {
+			series.breakdown.forEach(addCategory)
+		})
+
+		const categories = Array.from(categoryMap.values())
+		const datasets = mixData.series.map((series) => {
+			const data = categories.map(() => 0)
+			series.breakdown.forEach((item) => {
+				const key = `${item.family}:${item.consultation_type_label}`
+				const idx = categories.findIndex((c) => c.key === key)
+				if (idx === -1) return
+				const metricValue = mixOptions.metric === "percentage" ? item.percentage : item.count
+				data[idx] = metricValue
+			})
+			return {
+				name: series.course_code || "All courses",
+				type: "bar",
+				data,
+				barWidth: 16,
+			}
+		})
+
+		return {
+			tooltip: { trigger: "axis" },
+			legend: { data: datasets.map((d) => d.name) },
+			grid: { left: "3%", right: "3%", bottom: "3%", containLabel: true },
+			xAxis: { type: "category", data: categories.map((c) => c.label) },
+			yAxis: { type: "value" },
+			series: datasets,
+		}
+	}, [mixData, mixOptions])
 
 	return (
 		<PageLayout bg={summaryBg}>
@@ -289,94 +392,125 @@ export default function Summary() {
 					courseOptions={courseOptions}
 					values={filters}
 					onChange={handleFiltersChange}
-					onApply={() => {
-						/* placeholder for future data fetch */
-						console.log("apply filters", { filters, mixOptions, weekStart })
-					}}
-					onReset={() => {
-						setFilters({ course: "All courses", startDate: "", endDate: "" })
-						setWeekStart("")
-					}}
+				onApply={() => setAppliedFilters(filters)}
+				onReset={() => {
+					const resetState = {
+						course: "All courses",
+						...getDefaultDateRange(),
+					}
+					setFilters(resetState)
+					setAppliedFilters(resetState)
+					setWeekStart("")
+				}}
 				/>
 
 				<SimpleGrid columns={{ base: 1, xl: 2 }} spacing={6}>
 					<Box borderRadius="xl" boxShadow="sm" p={6} bg={pickColor("white", "gray.900")}>
 						<Flex justify="space-between" align={{ base: "flex-start", md: "center" }} gap={4} mb={6} flexDir={{ base: "column", md: "row" }}>
 							<Heading size="sm">Overview metrics</Heading>
-							<Box>
-									<DateTextInput
-										label="Week start (Monday)"
-										value={weekStart}
-										onChange={setWeekStart}
-										containerProps={{ flex: "none", minW: "180px" }}
-									/>
-							</Box>
+							<DateTextInput
+								label="Week start (Monday)"
+								value={weekStart}
+								onChange={setWeekStart}
+								containerProps={{ flex: "none", minW: "180px" }}
+							/>
 						</Flex>
-						<SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
-							<StatCard label="Submit count" value={overviewData.submit_count} helper="demo data" />
-							<StatCard
-								label="On-time rate"
-								value={`${Math.round(overviewData.on_time_rate * 100)}%`}
-								helper="demo data"
-							/>
-							<StatCard
-								label="Supervisor coverage"
-								value={`${Math.round(overviewData.supervisor_coverage_rate * 100)}%`}
-								helper="demo data"
-							/>
-							<StatCard
-								label="Feedback turnaround (h)"
-								value={overviewData.feedback_turnaround_median_hours}
-								helper="demo data"
-							/>
-						</SimpleGrid>
+						{overviewError && (
+							<Text color="red.500" fontSize="sm" mb={4}>
+								{overviewError}
+							</Text>
+						)}
+						{overviewLoading ? (
+							<Text color="gray.500">Loading overview metrics...</Text>
+						) : overviewData?.overall ? (
+							<SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
+								<StatCard label="Submit count" value={overviewData.overall.submit_count} helper="overall" />
+								<StatCard
+									label="On-time rate"
+									value={`${Math.round((overviewData.overall.on_time_rate || 0) * 100)}%`}
+									helper="overall"
+								/>
+								<StatCard
+									label="Supervisor coverage"
+									value={`${Math.round((overviewData.overall.supervisor_coverage_rate || 0) * 100)}%`}
+									helper="overall"
+								/>
+								<StatCard
+									label="Feedback turnaround (h)"
+									value={overviewData.overall.feedback_turnaround_median_hours ?? "—"}
+									helper="overall"
+								/>
+								{overviewData.weekly && (
+									<>
+										<StatCard
+											label="Weekly submit count"
+											value={overviewData.weekly.submit_count}
+											helper="selected week"
+										/>
+										<StatCard
+											label="Weekly on-time rate"
+											value={`${Math.round((overviewData.weekly.on_time_rate || 0) * 100)}%`}
+											helper="selected week"
+										/>
+									</>
+								)}
+							</SimpleGrid>
+						) : (
+							<Text color="gray.500">No overview data.</Text>
+						)}
 					</Box>
-					<ChartCard
-						title="Consultation mix"
-						option={consultationMixOption}
-						extra={
-							<Flex gap={3} flexWrap="wrap" justify="flex-end">
-								<Box>
-									<Text fontSize="xs" color="gray.500">
-										Group by
-									</Text>
-									<Box
-										as="select"
-										value={mixOptions.groupBy}
-										onChange={(e) => setMixOptions((prev) => ({ ...prev, groupBy: e.target.value }))}
-										fontSize="sm"
-										border="1px solid"
-										borderColor={pickColor("gray.200", "gray.700")}
-										borderRadius="md"
-										px={2}
-										py={1}
-									>
-										<option value="course">course</option>
-										<option value="none">none</option>
+					{mixLoading ? (
+						<Box borderRadius="xl" boxShadow="sm" p={6} bg={pickColor("white", "gray.900")}>
+							<Text color="gray.500">Loading consultation mix...</Text>
+						</Box>
+					) : (
+						<ChartCard
+							title="Consultation mix"
+							option={consultationMixOption}
+							extra={
+								<Flex gap={3} flexWrap="wrap" justify="flex-end">
+									<Box>
+										<Text fontSize="xs" color="gray.500">
+											Group by
+										</Text>
+										<Box
+											as="select"
+											value={mixOptions.groupBy}
+											onChange={(e) => setMixOptions((prev) => ({ ...prev, groupBy: e.target.value }))}
+											fontSize="sm"
+											border="1px solid"
+											borderColor={pickColor("gray.200", "gray.700")}
+											borderRadius="md"
+											px={2}
+											py={1}
+										>
+											<option value="course">course</option>
+											<option value="none">none</option>
+										</Box>
 									</Box>
-								</Box>
-								<Box>
-									<Text fontSize="xs" color="gray.500">
-										Metric
-									</Text>
-									<Box
-										as="select"
-										value={mixOptions.metric}
-										onChange={(e) => setMixOptions((prev) => ({ ...prev, metric: e.target.value }))}
-										fontSize="sm"
-										border="1px solid"
-										borderColor={pickColor("gray.200", "gray.700")}
-										borderRadius="md"
-										px={2}
-										py={1}
-									>
-										<option value="count">count</option>
-										<option value="percentage">percentage</option>
+									<Box>
+										<Text fontSize="xs" color="gray.500">
+											Metric
+										</Text>
+										<Box
+											as="select"
+											value={mixOptions.metric}
+											onChange={(e) => setMixOptions((prev) => ({ ...prev, metric: e.target.value }))}
+											fontSize="sm"
+											border="1px solid"
+											borderColor={pickColor("gray.200", "gray.700")}
+											borderRadius="md"
+											px={2}
+											py={1}
+										>
+											<option value="count">count</option>
+											<option value="percentage">percentage</option>
+										</Box>
 									</Box>
-								</Box>
-							</Flex>
-						}
-					/>
+								</Flex>
+							}
+						/>
+					)}
 				</SimpleGrid>
 
 				<Box borderRadius="xl" boxShadow="sm" p={6} bg={pickColor("white", "gray.900")}>
@@ -403,7 +537,7 @@ export default function Summary() {
 								</Box>
 							</Box>
 							<Box as="tbody">
-								{courseSummaryItems.map((course) => (
+								{courseSummaryData.map((course) => (
 									<Box
 										as="tr"
 										key={course.course_code}
@@ -431,7 +565,7 @@ export default function Summary() {
 					</Box>
 
 					<SimpleGrid columns={{ base: 1, md: 2 }} spacing={6} mt={6}>
-						{courseSummaryItems.map((course) => (
+						{courseSummaryData.map((course) => (
 							<Box key={`${course.course_code}-exposure`} borderWidth="1px" borderRadius="lg" p={4}>
 								<Heading size="sm" mb={3}>
 									Exposure snapshot – {course.course_code}
