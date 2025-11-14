@@ -33,7 +33,6 @@ export default function Details() {
 	const { journalId } = useParams()
 	console.log("Journal ID:", journalId)
 	const API_URL = import.meta.env.VITE_API_URL
-	const journalTempId = "42bc6bac-c6b7-420d-a902-11ee80c0b83f"
 
 	// Get user role
 	const token = localStorage.getItem("token")
@@ -41,6 +40,7 @@ export default function Details() {
 	if (token) {
 		try {
 			decoded = jwtDecode(token)
+			console.log("Decoded token:", decoded);
 		} catch (err) {
 			console.error("Invalid token", err)
 		}
@@ -189,9 +189,9 @@ export default function Details() {
 	// const [type, setType] = useState("");
 	// const [otherText, setOtherText] = useState("");
 	useEffect(() => {
-    console.log("Fetching journal ID:", journalTempId);
+    console.log("Fetching journal ID:", journalId);
     axios
-        .get(`${API_URL}/journals/${journalTempId}`, {
+        .get(`${API_URL}/journals/${journalId}`, {
             headers: {
                 Authorization: `Bearer ${localStorage.getItem("token")}`,
             },
@@ -203,7 +203,7 @@ export default function Details() {
         .catch((error) => {
             console.error("Error fetching journal details:", error);
         });
-	}, [journalTempId]);
+	}, [journalId]);
 
 	return (
 		<PageLayout>
