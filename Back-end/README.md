@@ -30,7 +30,7 @@ This document provides instructions for setting up, running, and testing the bac
     ```bash
     docker-compose up -d --build
     ```
-    After this step, the API should be running and accessible at `http://localhost:8000`.
+    After this step, the API should be running and accessible at `http://localhost:18000`.
 
 4.  **Seed the Database**
     Run the seed script to populate the database with initial data (users, courses, clinics, etc.). This command executes the script inside the running `api` container.
@@ -43,7 +43,7 @@ This document provides instructions for setting up, running, and testing the bac
 
 The API is self-documenting thanks to FastAPI. Once the service is running, you can access the interactive API documentation (Swagger UI) at:
 
-[**http://localhost:8000/docs**](http://localhost:8000/docs)
+[**http://localhost:18000/docs**](http://localhost:18000/docs)
 
 ## API Interface Testing with cURL
 
@@ -55,7 +55,7 @@ First, log in as the default student user to obtain a JWT access token. The pass
 
 **Command:**
 ```bash
-curl -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "username=student@test.com&password=password" http://localhost:8000/auth/login
+curl -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "username=student@test.com&password=password" http://localhost:18000/auth/login
 ```
 
 **Expected Result:**
@@ -102,7 +102,7 @@ Create a file named `journal_payload_8521.json` with the following content. This
 
 **Command:** (Use the student's token)
 ```bash
-curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer [YOUR_TOKEN_HERE]" --data-binary "@journal_payload_8521.json" http://localhost:8000/journals
+curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer [YOUR_TOKEN_HERE]" --data-binary "@journal_payload_8521.json" http://localhost:18000/journals
 ```
 **Note:** Note the `id` from the created journal in the response. You will need it later.
 
@@ -139,7 +139,7 @@ Create a file named `journal_payload_8522.json` with the following content.
 
 **Command:** (Use the student's token)
 ```bash
-curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer [YOUR_TOKEN_HERE]" --data-binary "@journal_payload_8522.json" http://localhost:8000/journals
+curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer [YOUR_TOKEN_HERE]" --data-binary "@journal_payload_8522.json" http://localhost:18000/journals
 ```
 
 ### 3. Submit a Journal
@@ -148,7 +148,7 @@ Once a journal is created as a draft, it can be submitted. This freezes the cont
 
 **Command:** (Replace `[JOURNAL_ID]` with the ID from the journal you created)
 ```bash
-curl -X POST -H "Authorization: Bearer [YOUR_TOKEN_HERE]" http://localhost:8000/journals/[JOURNAL_ID]/submit
+curl -X POST -H "Authorization: Bearer [YOUR_TOKEN_HERE]" http://localhost:18000/journals/[JOURNAL_ID]/submit
 ```
 
 ### 4. Add Student's Reflection on Supervisor Feedback
@@ -159,13 +159,13 @@ Before a student can add their reflection, a supervisor must first provide feedb
 
 First, log in as a supervisor to get a token.
 ```bash
-curl -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "username=supervisor@test.com&password=password" http://localhost:8000/auth/login
+curl -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "username=supervisor@test.com&password=password" http://localhost:18000/auth/login
 ```
 
 Now, use the supervisor token to post feedback on the journal you created.
 **Command:** (Replace `[SUPERVISOR_TOKEN]` and `[JOURNAL_ID]`)
 ```bash
-curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer [SUPERVISOR_TOKEN]" -d '{"text": "Good work on the patient communication. Please review the slit lamp procedure.", "rating": 4}' http://localhost:8000/journals/[JOURNAL_ID]/feedback
+curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer [SUPERVISOR_TOKEN]" -d '{"text": "Good work on the patient communication. Please review the slit lamp procedure.", "rating": 4}' http://localhost:18000/journals/[JOURNAL_ID]/feedback
 ```
 
 **B. Add Student's Reflection**
@@ -185,14 +185,14 @@ Create a file named `reflection_payload.json` for an OPTM8521 journal.
 Now, the student can post their reflection.
 **Command:** (Use the student's token and the same `[JOURNAL_ID]`)
 ```bash
-curl -X PUT -H "Content-Type: application/json" -H "Authorization: Bearer [YOUR_TOKEN_HERE]" --data-binary "@reflection_payload.json" http://localhost:8000/journals/[JOURNAL_ID]/student-supervisor-feedback
+curl -X PUT -H "Content-Type: application/json" -H "Authorization: Bearer [YOUR_TOKEN_HERE]" --data-binary "@reflection_payload.json" http://localhost:18000/journals/[JOURNAL_ID]/student-supervisor-feedback
 ```
 
 ### 5. Get All Journals for the Student
 
 **Command:** (Use the student's token)
 ```bash
-curl -X GET -H "Authorization: Bearer [YOUR_TOKEN_HERE]" http://localhost:8000/journals
+curl -X GET -H "Authorization: Bearer [YOUR_TOKEN_HERE]" http://localhost:18000/journals
 ```
 
 ### 6. User Role Management (Convenor Only)
@@ -205,7 +205,7 @@ First, get a token for the convenor user.
 
 **Command:**
 ```bash
-curl -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "username=convenor@test.com&password=password" http://localhost:8000/auth/login
+curl -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "username=convenor@test.com&password=password" http://localhost:18000/auth/login
 ```
 
 **Expected Result:**
@@ -220,7 +220,7 @@ Use the convenor's token to fetch a list of all users in the system.
 
 **Command:** (Replace `[CONVENOR_TOKEN_HERE]` with your token)
 ```bash
-curl -X GET -H "Authorization: Bearer [CONVENOR_TOKEN_HERE]" http://localhost:8000/users
+curl -X GET -H "Authorization: Bearer [CONVENOR_TOKEN_HERE]" http://localhost:18000/users
 ```
 
 **Expected Result:**
@@ -263,7 +263,7 @@ Use the convenor's token to create a new user.
 
 **Command:** (Replace `[CONVENOR_TOKEN_HERE]` with your token)
 ```bash
-curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer [CONVENOR_TOKEN_HERE]" -d '{"email": "new.student@test.com", "display_name": "New Student", "role": "student", "password": "newpassword123"}' http://localhost:8000/users
+curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer [CONVENOR_TOKEN_HERE]" -d '{"email": "new.student@test.com", "display_name": "New Student", "role": "student", "password": "newpassword123"}' http://localhost:18000/users
 ```
 
 **Expected Result:**
@@ -286,7 +286,7 @@ Now, let's change the **original** student's role to a supervisor.
 
 **Command:** (Replace `[CONVENOR_TOKEN_HERE]` and `[STUDENT_USER_ID]` with the correct values from step 5.B)
 ```bash
-curl -X PUT -H "Content-Type: application/json" -H "Authorization: Bearer [CONVENOR_TOKEN_HERE]" -d "{\"role\": \"supervisor\"}" http://localhost:8000/users/[STUDENT_USER_ID]/role
+curl -X PUT -H "Content-Type: application/json" -H "Authorization: Bearer [CONVENOR_TOKEN_HERE]" -d "{\"role\": \"supervisor\"}" http://localhost:18000/users/[STUDENT_USER_ID]/role
 ```
 
 **Expected Result:**
@@ -309,7 +309,7 @@ Finally, use the convenor's token to delete the user you just created.
 
 **Command:** (Replace `[CONVENOR_TOKEN_HERE]` and `[NEW_STUDENT_ID]` with the correct values from step 5.C)
 ```bash
-curl -X DELETE -H "Authorization: Bearer [CONVENOR_TOKEN_HERE]" http://localhost:8000/users/[NEW_STUDENT_ID]
+curl -X DELETE -H "Authorization: Bearer [CONVENOR_TOKEN_HERE]" http://localhost:18000/users/[NEW_STUDENT_ID]
 ```
 
 **Expected Result:**

@@ -9,3 +9,8 @@ class AnalyticsOverview(BaseModel):
 
     class Config:
         orm_mode = True
+
+
+class AnalyticsOverviewResponse(BaseModel):
+    overall: AnalyticsOverview
+    weekly: AnalyticsOverview | None = None
