@@ -9,19 +9,8 @@ import { MyButton } from "../components/Button"
 import { courseGroupLabels } from "../constants/Courses"
 import { MySelect } from "../components/Select"
 import { MyInputField } from "../components/InputField"
-// import { pcConsultationTypes, clConsultationTypes } from "../constants/ConsultationTypes"
 import { MyCheckbox } from "../components/Checkbox"
 import { MyTextareaField } from "../components/TextareaField"
-// import { pcCompetencies, clCompetencies } from "../constants/Competencies"
-// import { specialTechniques } from "../constants/SpecialTechniques"
-// import {
-// 	RefractiveErrors,
-// 	BinocularVisionAnomalies,
-// 	AnteriorSegmentDiseases,
-// 	PosteriorSegmentDiseases,
-// 	NoneCondition,
-// } from "../constants/Conditions"
-// import { contactLensesTypes } from "../constants/ContactLensesTypes"
 import { useData } from "../contexts/DataContext"
 
 export default function Create() {
@@ -60,6 +49,8 @@ export default function Create() {
 	const [selectedTechniques, setSelectedTechniques] = useState([])
 	const [selectedConditions, setSelectedConditions] = useState([])
 	const [selectedLensTypes, setSelectedLensTypes] = useState([])
+	const [selectedClinic, setSelectedClinic] = useState(null)
+	const [selectedClinicOtherText, setSelectedClinicOtherText] = useState("")
 
 	const [caseSummary, setCaseSummary] = useState("")
 	const [strengths, setStrengths] = useState("")
@@ -79,6 +70,7 @@ export default function Create() {
 
 	const handleSelectCLType = (value) => {
 		const numericValue = Number(value)
+		setCLType(numericValue)
 		if (numericValue !== clConsultationTypes.length) {
 			setOtherCLText("")
 		}
