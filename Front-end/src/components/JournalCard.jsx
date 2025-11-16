@@ -2,7 +2,7 @@ import { Card } from '@chakra-ui/react'
 import { NavLink } from 'react-router'
 import { MyButton } from './Button'
 
-export const JournalCard = ({ number, journalId, course, date }) => {
+export const JournalCard = ({ number, journalId, course, date, feedback }) => {
 	// console.log(journalId);
 	return (
 		<Card.Root width="320px" variant="elevated">
@@ -19,7 +19,16 @@ export const JournalCard = ({ number, journalId, course, date }) => {
 				<MyButton as={NavLink} to={`/details/${journalId}`} variant="solid">
 					View Details
 				</MyButton>
-				<MyButton variant="subtle">View Feedback</MyButton>
+				{feedback && (
+					<MyButton as={NavLink} to={`/details/${journalId}`} variant="subtle">
+						View Feedback
+					</MyButton>
+				)}
+				{/* {feedback == null && (
+					<MyButton as={NavLink} to={`/details/${journalId}`} variant="subtle">
+						View Feedback
+					</MyButton>
+				)} */}
 			</Card.Footer>
 		</Card.Root>
 	)

@@ -21,6 +21,7 @@ export default function Student() {
 			journalId={journal.id}
 			course={journal.course_code}
 			date={journal.consultation_date}
+			feedback={journal.supervisor_reflection}
 		/>
 	));
 
