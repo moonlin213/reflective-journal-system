@@ -1,3 +1,5 @@
+// Custom InputField component using Chakra UI with predefined styles
+
 import { Field, Input } from "@chakra-ui/react"
 
 export const MyInputField = ({ label, placeholder, value, onChange, orientation = "vertical" }) => {

@@ -1,5 +1,8 @@
-import { Button } from '@chakra-ui/react'
+// Custom Button component using Chakra UI
+
+import { Button } from "@chakra-ui/react"
 
 export const MyButton = (props) => {
-    return <Button colorPalette="gray.950" variant="solid" {...props} />
+	// Default to gray solid button
+	return <Button colorPalette="gray.950" variant="solid" {...props} />
 }
