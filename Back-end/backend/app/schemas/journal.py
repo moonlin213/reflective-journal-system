@@ -74,7 +74,7 @@ class JournalCustomQACreate(BaseModel):
 
 
 class JournalCreate(BaseModel):
-    course_code: Literal["OPTM8512/21", "OPTM8522"]
+    course_code: Literal["OPTM8512/22", "OPTM8521"]
 
     clinic_id: Optional[int] = None
     visit_type_id: Optional[int] = None
