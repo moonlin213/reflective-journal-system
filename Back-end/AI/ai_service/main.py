@@ -4,6 +4,8 @@ from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 from .summarizer import Summarizer
+from .question_generator import QuestionGenerator
+
 
 
 class SummarizeRequest(BaseModel):
@@ -20,6 +22,12 @@ class SummarizeResponse(BaseModel):
     summary: str
     model_name: str
 
+class QuestionRequest(BaseModel):
+    text: str = Field(..., description="Full journal reflection text")
+
+class QuestionResponse(BaseModel):
+    questions: list[str]
+    model_name: str
 
 def create_app() -> FastAPI:
     app = FastAPI(
@@ -29,6 +37,8 @@ def create_app() -> FastAPI:
     )
 
     summarizer = Summarizer()
+    q_generator = QuestionGenerator()
+
 
     @app.post("/ai/summarize", response_model=SummarizeResponse)
     def summarize(req: SummarizeRequest) -> SummarizeResponse:
@@ -38,6 +48,18 @@ def create_app() -> FastAPI:
         return SummarizeResponse(
             summary=summary,
             model_name=summarizer.model_name,
+        )
+
+    @app.post("/ai/questions", response_model=QuestionResponse)
+    def generate_questions(req: QuestionRequest) -> QuestionResponse:
+        print("[API] /ai/questions called", flush=True)
+        questions = q_generator.generate_questions(req.text)
+        print("[API] Returned questions:", len(questions), flush=True)
+        # Ensure each question is a single line
+        questions = [" ".join(q.split()) for q in questions]
+        return QuestionResponse(
+            questions=questions,
+            model_name=q_generator.model_name,
         )
 
     @app.get("/health")

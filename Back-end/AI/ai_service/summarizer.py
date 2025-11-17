@@ -12,15 +12,10 @@ from transformers import pipeline
 
 class Summarizer:
     """
-    Simple wrapper around a HuggingFace summarization pipeline.
-
-    - Uses a small, robust distilBART CNN model from Hugging Face
-    - Returns ONE paragraph as a string
-    - Allows a soft max_words limit (trimmed after generation)
+    Wrapper around a HuggingFace summarization pipeline.
     """
 
     def __init__(self) -> None:
-        # Known-good summarization model (smaller than full BART)
         self.model_name = "sshleifer/distilbart-cnn-12-6"
         print("[Summarizer] Initialising with model:", self.model_name, flush=True)
 
@@ -35,11 +30,11 @@ class Summarizer:
 
     def summarize(self, text: str, max_words: int = 150) -> str:
         """
-        Summarise a long string into a single paragraph of ~max_words.
+        Summarise a long string into a single paragraph of max_words.
 
-        - Caps input length lightly to avoid overloading the model
+        - Caps input length lightly (900 words)
         - Uses safe max/min token lengths
-        - If anything goes wrong, falls back to truncating the original text
+        - If anything goes wrong, fall back to truncating the original text
         """
         max_words = min(max_words, len(text.split()))
         if not text or not text.strip():
@@ -47,13 +42,13 @@ class Summarizer:
 
         text = text.strip()
 
-        # Lightly cap input length in words
+        # input length cap
         words = text.split()
         max_input_words = 900
         if len(words) > max_input_words:
             text = " ".join(words[:max_input_words])
 
-        # Rough token settings (this model supports ~1024 tokens)
+        # 1024 tokens supported. Convert roughly
         tokens_per_word = 1.6
         max_len = int(max_words * tokens_per_word)
         min_len = int(max_words * 0.4 * tokens_per_word)
@@ -82,11 +77,11 @@ class Summarizer:
             )
         except Exception as e:
             print("[Summarizer] ERROR during model call:", repr(e), flush=True)
-            # Fallback: crude truncation of original text
+            # Truncation of original text
             summary = " ".join(words[:max_words])
             return summary
 
-        # Hard-cap the summary by words (don’t mid-token truncate)
+        # Hard-cap the summary by words
         sum_words = summary.split()
         if len(sum_words) > max_words:
             summary = " ".join(sum_words[:max_words])
