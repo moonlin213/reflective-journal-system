@@ -28,6 +28,20 @@ def list_students_with_stats(
     students_stats = user_repo.list_students_with_stats(skip=skip, limit=limit)
     return students_stats
 
+@router.get("/{user_id}", response_model=schemas.UserRead, dependencies=[Depends(require_supervisor)])
+def get_user_by_id(
+    user_id: uuid.UUID,
+    db: Session = Depends(get_db),
+):
+    """
+    Get a user by user ID.
+    Accessible only by supervisors and convenors.
+    """
+    user_repo = UserRepository(db)
+    user = user_repo.get_by_id(user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
 
 @router.get("", response_model=list[schemas.UserRead], dependencies=[Depends(require_convenor)])
 def list_users(
