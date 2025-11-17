@@ -7,6 +7,7 @@ const AuthProvider = ({ children }) => {
 	const [role, setRole] = useState(null)
 	const [token, setToken] = useState(localStorage.getItem("token"))
 	const [exp, setExp] = useState(null)
+	const [loading, setLoading] = useState(true)
 
 	const decodeToken = (token) => {
 		try {
@@ -38,6 +39,7 @@ const AuthProvider = ({ children }) => {
 		if (savedToken) {
 			decodeToken(savedToken)
 		}
+		setLoading(false)
 	}, [])
 
 	useEffect(() => {
@@ -54,7 +56,7 @@ const AuthProvider = ({ children }) => {
 		return () => clearInterval(interval)
 	}, [])
 
-	return <AuthContext.Provider value={{ role, token, login, logout }}>{children}</AuthContext.Provider>
+	return <AuthContext.Provider value={{ role, token, loading, login, logout }}>{children}</AuthContext.Provider>
 }
 
 export default AuthProvider

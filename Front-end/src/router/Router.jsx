@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router"
 import { useAuth } from "../contexts/AuthContext"
 import { getPathForRole } from "../utils/routeHelpers"
+import { Spinner } from "@chakra-ui/react"
 import Home from "../pages/Home"
 import Create from "../pages/Create"
 import Details from "../pages/Details"
@@ -25,7 +26,11 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 }
 
 export const Router = () => {
-	const { token } = useAuth()
+	const { token, loading } = useAuth()
+
+	if (loading) {
+		return <Spinner />
+	}
 
 	if (!token) {
 		return (

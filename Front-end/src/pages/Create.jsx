@@ -76,6 +76,14 @@ export default function Create() {
 		}
 	}
 
+	const handleSelectClinic = (value) => {
+		const numericValue = Number(value)
+		setSelectedClinic(numericValue)
+		if (numericValue !== clinics.length) {
+			setSelectedClinicOtherText("")
+		}
+	}
+
 	const handleAIPrompts = () => {
 		/*     axios
       .post(`${API_URL}/ai/generate-prompts`, {
@@ -101,12 +109,11 @@ export default function Create() {
 	}
 
 	const handleSave = () => {
-		// const trimmedCourse = course.includes("/") ? course.split("/")[0] : course
 		const newJournal = {
 			course_code: course,
-			clinic_id: 1,
+			clinic_id: selectedClinic,
 			visit_type_id: 1,
-			clinic_other_text: "",
+			clinic_other_text: selectedClinicOtherText,
 			visit_other_text: "",
 			consultation_date: consultationDate.toISOString().split("T")[0],
 			consultation_time: consultationTime,
@@ -290,6 +297,28 @@ export default function Create() {
 							placeholder="Specify other consultation type"
 							value={otherCLText}
 							onChange={(e) => setOtherCLText(e.target.value)}
+						/>
+					)}
+					<Field.Root my={2} colorPalette="gray.950">
+						<Flex w="45%">
+							<Field.Label color="gray.950" fontSize="lg" whiteSpace="nowrap" mr={2}>
+								Select Clinic
+							</Field.Label>
+							<MySelect
+								options={clinics}
+								value={selectedClinic}
+								onChange={handleSelectClinic}
+								useKeyValuePairs={true}
+								placeholder="Select consultation clinic"
+							/>
+						</Flex>
+					</Field.Root>
+					{selectedClinic === clinics.length && (
+						<MyInputField
+							label="Please specify"
+							placeholder="Specify other consultation clinic"
+							value={selectedClinicOtherText}
+							onChange={(e) => setSelectedClinicOtherText(e.target.value)}
 						/>
 					)}
 					<Text fontSize="xl">
