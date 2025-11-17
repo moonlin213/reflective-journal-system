@@ -9,6 +9,8 @@ import { NavLink } from "react-router-dom"
 import { useParams } from "react-router"
 import { useAuth } from "../contexts/AuthContext"
 import { getPathForRole } from "../utils/routeHelpers"
+// import { NavLink } from "react-router-dom"
+import { useNavigate, useParams } from "react-router"
 import { jwtDecode } from "jwt-decode"
 import axios from "axios"
 
@@ -61,6 +63,8 @@ export default function Details() {
 	const [journalDetails, setJournalDetails] = useState(null)
 	const courseCode = journalDetails?.course_code
 	const status = journalDetails?.status
+	console.log("UserRole:", userRole)
+	const navigate = useNavigate();
 
 	// Student can edit journal
 	const editJornal =
@@ -80,6 +84,9 @@ export default function Details() {
 						Export as .docx
 					</MyButton>
 				</HStack>
+				<MyButton onClick={() => {navigate(`/edit/${journalId}`)}} colorPalette="gray.950" variant="solid">
+					Edit Journal
+				</MyButton>
 			</Flex>
 		) : (
 			<Flex justify="space-between" align="center" width="100%">

@@ -10,6 +10,7 @@ import Supervisor from "../pages/Supervisor"
 import Convenor from "../pages/Convenor"
 import Summary from "../pages/Summary"
 import UserManagement from "../pages/UserManagement"
+import Edit from "../pages/Edit"
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
 	const { role, token } = useAuth()
@@ -44,6 +45,7 @@ export const Router = () => {
 		<Routes>
 			<Route path="/" element={<Home />} />
 			<Route path="/create" element={<ProtectedRoute children={<Create />} allowedRoles={["student"]} />} />
+			<Route path="/edit/:journalId" element={<ProtectedRoute children={<Edit />} allowedRoles={["student"]} />} />
 			<Route path="/student" element={<ProtectedRoute children={<Student />} allowedRoles={["student"]} />} />
 			<Route
 				path="/student/:studentId"
