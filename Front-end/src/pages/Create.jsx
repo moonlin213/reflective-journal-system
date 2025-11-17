@@ -101,6 +101,7 @@ export default function Create() {
       })
       .catch((err) => console.error(err)) */
 		const generatedPrompts = [
+			{ question: "How effectively did I gather patient history during the consultation?", answer: "" },
 			"Consider discussing the patient's lifestyle and how it may impact their eye health.",
 			"Reflect on the communication techniques used during the consultation.",
 			"Evaluate the effectiveness of the treatment plan proposed.",
@@ -138,6 +139,8 @@ export default function Create() {
 				pc_special_technique_ids: selectedTechniques,
 				pc_patient_condition_ids: selectedConditions,
 				cl_lens_type_ids: selectedLensTypes,
+				pc_special_techniques_ids: selectedTechniques,
+				pc_patient_conditions_ids: selectedConditions,
 			},
 			custom_qas: [],
 		}
@@ -321,9 +324,7 @@ export default function Create() {
 							onChange={(e) => setSelectedClinicOtherText(e.target.value)}
 						/>
 					)}
-					<Text fontSize="xl">
-						Competency Student Self-Assessment, Cross (X) all boxes you considerd Unsatisfactory
-					</Text>
+					<Text fontSize="xl">Competency Student Self-Assessment, Tick (✓) all boxes you considerd Unsatisfactory</Text>
 					<MyCheckbox
 						options={clCompetencies}
 						selected={selectedCLCompetencies}
