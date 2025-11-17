@@ -41,6 +41,10 @@ export const Router = () => {
 			<Route path="/create" element={<ProtectedRoute children={<Create />} allowedRoles={["student"]} />} />
 			<Route path="/student" element={<ProtectedRoute children={<Student />} allowedRoles={["student"]} />} />
 			<Route
+				path="/student/:studentId"
+				element={<ProtectedRoute children={<Student />} allowedRoles={["supervisor", "convenor"]} />}
+			/>
+			<Route
 				path="/details/:journalId"
 				element={<ProtectedRoute children={<Details />} allowedRoles={["student", "supervisor"]} />}
 			/>
