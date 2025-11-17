@@ -1,22 +1,16 @@
-import { Dialog, CloseButton, Portal, ButtonGroup } from '@chakra-ui/react'
-import { MyButton } from './Button'
+// Custom Dialog component using Chakra UI
 
-export const MyDialog = ({
-	title,
-	mainContent,
-	confirmText,
-	onConfirm,
-	firstTrigger,
-	SecondTrigger,
-	color,
-}) => {
+import { Dialog, CloseButton, Portal, ButtonGroup } from "@chakra-ui/react"
+import { MyButton } from "./Button"
+
+export const MyDialog = ({ title, mainContent, confirmText, onConfirm, firstTrigger, SecondTrigger, color }) => {
 	return (
+		// Dialog component with both triggers and confirm/cancel actions
+		// with customizable title, content, and colors
 		<Dialog.Root>
 			<ButtonGroup gap={8} my={8} justify="center">
 				<Dialog.Trigger asChild>{firstTrigger}</Dialog.Trigger>
-				{SecondTrigger && (
-					<Dialog.Trigger asChild>{SecondTrigger}</Dialog.Trigger>
-				)}
+				{SecondTrigger && <Dialog.Trigger asChild>{SecondTrigger}</Dialog.Trigger>}
 			</ButtonGroup>
 			<Portal>
 				<Dialog.Backdrop />
