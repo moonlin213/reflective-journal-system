@@ -20,6 +20,7 @@ import {
 import { PageLayout } from "../themes/PageLayout"
 // import { SingleDatepicker } from "chakra-dayzed-datepicker"
 import { MyButton } from "../components/Button"
+import { formatDateTime, formatDate } from "../components/Date";
 import { FaMicrophone, FaStop } from "react-icons/fa"
 import { useData } from "../contexts/DataContext"
 // import { useLocation } from "react-router-dom"
@@ -40,7 +41,7 @@ export default function Details() {
 	if (token) {
 		try {
 			decoded = jwtDecode(token)
-			console.log("Decoded token:", decoded);
+			// console.log("Decoded token:", decoded);
 		} catch (err) {
 			console.error("Invalid token", err)
 		}
@@ -74,7 +75,7 @@ export default function Details() {
 			.catch((err) => console.error(err));
 	};
 
-
+	const [journalDetails, setJournalDetails] = useState(null);
 
 	// Student can edit journal
 	const editJornal =
@@ -82,7 +83,7 @@ export default function Details() {
 			<Flex justify="space-between" align="center" width="100%">
 				<HStack>
 					<Field.Label color="gray.950">Course Code: </Field.Label>
-					<Text textStyle="sm">OPTM8512</Text>
+					<Text textStyle="sm">{journalDetails?.course_code}</Text>
 				</HStack>
 				<HStack>
 					<MyButton colorPalette="gray.950" variant="solid">
@@ -96,12 +97,12 @@ export default function Details() {
 		) : (
 			<HStack>
 				<Field.Label color="gray.950">Course Code: </Field.Label>
-				<Text textStyle="sm">OPTM8512</Text>
+				<Text textStyle="sm">{journalDetails?.course_code}</Text>
 			</HStack>
 		)
 
 	// Recording
-	const [recording, setRecording] = useState(false)
+	const [recording, setRecording] = useState(null)
 	const [audioURL, setAudioURL] = useState(null)
 	const mediaRecorderRef = useRef(null)
 	const chunksRef = useRef([])
@@ -132,13 +133,19 @@ export default function Details() {
 		userRole === "student" ? (
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.Label color="gray.950">Supervisor Feedback</Field.Label>
-				<Text textStyle="sm">Feedback will be provided by your supervisor after submission.</Text>
+				{journalDetails?.supervisor_reflection
+					? <Text textStyle="sm">{journalDetails.supervisor_reflection}</Text>
+					: <Text textStyle="sm">Feedback will be provided by your supervisor after submission.</Text>
+				}
 			</Field.Root>
 		) : (
 			<>
 				<Field.Root my={2} colorPalette="gray.950">
 					<Field.Label color="gray.950">Supervisor Feedback</Field.Label>
-					<Text textStyle="sm">Feedback not yet provided.</Text>
+					{journalDetails?.supervisor_reflection
+						? <Text textStyle="sm">{journalDetails.supervisor_reflection}</Text>
+						: <Text textStyle="sm">Feedback not yet provided.</Text>
+					}
 				</Field.Root>
 				<Flex justify="flex-end" gap={2}>
 					<HStack spacing={4}>
@@ -188,6 +195,7 @@ export default function Details() {
 	// const [date, setDate] = useState(new Date());
 	// const [type, setType] = useState("");
 	// const [otherText, setOtherText] = useState("");
+
 	useEffect(() => {
     console.log("Fetching journal ID:", journalId);
     axios
@@ -198,7 +206,7 @@ export default function Details() {
         })
         .then((res) => {
             console.log("Journal details:", res.data);
-            // setJournalDetails(res.data)
+            setJournalDetails(res.data)
         })
         .catch((error) => {
             console.error("Error fetching journal details:", error);
@@ -214,12 +222,11 @@ export default function Details() {
 				{editJornal}
 				<HStack>
 					<Field.Label color="gray.950">Submission Time: </Field.Label>
-					{/* <SingleDatepicker colorPalette="gray.950" name="consultation-date" date={date} onDateChange={setDate} /> */}
-					<Text textStyle="sm">2025-11-06 14:25:00</Text>
+					<Text textStyle="sm">{formatDateTime(journalDetails?.submitted_at)}</Text>
 				</HStack>
 				<HStack>
 					<Field.Label color="gray.950">Last Modified Time: </Field.Label>
-					<Text textStyle="sm">2025-11-06 14:30:00</Text>
+					<Text textStyle="sm">{formatDateTime(journalDetails?.updated_at)}</Text>
 				</HStack>
 				<Box h="5px" />
 			</Field.Root>
@@ -227,19 +234,16 @@ export default function Details() {
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.HelperText color="gray.950">Patient Information</Field.HelperText>
 				<HStack>
-					<Field.Label color="gray.950" w="150px">
-						Patient ID
-					</Field.Label>
+					<Field.Label color="gray.950">Patient ID: </Field.Label>
+					<Text textStyle="sm">{journalDetails?.patient_local_id}</Text>
 				</HStack>
 				<HStack>
-					<Field.Label color="gray.950" w="150px">
-						Patient Name
-					</Field.Label>
+					<Field.Label color="gray.950">Patient Initials: </Field.Label>
+					<Text textStyle="sm">{journalDetails?.patient_initials}</Text>
 				</HStack>
 				<HStack>
-					<Field.Label color="gray.950" w="150px">
-						Patient Age
-					</Field.Label>
+					<Field.Label color="gray.950">Patient Age: </Field.Label>
+					<Text textStyle="sm">{journalDetails?.patient_age_years}</Text>
 				</HStack>
 				<Box h="5px" />
 			</Field.Root>
@@ -247,8 +251,8 @@ export default function Details() {
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.HelperText color="gray.950">Consulation Information</Field.HelperText>
 				<HStack>
-					<Field.Label color="gray.950">Consulation Date: </Field.Label>
-					<Text textStyle="sm">2025-11-02</Text>
+					<Field.Label color="gray.950">Consulation Time: </Field.Label>
+					<Text textStyle="sm">{formatDate(journalDetails?.consultation_date)}, {journalDetails?.consultation_time}</Text>
 				</HStack>
 				<HStack>
 					<Field.Label color="gray.950">Consulation Type: </Field.Label>
@@ -270,14 +274,23 @@ export default function Details() {
 			</Field.Root>
 
 			<Field.Root my={2} colorPalette="gray.950">
-				<Field.HelperText color="gray.950">Self Reflective</Field.HelperText>
+				<Field.HelperText color="gray.950">Student Self-Assessment</Field.HelperText>
 				<HStack>
-					<Field.Label color="gray.950">Competency Student Self-Assessment: </Field.Label>
+					<Field.Label color="gray.950">Unsatisfactory competencies: </Field.Label>
 					<Wrap>
+						{journalDetails?.pc_competencies_unsat?.length > 0 ? (
+							journalDetails.pc_competencies_unsat.map((item) => (
+							<Badge key={item.id}>• {item.label}</Badge>
+							))
+						) : (
+							<Text color="gray.500">No unsatisfied competencies.</Text>
+						)}
+					</Wrap>
+					{/* <Wrap>
 						<Badge>History Taking</Badge>
 						<Badge>Intraocular Pressure</Badge>
 						<Badge>Perimetry</Badge>
-					</Wrap>
+					</Wrap> */}
 				</HStack>
 				<Box h="5px" />
 			</Field.Root>
@@ -292,38 +305,23 @@ export default function Details() {
         </Field.Root>
           </>
       )} */}
-
+			
 			<Field.Root my={2} colorPalette="gray.950">
+				<Field.HelperText color="gray.950">Student Self-Reflection</Field.HelperText>
 				<Field.Label color="gray.950">Case Summary</Field.Label>
-				{/* <Field.HelperText color="gray.950">Must include case analysis, and patient management</Field.HelperText> */}
-				<Text textStyle="sm">
-					Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi at dolor nec ex rutrum semper. Praesent
-					ultricies purus eget lectus tristique egestas ac in lacus. Nulla eleifend lorem risus, sit amet dictum nisi
-					gravida eget. Suspendisse odio sem, scelerisque congue luctus nec, scelerisque ultrices orci. Praesent
-					tincidunt, risus ut commodo cursus, ligula orci tristique justo, vitae sollicitudin lacus risus dictum orci.
-				</Text>
+				<Text textStyle="sm">{journalDetails?.case_summary}</Text>
 				<Box h="5px" />
 			</Field.Root>
 
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.Label color="gray.950">What I did well</Field.Label>
-				<Text textStyle="sm">
-					Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi at dolor nec ex rutrum semper. Praesent
-					ultricies purus eget lectus tristique egestas ac in lacus. Nulla eleifend lorem risus, sit amet dictum nisi
-					gravida eget. Suspendisse odio sem, scelerisque congue luctus nec, scelerisque ultrices orci. Praesent
-					tincidunt, risus ut commodo cursus, ligula orci tristique justo, vitae sollicitudin lacus risus dictum orci.
-				</Text>
+				<Text textStyle="sm">{journalDetails?.self_eval_good}</Text>
 				<Box h="5px" />
 			</Field.Root>
 
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.Label color="gray.950">What I could improve on</Field.Label>
-				<Text textStyle="sm">
-					Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi at dolor nec ex rutrum semper. Praesent
-					ultricies purus eget lectus tristique egestas ac in lacus. Nulla eleifend lorem risus, sit amet dictum nisi
-					gravida eget. Suspendisse odio sem, scelerisque congue luctus nec, scelerisque ultrices orci. Praesent
-					tincidunt, risus ut commodo cursus, ligula orci tristique justo, vitae sollicitudin lacus risus dictum orci.
-				</Text>
+				<Text textStyle="sm">{journalDetails?.self_eval_improve}</Text>
 				<Box h="5px" />
 			</Field.Root>
 

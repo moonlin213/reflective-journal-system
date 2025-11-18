@@ -1,7 +1,7 @@
 import { Card } from '@chakra-ui/react'
 import { NavLink } from 'react-router'
 import { MyButton } from './Button'
-import { Text, Wrap, Badge, Alert,Tag  } from "@chakra-ui/react"
+import { Wrap, Badge, Alert,Tag, Text  } from "@chakra-ui/react"
 
 export const JournalCard = ({ number, journalId, course, date, feedback }) => {
 	// console.log(journalId);
@@ -14,10 +14,13 @@ export const JournalCard = ({ number, journalId, course, date, feedback }) => {
 						<Wrap>
 							<Badge colorPalette="red" mb={2}>Awaiting feedback</Badge>
 						</Wrap>
+
+						// One form of indicator
 						// <Tag.Root colorPalette="red" mb={2}>
 						// 	<Tag.Label>Awaiting feedback</Tag.Label>
 						// </Tag.Root>
-
+						
+						// Another form of indicator
 						// <Alert.Root status="info">
 						// 	<Alert.Indicator />
 						// 	<Alert.Title>
@@ -25,10 +28,10 @@ export const JournalCard = ({ number, journalId, course, date, feedback }) => {
 						// 	</Alert.Title>
 						// </Alert.Root>
 					)}
-					<p>Course Code: {course}</p>
-					<p>Consultation Time: {date}</p>
-					{/* <p>Submission Time: </p>
-					<p>Last Modified Time: </p> */}
+					<Text>Course Code: {course}</Text>
+					<Text>Consultation Time: {date}</Text>
+					{/* <Text>Submission Time: </Text>
+					<Text>Last Modified Time: </Text> */}
 				</Card.Description>
 			</Card.Body>
 			<Card.Footer justifyContent="flex-start" gap="2">

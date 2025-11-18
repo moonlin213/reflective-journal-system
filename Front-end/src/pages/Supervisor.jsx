@@ -28,22 +28,13 @@ export default function Supervisor() {
 
 	const cards = students.map((student, index) => (
 		<StudentCard
-			number={index + 1}
+			key={student.id}
 			studentId={student.id}
 			name={student.display_name}
 			journalCount={student.total_journals}
 			feedbackCount={student.needs_feedback_count}
 		/>
 	));
-
-	// let decoded = {}
-	// if (token) {
-	// 	try {
-	// 		decoded = jwtDecode(token)
-	// 	} catch (err) {
-	// 		console.error("Invalid token", err)
-	// 	}
-	// }
 
 	useEffect(() => {
 		axios

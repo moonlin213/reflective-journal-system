@@ -1,4 +1,4 @@
-import { Stack, StackSeparator, VStack, Text, SimpleGrid } from "@chakra-ui/react"
+import { Stack, StackSeparator, VStack, Text, SimpleGrid, Flex, Box } from "@chakra-ui/react"
 import { NavLink } from "react-router"
 import { PageLayout } from "../themes/PageLayout"
 import { MyButton } from "../components/Button"
@@ -17,13 +17,14 @@ export default function Student() {
 
 	const { studentId } = useParams()
 	const [studentInfo, setStudentInfo] = useState(null); 
-	console.log("Student ID:", studentId)
-	console.log("Student ID:", studentInfo)
+	// console.log("Student ID:", studentId)
+	// console.log("Student Info:", studentInfo)
 
 	const [journals, setJournals] = useState([])
 
 	const cards = journals.map((journal, index) => (
 		<JournalCard
+			key={journal.id}
 			number={index + 1}
 			journalId={journal.id}
 			course={journal.course_code}
@@ -47,7 +48,7 @@ export default function Student() {
 	const welcomeContent =
 		userRole === "student" ? (
 			<WelcomeSession
-				title={`Welcome back!`}
+				title={`Welcome!`}
 				main="Submitting your reflective journal and get feedback"
 				button={
 					<MyButton as={NavLink} to="/create" size="2xl">
@@ -108,13 +109,16 @@ export default function Student() {
 				{welcomeContent}
 				<SimpleGrid columns={3} columnGap="2" rowGap="4" my="5vh">
 					{journals.length === 0 ? (
-						<Text fontSize="md" color="gray.600" textAlign="center">
-							This student doesn't have any journals yet.
-						</Text>
+						<Box gridColumn="1 / -1">
+							<Flex justify="center" align="center" height="20vh">
+								<Text fontSize="md" color="gray.600" textAlign="center">
+									This student doesn't have any journals yet.
+								</Text>
+							</Flex>
+						</Box>
 					) : (
 					cards
 					)}
-					{/* {cards} */}
 				</SimpleGrid>
 			</Stack>
 		</PageLayout>
