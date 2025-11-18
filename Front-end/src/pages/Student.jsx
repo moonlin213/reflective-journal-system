@@ -25,7 +25,7 @@ export default function Student() {
 	const cards = journals.map((journal, index) => (
 		<JournalCard
 			key={journal.id}
-			number={index + 1}
+			number={journals.length - index}
 			journalId={journal.id}
 			course={journal.course_code}
 			date={journal.consultation_date}
