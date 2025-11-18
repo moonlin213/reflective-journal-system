@@ -109,7 +109,25 @@ export default function Create() {
 		setAIPrompts(generatedPrompts)
 	}
 
-	const handleSave = () => {
+	const handleSubmit = (id) => {
+		axios
+			.post(
+				`${API_URL}/journals/${id}/submit`,
+				{},
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+						"Content-Type": "application/json",
+					},
+				}
+			)
+			.then((res) => {
+				alert("Journal submitted successfully!")
+			})
+			.catch((err) => console.error(err))
+	}
+
+	const handleSave = async () => {
 		const newJournal = {
 			course_code: course,
 			clinic_id: selectedClinic,
@@ -144,17 +162,28 @@ export default function Create() {
 			},
 			custom_qas: [],
 		}
-		axios
-			.post(`${API_URL}/journals`, newJournal, {
+		try {
+			const res = await axios.post(`${API_URL}/journals`, newJournal, {
 				headers: {
 					Authorization: `Bearer ${token}`,
 					"Content-Type": "application/json",
 				},
 			})
-			.then((res) => {
-				console.log(res.data), alert("Form submitted!"), navigate(`/details/${res.data.id}`)
-			})
-			.catch((err) => console.error(err))
+			console.log(res.data), alert("Form saved!")
+		} catch (err) {
+			return console.error(err)
+		}
+	}
+
+	const handleSaveAndSubmit = async () => {
+		try {
+			const res = await handleSave()
+			console.log(res)
+			handleSubmit(res.data.id)
+			navigate(`/details/${res.data.id}`)
+		} catch (err) {
+			console.error(err)
+		}
 	}
 
 	useEffect(() => {
@@ -386,7 +415,7 @@ export default function Create() {
 				<MyButton variant="surface" onClick={handleSave}>
 					Save
 				</MyButton>
-				<MyButton>Submit Journal</MyButton>
+				<MyButton onClick={handleSaveAndSubmit}>Submit Journal</MyButton>
 			</Flex>
 		</PageLayout>
 	)
