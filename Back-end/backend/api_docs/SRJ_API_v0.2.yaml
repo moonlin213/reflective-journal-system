@@ -7,7 +7,7 @@ info:
     idempotency support, ETag/If-Match for optimistic concurrency, problem+json errors,
     and transcription async workflow.
 servers:
-  - url: http://localhost:8000
+  - url: http://localhost:18000
 security:
   - bearerAuth: []
 

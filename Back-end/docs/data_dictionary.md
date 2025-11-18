@@ -15,7 +15,7 @@ It has been denormalised to include fields that were previously in a separate `c
 | :-------------- | :-------- | :--------------------------------------------------------- | :--------------------------- | :------ |
 | `id`            | UUID      | Primary key for the journal entry.                        | System-generated             | Journal Details, DOCX Export |
 | `student_id`    | UUID      | FK to `users.id` for the author of the journal.           | System (current user)        | Journal List, Ownership Checks |
-| `course_code`   | String    | Course code for this journal (e.g. `OPTM8512/21`, `OPTM8522`). | User input / Course selection | Journal Creation, Filters |
+| `course_code`   | String    | Course code for this journal (e.g. `OPTM8512/22`, `OPTM8521`). | User input / Course selection | Journal Creation, Filters |
 | `status`        | String    | Workflow status (`draft`, `submitted`, etc.).             | System-managed workflow      | Lists, Permissions, Analytics |
 | `word_count`    | Integer   | Auto-calculated word count of key reflective fields.      | System-calculated            | Journal Details, Analytics |
 | `submitted_at`  | DateTime  | Timestamp when the journal was submitted for feedback.    | System-managed               | Lists, Supervisor workload, Analytics |

@@ -85,7 +85,7 @@ CREATE TABLE assignments (
 -- ===============
 
 CREATE TABLE dict_course (
-  code TEXT PRIMARY KEY,              -- OPTM8512 / OPTM8521 / OPTM8522
+  code TEXT PRIMARY KEY,              -- OPTM8512 / OPTM8521 / OPTM8521
   label TEXT NOT NULL,
   label_zh TEXT,
   active BOOLEAN NOT NULL DEFAULT TRUE
@@ -230,7 +230,7 @@ CREATE TABLE journals (
   cl_indication_other_text TEXT,
   skills_other_text TEXT,
 
-  -- PC fields (nullable if not OPTM8522)
+  -- PC fields (nullable if not OPTM8521)
   pc_consult_type_id INT REFERENCES dict_pc_consult_type(id),
   pc_consult_type_other_text TEXT,
 

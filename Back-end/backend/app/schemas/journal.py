@@ -67,7 +67,7 @@ class JournalCustomQARead(BaseModel):
 
 
 class JournalCustomQACreate(BaseModel):
-    section_code: str
+#    section_code: str
     question: str
     answer: str
     order: int
@@ -106,6 +106,7 @@ class JournalUpdate(BaseModel):
     case: Optional[JournalCaseCreate] = None
     self_eval: Optional[JournalSelfEvalCreate] = None
     extras: Optional[JournalExtrasCreate] = None
+    custom_qas: Optional[List[JournalCustomQACreate]] = None
 
 
 class JournalSupervisorReflectionBase(BaseModel):
@@ -162,6 +163,10 @@ class JournalRead(BaseModel):
     submitted_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime
+    
+    # ai-generated feedback fields
+    ai_summary: Optional[str] = None
+    ai_questions: Optional[List[str]] = None
     
     pc_competencies_unsat: List[PcCompetencyRead] = []
     cl_competencies_unsat: List[PcCompetencyRead] = [] 

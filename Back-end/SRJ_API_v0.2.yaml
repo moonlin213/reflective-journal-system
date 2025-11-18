@@ -315,6 +315,24 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/TranscriptionJob' }
 
+  /journals/{id}/summary:
+    post:
+      summary: Summary
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200': { summary: Submitted, content: { application/json: { schema: { $ref: '#/components/schemas/Summary' } } } }
+        
+  /journals/{id}/generate_question:
+    post:
+      summary: Generate question
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200': { description: Submitted, content: { application/json: { schema: { $ref: '#/components/schemas/Question' } } } }
+
   /journals/{id}/prompts:
     post:
       summary: Generate AI guiding questions
@@ -549,6 +567,17 @@ components:
             updatedAt: { type: string, format: date-time }
             audioBlob: { $ref: '#/components/schemas/AudioBlob', nullable: true }
             transcript: { $ref: '#/components/schemas/Transcript', nullable: true }
+    
+    Summary:
+      type: object
+      properties:
+        summary: { type: string }
+        
+    Question:
+      type: object
+      properties:
+        "1": { type: string }
+        "2": { type: string }
 
     AudioBlob:
       type: object
