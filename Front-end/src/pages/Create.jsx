@@ -4,7 +4,7 @@ import { Tooltip } from "../components/ui/tooltip"
 import DatePicker from "react-date-picker"
 import TimePicker from "react-time-picker"
 import axios from "axios"
-import { useNavigate } from "react-router"
+import { useNavigate, useParams } from "react-router"
 import { PageLayout } from "../themes/PageLayout"
 import { useAuth } from "../contexts/AuthContext"
 import { MyButton } from "../components/Button"
@@ -15,7 +15,8 @@ import { MyCheckbox } from "../components/Checkbox"
 import { MyTextareaField } from "../components/TextareaField"
 import { useData } from "../contexts/DataContext"
 
-export default function Create() {
+export default function Create({ type }) {
+	const { journalId } = useParams()
 	const API_URL = import.meta.env.VITE_API_URL
 	const { token } = useAuth()
 
@@ -237,10 +238,49 @@ export default function Create() {
 		}
 	}
 
+	const loadJournal = async () => {
+		axios
+			.get(`${API_URL}/journals/${journalId}`, {headers: {'Authorization': `Bearer ${localStorage.getItem('token')}`}})
+			.then((res) => {
+				console.log("Journal details:", res.data)
+				setCourse(res.data.course_code);
+				setSelectedClinic(res.data.clinic_id);
+				setSelectedClinicOtherText(res.data.clinic_other_text);
+				setConsultationDate(new Date(res.data.consultation_date.replace("-", "/")));
+				setConsultationTime(res.data.consultation_time);
+				setPatientInitials(res.data.patient_initials);
+				setPatientID(res.data.patient_local_id);
+				setPatientAge(res.data.patient_age_years);
+				setCaseSummary(res.data.case_summary);
+				setStrengths(res.data.self_eval_good);
+				setImprovements(res.data.self_eval_improve);
+				setCLType(res.data.cl_type_id);
+				setOtherCLText(res.data.cl_type_other_text);
+				setPCType(res.data.pc_consult_type_id);
+				setOtherCLText(res.data.pc_consult_type_other_text);
+				setSelectedPCCompetencies((res.data.pc_competencies_unsat || []).map(i => i.id));
+				setSelectedCLCompetencies((res.data.cl_competencies_unsat || []).map(i => i.id));
+				setSelectedTechniques((res.data.pc_special_techniques || []).map(i => i.id));
+				setSelectedConditions((res.data.pc_patient_conditions || []).map(i => i.id));
+				setSelectedLensTypes((res.data.cl_lens_types || []).map(i => i.id));
+				// Here you would set the state with the fetched journal details
+			})
+			.catch((error) => {
+				console.error("Error fetching journal details:", error)
+			})
+	}
+
+	useEffect(() => {
+		if (type === 'edit') {
+			loadJournal();
+		}
+		return
+	}, [])
+
 	return (
 		<PageLayout>
 			<Heading color="gray.950" size="3xl">
-				Create Your Journal
+				{type === 'edit'?'Edit':'Create'} Your Journal
 			</Heading>
 			<HStack spacing={4}>
 				<MyButton
@@ -421,16 +461,19 @@ export default function Create() {
 				helperText="Must include case analysis, and patient management"
 				placeholder="Click here to enter text"
 				onChange={(value) => setCaseSummary(value)}
+				value={caseSummary}
 			/>
 			<MyTextareaField
 				label="What I did well"
 				placeholder="Click here to enter text"
 				onChange={(value) => setStrengths(value)}
+				value={strengths}
 			/>
 			<MyTextareaField
 				label="What I could improve on"
 				placeholder="Click here to enter text"
 				onChange={(value) => setImprovements(value)}
+				value={improvements}
 			/>
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.Label color="gray.950" fontSize="xl">
