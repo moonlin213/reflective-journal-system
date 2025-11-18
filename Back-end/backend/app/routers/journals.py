@@ -323,8 +323,10 @@ def get_journal(
             options.append(joinedload(models.Journal.custom_qas))
             
     journal = repo.get_by_id(journal_id, *options)
-    if not journal or journal.student_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_404, detail="Journal not found")
+    # Students can only fetch their own journals
+    if not journal or (current_user.role == "student" and journal.student_id != current_user.id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Journal not found")
+    # Supervisors and convenors can view any journal
     return journal
 
 
