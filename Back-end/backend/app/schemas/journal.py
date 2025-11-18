@@ -74,7 +74,7 @@ class JournalCustomQACreate(BaseModel):
 
 
 class JournalCreate(BaseModel):
-    course_code: Literal["OPTM8512/21", "OPTM8522"]
+    course_code: Literal["OPTM8512/22", "OPTM8521"]
 
     clinic_id: Optional[int] = None
     visit_type_id: Optional[int] = None
@@ -162,6 +162,10 @@ class JournalRead(BaseModel):
     submitted_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime
+    
+    # ai-generated feedback fields
+    ai_summary: Optional[str] = None
+    ai_questions: Optional[List[str]] = None
     
     pc_competencies_unsat: List[PcCompetencyRead] = []
     cl_competencies_unsat: List[PcCompetencyRead] = [] 

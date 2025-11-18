@@ -24,7 +24,7 @@ class Settings(BaseSettings):
 	MINIO_SECURE: bool = False
 
 	APP_ENV: str = "dev"
-	APP_PORT: int = 8000
+	APP_PORT: int = 18000
 
 	class Config:
 		env_file = ".env"

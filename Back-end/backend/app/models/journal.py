@@ -1,11 +1,10 @@
 import uuid
 from typing import List
-from datetime import date, time
+from datetime import date, time, datetime
 from sqlalchemy import Text, Integer, ForeignKey, JSON, UniqueConstraint, Table, Column, Boolean, Index, Date, Time
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .base import Base, TimestampMixin, LockVersionMixin, gen_uuid
-from datetime import datetime
 
 from .dicts import (
     DictPcCompetency, DictClCompetency, DictPcSpecialTech,
@@ -48,6 +47,10 @@ class Journal(Base, TimestampMixin, LockVersionMixin):
     submitted_at: Mapped[datetime | None]
     deleted_at: Mapped[datetime | None]
     submitted_version_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("journal_versions.id"))
+    
+    # ai-generated feedback fields
+    ai_summary: Mapped[str | None] = mapped_column(Text)
+    ai_questions: Mapped[List[str] | None] = mapped_column(JSON)
 
     # relationships
     student: Mapped["User"] = relationship("User")

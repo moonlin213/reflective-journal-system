@@ -43,16 +43,16 @@ CL_INDICATIONS = [
 ]
 
 SKILLS = [
-    {"code": "SK_CONTACT_LENS_FIT_ASSESS", "label": "Contact lens fit assessment", "course_code": "OPTM8512/21"},
-    {"code": "SK_ADV_ANTERIOR_IMAGING", "label": "Advanced anterior imaging", "course_code": "OPTM8512/21"},
-    {"code": "SK_CL_DESIGN", "label": "Designing the CL", "course_code": "OPTM8512/21"},
-    {"code": "SK_TEST_ORDERING", "label": "Structuring tests", "course_code": "OPTM8512/21"},
-    {"code": "SK_COMMUNICATION", "label": "Communication", "course_code": "OPTM8512/21"},
-    {"code": "SK_CL_HANDLING", "label": "CL handling", "course_code": "OPTM8512/21"},
-    {"code": "SK_PROBLEM_SOLVING", "label": "Problem solving", "course_code": "OPTM8512/21"},
-    {"code": "SK_EYE_EXAM", "label": "Eye examination", "course_code": "OPTM8512/21"},
-    {"code": "SK_RECORD_KEEPING", "label": "Record keeping", "course_code": "OPTM8512/21"},
-    {"code": "SKILL_OTHER", "label": "Other", "course_code": "OPTM8512/21"},
+    {"code": "SK_CONTACT_LENS_FIT_ASSESS", "label": "Contact lens fit assessment", "course_code": "OPTM8512/22"},
+    {"code": "SK_ADV_ANTERIOR_IMAGING", "label": "Advanced anterior imaging", "course_code": "OPTM8512/22"},
+    {"code": "SK_CL_DESIGN", "label": "Designing the CL", "course_code": "OPTM8512/22"},
+    {"code": "SK_TEST_ORDERING", "label": "Structuring tests", "course_code": "OPTM8512/22"},
+    {"code": "SK_COMMUNICATION", "label": "Communication", "course_code": "OPTM8512/22"},
+    {"code": "SK_CL_HANDLING", "label": "CL handling", "course_code": "OPTM8512/22"},
+    {"code": "SK_PROBLEM_SOLVING", "label": "Problem solving", "course_code": "OPTM8512/22"},
+    {"code": "SK_EYE_EXAM", "label": "Eye examination", "course_code": "OPTM8512/22"},
+    {"code": "SK_RECORD_KEEPING", "label": "Record keeping", "course_code": "OPTM8512/22"},
+    {"code": "SKILL_OTHER", "label": "Other", "course_code": "OPTM8512/22"},
 ]
 
 PC_CONSULT_TYPES = [
