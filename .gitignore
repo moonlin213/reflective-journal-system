@@ -139,3 +139,13 @@ g:/Download/Backend_Roadmap_SRJ_Optimized_v2.md
 ehthumbs.db
 Thumbs.db
 node_modules
+
+AI_INTEGRATION_GUIDE.md
+AI_INTEGRATION_SUMMARY.md
+AI_CHANGES.md
+QUICK_START.md
+start_ai_services.bat
+AIFeedbackExample.jsx
+add_ai_fields_to_journals.sql
+test_ai_integration.py
+DOCKER_AI_SETUP.md

@@ -106,15 +106,15 @@ curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer [YOUR
 ```
 **Note:** Note the `id` from the created journal in the response. You will need it later.
 
-**B. Create an OPTM8522 (Primary Care) Journal**
+**B. Create an OPTM8521 (Primary Care) Journal**
 
 Create a file named `journal_payload_8522.json` with the following content.
 
 ```json
 {
-    "course_code": "OPTM8522",
+    "course_code": "OPTM8521",
     "consultation": {
-        "course_code": "OPTM8522",
+        "course_code": "OPTM8521",
         "clinic_id": 2,
         "visit_type_id": 1,
         "consultation_date": "2025-10-29",

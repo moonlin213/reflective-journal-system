@@ -6,9 +6,9 @@
 
 2. Install all the necessary required libraries. From AI/ directory run `pip install -r requirements.txt`.
 
-3. From the 'AI/ai_service' directory, run `uvicorn ai_service.main:app --reload --port [PORT_NUMBER]`. e.g. `uvicorn ai_service.main:app --reload --port 8001`. This will start the FastAPI server on the given port number.
+3. From the 'AI/ai_service' directory, run `uvicorn ai_service.main:app --reload --port [PORT_NUMBER]`. e.g. `uvicorn ai_service.main:app --reload --port 18002`. This will start the FastAPI server on the given port number.
 
-4. It will install necessary models automatically when you run it for the first time. Go to `localhost:8001/docs` to test the API.
+4. It will install necessary models automatically when you run it for the first time. Go to `localhost:18002/docs` to test the API.
 
 ## File organization
 
