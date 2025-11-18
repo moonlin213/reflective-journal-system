@@ -163,6 +163,10 @@ class JournalRead(BaseModel):
     created_at: datetime
     updated_at: datetime
     
+    # ai-generated feedback fields
+    ai_summary: Optional[str] = None
+    ai_questions: Optional[List[str]] = None
+    
     pc_competencies_unsat: List[PcCompetencyRead] = []
     cl_competencies_unsat: List[PcCompetencyRead] = [] 
     pc_special_techniques: List[PcCompetencyRead] = [] 

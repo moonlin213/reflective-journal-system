@@ -13,6 +13,7 @@ from backend.app import models, schemas
 from backend.app.database import get_db
 from backend.app.dependencies import get_current_user
 from backend.app.repositories.journal_repository import JournalRepository
+from backend.app.utils.ai_client import ai_client
 
 router = APIRouter()
 
@@ -391,38 +392,60 @@ def upsert_student_supervisor_feedback(
     return reflection
 
 @router.post("/{journal_id}/summary", response_model=schemas.JournalRead)
-def summary_journal(
+async def summary_journal(
     journal_id: uuid.UUID,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    """submit a journal and create a version snapshot"""
+    """
+    generate AI summary for a journal entry
+    """
     repo = JournalRepository(db)
     journal = repo.get_by_id(journal_id)
     if not journal or journal.student_id != current_user.id:
         raise HTTPException(status_code=404, detail="Journal not found")
     if journal.status != "submitted":
         raise HTTPException(status_code=409, detail="Journal not submitted")
-        
-    # Call summary function
-    # generate_summary(journal)
-    return {"summary": "summary text"}
+    
+    # call AI service to generate summary
+    summary = await ai_client.generate_summary(journal, max_words=160)
+    
+    if summary:
+        # save summary to database
+        journal.ai_summary = summary
+        db.commit()
+        db.refresh(journal)
+    else:
+        raise HTTPException(status_code=500, detail="Failed to generate AI summary")
+    
+    return journal
 
 @router.post("/{journal_id}/generate_question", response_model=schemas.JournalRead)
-def generate_question(
+async def generate_question(
     journal_id: uuid.UUID,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    """submit a journal and create a version snapshot"""
+    """
+    generate AI reflective questions for a journal entry
+    """
     repo = JournalRepository(db)
     journal = repo.get_by_id(journal_id)
     if not journal or journal.student_id != current_user.id:
         raise HTTPException(status_code=404, detail="Journal not found")
     if journal.status != "submitted":
         raise HTTPException(status_code=409, detail="Journal not submitted")
-        
-    # Call question function
-    # generate_question(journal)
-    return {"1": "First question","2":"Second question" }
+    
+    # call AI service to generate questions
+    questions = await ai_client.generate_questions(journal)
+    
+    if questions:
+        # save questions to database
+        journal.ai_questions = questions
+        db.commit()
+        db.refresh(journal)
+    else:
+        raise HTTPException(status_code=500, detail="Failed to generate AI questions")
+    
+    return journal
 

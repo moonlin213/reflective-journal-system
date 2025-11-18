@@ -23,8 +23,8 @@ COPY backend /app/backend
 ENV PYTHONUNBUFFERED=1
 
 # expose port
-EXPOSE 8000
+EXPOSE 18000
 
 # start command
-CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "18000"]
 
