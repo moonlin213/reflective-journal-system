@@ -3,28 +3,20 @@ import {
 	Heading,
 	Field,
 	HStack,
-	NativeSelect,
 	Input,
-	Checkbox,
-	Textarea,
-	For,
-	CheckboxGroup,
-	SimpleGrid,
 	Text,
 	Flex,
-	List,
 	Badge,
 	Wrap,
 	Box,
 } from "@chakra-ui/react"
 import { PageLayout } from "../themes/PageLayout"
-// import { SingleDatepicker } from "chakra-dayzed-datepicker"
 import { MyButton } from "../components/Button"
+import { MyTextareaField } from "../components/TextareaField"
 import { formatDateTime, formatDate } from "../components/Date";
 import { FaMicrophone, FaStop } from "react-icons/fa"
-import { useData } from "../contexts/DataContext"
 // import { useLocation } from "react-router-dom"
-// import { NavLink } from "react-router-dom"
+import { NavLink } from "react-router-dom"
 import { useParams } from "react-router"
 import { jwtDecode } from "jwt-decode"
 import axios from "axios"
@@ -87,7 +79,7 @@ export default function Details() {
 					<Text textStyle="sm">{courseCode}</Text>
 				</HStack>
 				<HStack>
-					<MyButton colorPalette="gray.950" variant="solid">
+					<MyButton colorPalette="gray.950" variant="solid" as={NavLink} to={`/create/${journalId}`}>
 						Edit Journal
 					</MyButton>
 					<MyButton colorPalette="gray.950" variant="solid" onClick={() => exportDocx(journalId)}>
@@ -251,13 +243,59 @@ export default function Details() {
 		setRecording(false)
 	}
 
+
 	// Supervisor can provide feedback with recording
+	const [feedbackText, setFeedbackText] = useState("");
+	const [feedbackList, setFeedbackList] = useState([]);
+
+	const fetchFeedbacks = () => {
+		axios
+			.get(`${API_URL}/journals/${journalId}/feedback`, {
+				headers: {
+					Authorization: `Bearer ${localStorage.getItem("token")}`,
+				},
+			})
+			.then((res) => {
+				console.log("Feedback list fetched:", res.data);
+				setFeedbackList(res.data);
+			})
+			.catch((err) => {
+				console.error("Failed to fetch feedback:", err);
+			});
+	};
+
+	const handleFeedbackSubmit = () => {
+		const newFeedback = {
+			"text": feedbackText,
+			"rating": 1
+		}
+		axios.post(`${API_URL}/feedback/journals/${journalId}/feedback`, 
+			newFeedback,
+			{
+				headers: {
+					Authorization: `Bearer ${token}`,
+					"Content-Type": "application/json",
+				},
+			}
+		)
+		.then((res) => {
+			console.log("Feedback submitted:", res.data);
+			alert("Feedback submitted successfully!");
+			window.location.reload();
+		})
+		.catch((err) => {
+			console.error("Failed to submit feedback:", err);
+			alert("Failed to submit feedback.");
+		});
+	};
+
 	const feedback =
 		userRole === "student" ? (
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.Label color="gray.950">Supervisor Feedback</Field.Label>
-				{journalDetails?.supervisor_reflection
-					? <Text textStyle="sm">{journalDetails.supervisor_reflection}</Text>
+				{feedbackList.length > 0
+					// ? feedbackList.map(fb => <Text key={fb.id} textStyle="sm" p={2} borderWidth="1px" borderRadius="md">{fb.text}</Text>)
+					? <Text textStyle="sm">It has feedbackList</Text>
 					: <Text textStyle="sm">It will be provided by your supervisor after submission.</Text>
 				}
 			</Field.Root>
@@ -265,42 +303,53 @@ export default function Details() {
 			<>
 				<Field.Root my={2} colorPalette="gray.950">
 					<Field.Label color="gray.950">Supervisor Feedback</Field.Label>
-					{journalDetails?.supervisor_reflection
-						? <Text textStyle="sm">{journalDetails.supervisor_reflection}</Text>
-						: <Text textStyle="sm" color="red.500">Feedback not yet provided.</Text>
-					}
+					{feedbackList.length > 0 ? (
+						// feedbackList.map(fb => <Text key={fb.id} textStyle="sm" p={2} borderWidth="1px" borderRadius="md">{fb.text}</Text>)
+						<Text textStyle="sm">It has feedbackList</Text>
+					) : (
+						<MyTextareaField
+							helperText="Feedback not yet provided. Please enter your feedback here."
+							placeholder="Click here to enter text"
+							value={feedbackText}
+							onChange={(e) => setFeedbackText(e.target.value)}
+						/>
+					)}
 				</Field.Root>
 				<Flex justify="flex-end" gap={2}>
 					<HStack spacing={4}>
 						{!recording ? (
+							<>
 							<MyButton colorPalette="gray.950" onClick={startRecording}>
 								<FaMicrophone />
 								Start Recording
 							</MyButton>
+							{audioURL && <audio controls src={audioURL} />}
+							{feedbackList.length === 0 && (
+								<MyButton colorPalette="gray.950" variant="solid" onClick={handleFeedbackSubmit} isDisabled={!feedbackText.trim()}>
+									Submit feedback
+								</MyButton>
+							)}
+							</>
 						) : (
 							<MyButton colorPalette="red" onClick={stopRecording}>
 								<FaStop />
 								Stop Recording
 							</MyButton>
 						)}
-						{audioURL && <audio controls src={audioURL} />}
+						{/* {audioURL && <audio controls src={audioURL} />} */}
 					</HStack>
-					<MyButton colorPalette="gray.950" variant="solid">
-						Submit Journal
-					</MyButton>
+					{/* <MyButton colorPalette="gray.950" variant="solid" onClick={handleFeedbackSubmit}>
+						Submit feedback
+					</MyButton> */}
 				</Flex>
+				{/* <Box h="5px" />
+				<Flex justify="flex-end" gap={2}>
+					<MyButton colorPalette="gray.950" variant="solid" onClick={handleFeedbackSubmit}>
+						Submit feedback
+					</MyButton>
+				</Flex> */}
 			</>
 		)
-
-
-	
-	// const [course, setCourse] = useState(coursesAvailable[0]);
-
-	// const { courses } = useData();
-
-	// const [date, setDate] = useState(new Date());
-	// const [type, setType] = useState("");
-	// const [otherText, setOtherText] = useState("");
 
 	// Fetch journal details
 	useEffect(() => {
@@ -368,7 +417,24 @@ export default function Details() {
 		});
 	}, []);
 
-
+	// Fetch feedback
+	useEffect(() => {
+	// axios
+	// 	.get(`${API_URL}/feedback/journals/${journalId}/feedback`, {
+	// 		headers: {
+	// 			Authorization: `Bearer ${localStorage.getItem("token")}`,
+	// 		},
+	// 	})
+	// 	.then((res) => {
+	// 		console.log("Feedback:", res.data);
+	// 		setFeedbackList(res.data);
+	// 	})
+	// 	.catch((err) => {
+	// 		console.error("Failed to fetch feedback:", err);
+	// 	});
+		fetchFeedbacks();
+	}, [journalId]);
+	
 	// if (!journalDetails || pcConsultTypes.length === 0) {
 	// 	return (
 	// 		<PageLayout>
