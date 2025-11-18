@@ -172,6 +172,18 @@ USERS = [
     {
         "email": "convenor@test.com", "password": "password",
         "role": "convenor", "display_name": "Dr. Admin"
+    },
+    {
+        "email": "Student@abc.com", "password": "Student1234",
+        "role": "student", "display_name": "Student"
+    },
+    {
+        "email": "Manager@abc.com", "password": "Manager1234",
+        "role": "convenor", "display_name": "Manager"
+    },
+    {
+        "email": "Supervisor@abc.com", "password": "Supervisor1234",
+        "role": "supervisor", "display_name": "Supervisor"
     }
 ]
 
