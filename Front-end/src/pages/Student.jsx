@@ -1,4 +1,4 @@
-import { Stack, StackSeparator, VStack, Text, SimpleGrid } from "@chakra-ui/react"
+import { Stack, StackSeparator, VStack, Text, SimpleGrid, Flex, Box } from "@chakra-ui/react"
 import { NavLink } from "react-router"
 import { PageLayout } from "../themes/PageLayout"
 import { MyButton } from "../components/Button"
@@ -6,16 +6,32 @@ import { MyHeading } from "../components/heading"
 import { JournalCard } from "../components/JournalCard"
 import { WelcomeSession } from "../components/WelcomeSession"
 import { useAuth } from "../contexts/AuthContext"
+import { useParams } from "react-router"
 import { jwtDecode } from "jwt-decode"
-
-const cards = []
-
-for (let i = 1; i <= 10; i++) {
-	cards.push(<JournalCard key={i} number={i} />)
-}
+import { useEffect, useState } from "react"
+import axios from "axios"
 
 export default function Student() {
+	const API_URL = import.meta.env.VITE_API_URL
 	const token = localStorage.getItem("token")
+
+	const { studentId } = useParams()
+	const [studentInfo, setStudentInfo] = useState(null); 
+	// console.log("Student ID:", studentId)
+	// console.log("Student Info:", studentInfo)
+
+	const [journals, setJournals] = useState([])
+
+	const cards = journals.map((journal, index) => (
+		<JournalCard
+			key={journal.id}
+			number={index + 1}
+			journalId={journal.id}
+			course={journal.course_code}
+			date={journal.consultation_date}
+			feedback={journal.supervisor_reflection}
+		/>
+	));
 
 	let decoded = {}
 	if (token) {
@@ -25,15 +41,14 @@ export default function Student() {
 			console.error("Invalid token", err)
 		}
 	}
-
-	const userRole = decoded.role || "ABC"
-	// const userName = decoded.name || "Unknown User";
-	const userEmail = decoded.sub || "unknown@example.com"
+	const userRole = decoded.role
+	const userName = studentInfo?.display_name || "Unknown"
+	const userEmail = studentInfo?.email || "unknown@example.com"
 
 	const welcomeContent =
 		userRole === "student" ? (
 			<WelcomeSession
-				title={`Welcome back, ${userRole}!`}
+				title={`Welcome!`}
 				main="Submitting your reflective journal and get feedback"
 				button={
 					<MyButton as={NavLink} to="/create" size="2xl">
@@ -44,22 +59,66 @@ export default function Student() {
 		) : (
 			<VStack align="start" spacing={2} p={4} borderRadius="md">
 				<Text fontSize="2xl" fontWeight="bold">
-					{/* Student Name: {userRole} */}
-					Student Name: Name
+					Student Name: {userName}
 				</Text>
 				<Text fontSize="md" color="gray.600">
-					{/* Student email: {userEmail} */}
-					Student email: student123@abc.com
+					Student email: {userEmail}
 				</Text>
 			</VStack>
 		)
+		
+	useEffect(() => {
+		if (userRole === "supervisor" && studentId) {
+			axios.get(`${API_URL}/users/${studentId}`, {
+				headers: { Authorization: `Bearer ${token}` }
+			})
+			.then(res => {
+				setStudentInfo(res.data);
+			})
+			.catch(err => {
+				console.error("Failed to fetch student info:", err);
+			})
+		}
+	}, [studentId, userRole]);
+
+	useEffect(() => {
+		const queryUserId = userRole === "supervisor" ? studentId : undefined;
+		let url = `${API_URL}/journals`;
+		if (queryUserId) {
+			console.log("Fetching journals for user ID:", queryUserId);
+			url += `?user_id=${queryUserId}`;
+		}
+		axios
+			.get(url, {
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			})
+			.then((res) => {
+				setJournals(res.data)
+				console.log("Fetched journals:", res.data)
+			})
+			.catch((err) => {
+				console.error("Failed to fetch journals:", err.response?.data || err.message)
+			})
+	}, [studentId, userRole])
 
 	return (
 		<PageLayout>
 			<Stack separator={<StackSeparator />} spacing={6}>
 				{welcomeContent}
 				<SimpleGrid columns={3} columnGap="2" rowGap="4" my="5vh">
-					{cards}
+					{journals.length === 0 ? (
+						<Box gridColumn="1 / -1">
+							<Flex justify="center" align="center" height="20vh">
+								<Text fontSize="md" color="gray.600" textAlign="center">
+									This student doesn't have any journals yet.
+								</Text>
+							</Flex>
+						</Box>
+					) : (
+					cards
+					)}
 				</SimpleGrid>
 			</Stack>
 		</PageLayout>
