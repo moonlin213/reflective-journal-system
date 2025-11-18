@@ -20,10 +20,11 @@ export default function UserManagement() {
 	const [email, setEmail] = useState("")
 	const [password, setPassword] = useState("")
 	const [role, setRole] = useState("student")
+	const [isDialogOpen, setIsDialogOpen] = useState(false)
 
 	const roleCollections = Object.values(Roles)
 
-	useEffect(() => {
+	const fetchUsers = () => {
 		axios
 			.get(`${API_URL}/users`, {
 				headers: {
@@ -32,12 +33,11 @@ export default function UserManagement() {
 			})
 			.then((res) => {
 				setUsers(res.data)
-				console.log("Fetched users:", res.data)
 			})
 			.catch((err) => {
 				console.error("Failed to fetch users:", err.response?.data || err.message)
 			})
-	}, [])
+	}
 
 	const handleEditUserRole = (user, updatedRole) => {
 		console.log("Editing user:", user.display_name, "to role:", updatedRole)
@@ -88,11 +88,22 @@ export default function UserManagement() {
 				role,
 			})
 			alert("Create new user success!")
+			fetchUsers()
+			setIsDialogOpen(false)
+			setName("")
+			setEmail("")
+			setPassword("")
+			setRole("student")
 		} catch (error) {
 			console.error("Create new user failed:", error.response?.data || error.message)
 			alert("Create new user failed!")
 		}
 	}
+
+	useEffect(() => {
+		fetchUsers()
+	}, [])
+
 	return (
 		<PageLayout>
 			<MyHeading my={4}>Manage All Users</MyHeading>
@@ -125,7 +136,13 @@ export default function UserManagement() {
 						</Field.Root>
 					</>
 				}
-				firstTrigger={<MyButton my={4}>Create New User</MyButton>}
+				firstTrigger={
+					<MyButton my={4} onClick={() => setIsDialogOpen(true)}>
+						Create New User
+					</MyButton>
+				}
+				isOpen={isDialogOpen}
+				onClose={() => setIsDialogOpen(false)}
 			/>
 			<Table.ScrollArea height="60vh">
 				<Table.Root variant={"outline"}>

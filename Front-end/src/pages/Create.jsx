@@ -127,7 +127,7 @@ export default function Create() {
 			.catch((err) => console.error(err))
 	}
 
-	const handleSave = async () => {
+	const handleUploadDraft = async () => {
 		const newJournal = {
 			course_code: course,
 			clinic_id: selectedClinic,
@@ -162,27 +162,32 @@ export default function Create() {
 			},
 			custom_qas: [],
 		}
-		try {
-			const res = await axios.post(`${API_URL}/journals`, newJournal, {
-				headers: {
-					Authorization: `Bearer ${token}`,
-					"Content-Type": "application/json",
-				},
-			})
-			console.log(res.data), alert("Form saved!")
-		} catch (err) {
-			return console.error(err)
-		}
+		return await axios.post(`${API_URL}/journals`, newJournal, {
+			headers: {
+				Authorization: `Bearer ${token}`,
+				"Content-Type": "application/json",
+			},
+		})
 	}
 
 	const handleSaveAndSubmit = async () => {
 		try {
-			const res = await handleSave()
+			const res = await handleUploadDraft()
 			console.log(res)
 			handleSubmit(res.data.id)
 			navigate(`/details/${res.data.id}`)
 		} catch (err) {
 			console.error(err)
+		}
+	}
+
+	const handleSaveButton = async () => {
+		try {
+			const res = await handleUploadDraft()
+			alert("Form saved!")
+			navigate(`/details/${res.data.id}`)
+		} catch (err) {
+			return console.error(err)
 		}
 	}
 
@@ -412,7 +417,7 @@ export default function Create() {
 			</Field.Root>
 			<Flex justify="flex-end" gap={2}>
 				<HStack spacing={4}></HStack>
-				<MyButton variant="surface" onClick={handleSave}>
+				<MyButton variant="surface" onClick={handleSaveButton}>
 					Save
 				</MyButton>
 				<MyButton onClick={handleSaveAndSubmit}>Submit Journal</MyButton>
