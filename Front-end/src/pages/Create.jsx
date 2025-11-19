@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react"
-import { Heading, Field, Fieldset, Stack, HStack, Text, Flex, StackSeparator } from "@chakra-ui/react"
+import { Heading, Field, Fieldset, Stack, HStack, Text, Flex, Spinner } from "@chakra-ui/react"
+import { Tooltip } from "../components/ui/tooltip"
 import DatePicker from "react-date-picker"
 import TimePicker from "react-time-picker"
 import axios from "axios"
 import { useNavigate } from "react-router"
 import { PageLayout } from "../themes/PageLayout"
+import { useAuth } from "../contexts/AuthContext"
 import { MyButton } from "../components/Button"
 import { courseGroupLabels } from "../constants/Courses"
 import { MySelect } from "../components/Select"
@@ -15,11 +17,10 @@ import { useData } from "../contexts/DataContext"
 
 export default function Create() {
 	const API_URL = import.meta.env.VITE_API_URL
-	const token = localStorage.getItem("token")
+	const { token } = useAuth()
 
 	const {
 		clinics,
-		visitTypes,
 		pcCompetencies,
 		clCompetencies,
 		pcSpecialTechniques,
@@ -56,61 +57,16 @@ export default function Create() {
 	const [strengths, setStrengths] = useState("")
 	const [improvements, setImprovements] = useState("")
 
-	const [aiPrompts, setAIPrompts] = useState([])
+	const [aiQuestions, setAIQuestions] = useState([])
+	const [isAILoading, setIsAILoading] = useState(false)
+	const [aiQA, setAIQA] = useState([])
+
+	const [journalID, setJournalID] = useState("")
 
 	const navigate = useNavigate()
 
-	const handleSelectPCType = (value) => {
-		const numericValue = Number(value)
-		setPCType(numericValue)
-		if (numericValue !== pcConsultationTypes.length) {
-			setOtherPCText("")
-		}
-	}
-
-	const handleSelectCLType = (value) => {
-		const numericValue = Number(value)
-		setCLType(numericValue)
-		if (numericValue !== clConsultationTypes.length) {
-			setOtherCLText("")
-		}
-	}
-
-	const handleSelectClinic = (value) => {
-		const numericValue = Number(value)
-		setSelectedClinic(numericValue)
-		if (numericValue !== clinics.length) {
-			setSelectedClinicOtherText("")
-		}
-	}
-
-	const handleAIPrompts = () => {
-		/*     axios
-      .post(`${API_URL}/ai/generate-prompts`, {
-        case_summary: caseSummary,
-        strengths: strengths,
-        improvements: improvements,
-      }, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      })
-      .then((res) => {
-        setAIPrompts(res.data.prompts)
-      })
-      .catch((err) => console.error(err)) */
-		const generatedPrompts = [
-			{ question: "How effectively did I gather patient history during the consultation?", answer: "" },
-			"Consider discussing the patient's lifestyle and how it may impact their eye health.",
-			"Reflect on the communication techniques used during the consultation.",
-			"Evaluate the effectiveness of the treatment plan proposed.",
-		]
-		setAIPrompts(generatedPrompts)
-	}
-
-	const handleSave = () => {
-		const newJournal = {
+	const createJournalData = () => {
+		return {
 			course_code: course,
 			clinic_id: selectedClinic,
 			visit_type_id: 1,
@@ -138,28 +94,148 @@ export default function Create() {
 				cl_competency_unsat_ids: selectedCLCompetencies,
 				pc_special_technique_ids: selectedTechniques,
 				pc_patient_condition_ids: selectedConditions,
-				cl_lens_type_ids: selectedLensTypes,
+				cl_lens_types_ids: selectedLensTypes,
 				pc_special_techniques_ids: selectedTechniques,
 				pc_patient_conditions_ids: selectedConditions,
 			},
-			custom_qas: [],
+			custom_qas: aiQA,
 		}
+	}
+
+	const handleSelectPCType = (value) => {
+		const numericValue = Number(value)
+		setPCType(numericValue)
+		if (numericValue !== pcConsultationTypes.length) {
+			setOtherPCText("")
+		}
+	}
+
+	const handleSelectCLType = (value) => {
+		const numericValue = Number(value)
+		setCLType(numericValue)
+		if (numericValue !== clConsultationTypes.length) {
+			setOtherCLText("")
+		}
+	}
+
+	const handleSelectClinic = (value) => {
+		const numericValue = Number(value)
+		setSelectedClinic(numericValue)
+		if (numericValue !== clinics.length) {
+			setSelectedClinicOtherText("")
+		}
+	}
+
+	const handleAddQA = (question, answer, order) => {
+		setAIQA((prevAIQA) => {
+			const existingQAIndex = prevAIQA.findIndex((item) => item.question === question)
+
+			const newQA = {
+				question: question,
+				answer: answer,
+				order: order, // Use the order parameter
+				section_code: "AI_REFLECTION", // Add a default section_code
+			}
+
+			if (existingQAIndex > -1) {
+				// If question exists, update the item
+				const updatedQA = [...prevAIQA]
+				updatedQA[existingQAIndex] = newQA
+				return updatedQA
+			} else {
+				// If question doesn't exist, add the new object
+				return [...prevAIQA, newQA]
+			}
+		})
+	}
+
+	const handleSaveDraft = async () => {
+		const newJournal = createJournalData()
+		return await axios.post(`${API_URL}/journals`, newJournal, {
+			headers: {
+				Authorization: `Bearer ${token}`,
+				"Content-Type": "application/json",
+			},
+		})
+	}
+
+	const handleEditDraft = async (id) => {
+		const updatedJournal = createJournalData()
+		console.log("Updated Journal Data:", updatedJournal)
+		return await axios.put(`${API_URL}/journals/${id}`, updatedJournal, {
+			headers: {
+				Authorization: `Bearer ${token}`,
+				"Content-Type": "application/json",
+			},
+		})
+	}
+
+	const handleSubmit = (id) => {
 		axios
-			.post(`${API_URL}/journals`, newJournal, {
-				headers: {
-					Authorization: `Bearer ${token}`,
-					"Content-Type": "application/json",
-				},
-			})
+			.post(
+				`${API_URL}/journals/${id}/submit`,
+				{},
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+						"Content-Type": "application/json",
+					},
+				}
+			)
 			.then((res) => {
-				console.log(res.data), alert("Form submitted!"), navigate(`/details/${res.data.id}`)
+				alert("Journal submitted successfully!")
 			})
 			.catch((err) => console.error(err))
 	}
 
-	useEffect(() => {
-		return
-	}, [])
+	const fetchAIQuestions = async (id) => {
+		return await axios.post(
+			`${API_URL}/journals/${id}/generate_question`,
+			{},
+			{
+				headers: {
+					Authorization: `Bearer ${token}`,
+					"Content-Type": "application/json",
+				},
+			}
+		)
+	}
+
+	const handleAIPrompts = async () => {
+		setIsAILoading(true)
+		try {
+			const res = await handleSaveDraft()
+			setJournalID(res.data.id)
+			await fetchAIQuestions(res.data.id).then((response) => {
+				setAIQuestions(response.data.ai_questions)
+			})
+		} catch (err) {
+			console.error(err)
+		} finally {
+			setIsAILoading(false)
+		}
+	}
+
+	const handleSaveAndSubmit = async () => {
+		try {
+			await handleEditDraft(journalID)
+			handleSubmit(journalID)
+			navigate(`/details/${journalID}`)
+		} catch (err) {
+			console.error(err)
+		}
+	}
+
+	const handleSaveButton = async () => {
+		try {
+			const res = await handleEditDraft(journalID)
+			console.log(res)
+			alert("Form saved!")
+			navigate(`/details/${journalID}`)
+		} catch (err) {
+			return console.error(err)
+		}
+	}
 
 	return (
 		<PageLayout>
@@ -360,17 +436,25 @@ export default function Create() {
 				<Field.Label color="gray.950" fontSize="xl">
 					AI Generation
 				</Field.Label>
-				<MyButton variant="outline" onClick={handleAIPrompts}>
-					Generate AI prompts
-				</MyButton>
+				{isAILoading ? (
+					<Flex align="center" gap={2}>
+						<Spinner />
+						<Text>AI question is generating, please wait for few seconds...</Text>
+						<Spinner />
+					</Flex>
+				) : (
+					<MyButton variant="outline" onClick={handleAIPrompts}>
+						Generate AI prompts
+					</MyButton>
+				)}
 			</Field.Root>
-			{aiPrompts.length > 0 &&
-				aiPrompts.map((prompt, index) => (
+			{aiQuestions.length > 0 &&
+				aiQuestions.map((prompt, index) => (
 					<MyTextareaField
 						key={index}
-						label={`AI Prompt ${index + 1}: ${prompt}`}
+						label={`AI Question ${index + 1}: ${prompt}`}
 						placeholder="Click here to enter text"
-						onChange={() => {}}
+						onChange={(value) => handleAddQA(prompt, value, index)}
 						helperText={"Question generated by AI to help you reflect on your consultation."}
 					/>
 				))}
@@ -383,10 +467,24 @@ export default function Create() {
 			</Field.Root>
 			<Flex justify="flex-end" gap={2}>
 				<HStack spacing={4}></HStack>
-				<MyButton variant="surface" onClick={handleSave}>
-					Save
-				</MyButton>
-				<MyButton>Submit Journal</MyButton>
+				<Tooltip
+					content="Please generate AI prompts first to enable saving."
+					showArrow
+					disabled={aiQuestions.length > 0}
+				>
+					<MyButton variant="surface" onClick={handleSaveButton} disabled={!journalID || aiQuestions?.length === 0}>
+						Save
+					</MyButton>
+				</Tooltip>
+				<Tooltip
+					content="Please generate AI prompts first to enable submitting."
+					showArrow
+					disabled={aiQuestions.length > 0}
+				>
+					<MyButton onClick={handleSaveAndSubmit} disabled={!journalID || aiQuestions?.length === 0}>
+						Submit Journal
+					</MyButton>
+				</Tooltip>
 			</Flex>
 		</PageLayout>
 	)

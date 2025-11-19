@@ -67,7 +67,7 @@ class JournalCustomQARead(BaseModel):
 
 
 class JournalCustomQACreate(BaseModel):
-    section_code: str
+#    section_code: str
     question: str
     answer: str
     order: int

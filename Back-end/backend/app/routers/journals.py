@@ -564,8 +564,8 @@ async def summary_journal(
     journal = repo.get_by_id(journal_id)
     if not journal or journal.student_id != current_user.id:
         raise HTTPException(status_code=404, detail="Journal not found")
-    if journal.status != "submitted":
-        raise HTTPException(status_code=409, detail="Journal not submitted")
+    # if journal.status != "submitted":
+    #     raise HTTPException(status_code=409, detail="Journal not submitted")
     
     # call AI service to generate summary
     summary = await ai_client.generate_summary(journal, max_words=160)
@@ -593,8 +593,8 @@ async def generate_question(
     journal = repo.get_by_id(journal_id)
     if not journal or journal.student_id != current_user.id:
         raise HTTPException(status_code=404, detail="Journal not found")
-    if journal.status != "submitted":
-        raise HTTPException(status_code=409, detail="Journal not submitted")
+    # if journal.status != "submitted":
+    #     raise HTTPException(status_code=409, detail="Journal not submitted")
     
     # call AI service to generate questions
     questions = await ai_client.generate_questions(journal)
