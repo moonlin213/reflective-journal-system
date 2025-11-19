@@ -160,6 +160,7 @@ export default function Create() {
 
 	const handleEditDraft = async (id) => {
 		const updatedJournal = createJournalData()
+		console.log("Updated Journal Data:", updatedJournal)
 		return await axios.put(`${API_URL}/journals/${id}`, updatedJournal, {
 			headers: {
 				Authorization: `Bearer ${token}`,
@@ -216,6 +217,7 @@ export default function Create() {
 
 	const handleSaveAndSubmit = async () => {
 		try {
+			await handleEditDraft(journalID)
 			handleSubmit(journalID)
 			navigate(`/details/${journalID}`)
 		} catch (err) {
@@ -233,10 +235,6 @@ export default function Create() {
 			return console.error(err)
 		}
 	}
-
-	useEffect(() => {
-		console.log("AI QA:", aiQA)
-	}, [aiQA])
 
 	return (
 		<PageLayout>
