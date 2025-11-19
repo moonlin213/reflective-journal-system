@@ -15,7 +15,6 @@ import { PageLayout } from "../themes/PageLayout"
 
 import { MyButton } from "../components/Button"
 import { MyTextareaField } from "../components/TextareaField"
-import { formatDateTime, formatDate } from "../components/Date";
 import { formatDateTime, formatDate } from "../components/Date"
 import { FaMicrophone, FaStop } from "react-icons/fa"
 // import { useLocation } from "react-router-dom"
@@ -23,7 +22,6 @@ import { NavLink } from "react-router-dom"
 import { useParams } from "react-router"
 import { useAuth } from "../contexts/AuthContext"
 import { getPathForRole } from "../utils/routeHelpers"
-import { useParams, NavLink } from "react-router"
 import { jwtDecode } from "jwt-decode"
 import axios from "axios"
 
@@ -544,35 +542,8 @@ export default function Details() {
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.HelperText color="gray.950">Student Self-Assessment</Field.HelperText>
 				{selfAssessment}
-				<HStack>
-					<Field.Label color="gray.950">Unsatisfactory competencies: </Field.Label>
-					<Wrap>
-						{journalDetails?.pc_competencies_unsat?.length > 0 ? (
-							journalDetails.pc_competencies_unsat.map((item) => <Badge key={item.id}>• {item.label}</Badge>)
-						) : (
-							<Text color="gray.500">No unsatisfied competencies.</Text>
-						)}
-					</Wrap>
-					{/* <Wrap>
-						<Badge>History Taking</Badge>
-						<Badge>Intraocular Pressure</Badge>
-						<Badge>Perimetry</Badge>
-					</Wrap> */}
-				</HStack>
 				<Box h="5px" />
 			</Field.Root>
-
-
-			{/* different course -> different question */}
-			{/* {course === coursesAvailable[1] && (
-          <>
-        <Field.Root my={2} colorPalette="gray.950">
-          <HStack>
-            <Field.Label color="gray.950" w="150px">Consulation Type</Field.Label>
-          </HStack>
-        </Field.Root>
-          </>
-      )} */}
 
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.HelperText color="gray.950">Student Self-Reflection</Field.HelperText>
@@ -592,6 +563,7 @@ export default function Details() {
 				<Text textStyle="sm">{journalDetails?.self_eval_improve || "Not provided"}</Text>
 				<Box h="5px" />
 			</Field.Root>
+			
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.Label color="gray.950">AI Summary</Field.Label>
 				{isAILoading ? (
