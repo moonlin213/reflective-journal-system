@@ -4,7 +4,6 @@ import { MyButton } from './Button'
 import { Wrap, Badge, Alert, Tag, Text } from "@chakra-ui/react"
 
 export const JournalCard = ({ number, journalId, course, date, hasFeedback, journalStatus }) => {
-	console.log("hasFeedback: ", hasFeedback);
 	return (
 		<Card.Root width="320px" variant="elevated">
 			<Card.Body gap="2">

@@ -10,11 +10,10 @@ import {
 	Wrap,
 	Box,
 	Spinner,
+	Textarea,
 } from "@chakra-ui/react"
 import { PageLayout } from "../themes/PageLayout"
-
 import { MyButton } from "../components/Button"
-import { MyTextareaField } from "../components/TextareaField"
 import { formatDateTime, formatDate } from "../components/Date"
 import { FaMicrophone, FaStop } from "react-icons/fa"
 // import { useLocation } from "react-router-dom"
@@ -323,10 +322,18 @@ export default function Details() {
 		}
 	};
 
-	// Supervisor can provide feedback with recording
+	// feedbackText: The text in the current input box
 	const [feedbackText, setFeedbackText] = useState("");
-	const feedbackContent = journalDetails?.feedbacks?.[0]?.text ?? null;
+
+	// feedbackContent: The existing feedback content from the journal details
+	const latestFeedback = journalDetails?.feedbacks?.reduce((latest, fb) => {
+		return !latest || new Date(fb.created_at) > new Date(latest.created_at)
+				? fb
+				: latest;
+		}, null);
+	const feedbackContent = latestFeedback?.text ?? null;
 	// console.log("feedback content:", feedbackContent)
+
 	const handleFeedbackSubmit = () => {
 		const newFeedback = {
 			"text": feedbackText,
@@ -353,13 +360,32 @@ export default function Details() {
 		});
 	};
 
+			<Flex justify="space-between" align="center" width="100%">
+				<HStack>
+					<Field.Label color="gray.950">Course Code: </Field.Label>
+					<Text textStyle="sm">{courseCode}</Text>
+				</HStack>
+			<HStack>
+				<MyButton as={NavLink} to={getPathForRole(role, token)}>
+					Back
+				</MyButton>
+			</HStack>
+			</Flex>
+
+	// Supervisor can provide feedback with transcribedText
 	const feedback =
 		userRole === "student" ? (
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.Label color="gray.950">Supervisor Feedback</Field.Label>
 				{feedbackContent
-					? <Text textStyle="sm">{feedbackContent}</Text>
-					: <Text textStyle="sm">It will be provided by your supervisor after submission.</Text>
+					? <Flex justify="space-between" align="center" width="100%">
+						<Text textStyle="sm">{feedbackContent}</Text>
+						<MyButton as={NavLink} to={getPathForRole(role, token)}>Back</MyButton>
+					</Flex>
+					: <Flex justify="space-between" align="center" width="100%">
+						<Text textStyle="sm">It will be provided by your supervisor after submission.</Text>
+						<MyButton as={NavLink} to={getPathForRole(role, token)}>Back</MyButton>
+					</Flex>
 				}
 			</Field.Root>
 		) : (
@@ -369,16 +395,22 @@ export default function Details() {
 					{feedbackContent ? (
 						<Text textStyle="sm">{feedbackContent}</Text>
 					) : (
-						<MyTextareaField
-							helperText="Feedback not yet provided. Please enter your feedback here."
+						<>
+						<Field.HelperText color="gray.950">Feedback not yet provided. Please enter your feedback here.</Field.HelperText>
+						<Textarea
 							placeholder="Click here to enter text"
-							// value={feedbackText}
-							onChange={(value) => setFeedbackText(value)}
+							value={feedbackText}
+							onChange={(e) => setFeedbackText(e.target.value)}
+							
 						/>
+						</>
 					)}
 				</Field.Root>
 				{feedbackContent ? (
-					<Box h="5px" />
+					<Flex justify="space-between" align="center" width="100%">
+						<Box h="5px" />
+						<MyButton as={NavLink} to={getPathForRole(role, token)}>Back</MyButton>
+					</Flex>
 					) : (
 					<Flex justify="flex-end" gap={2}>
 						<HStack spacing={4}>
@@ -473,6 +505,13 @@ export default function Details() {
 		});
 	}, []);
 	
+	// Append the transcribed text to the feedback input field
+	useEffect(() => {
+	if (transcribedText) {
+		setFeedbackText(prev => prev + (prev ? " " : "") + transcribedText);
+	}
+	}, [transcribedText]);
+
 	return (
 		<PageLayout>
 			<Heading color="gray.950" size="3xl">
@@ -566,11 +605,6 @@ export default function Details() {
 
 			{feedback}
 
-			<HStack>
-				<MyButton as={NavLink} to={getPathForRole(role, token)}>
-					Back
-				</MyButton>
-			</HStack>
 		</PageLayout>
 	)
 }
