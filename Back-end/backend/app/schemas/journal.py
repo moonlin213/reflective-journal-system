@@ -174,6 +174,7 @@ class JournalRead(BaseModel):
     cl_lens_types: List[PcCompetencyRead] = []         
 
     supervisor_reflection: Optional[JournalSupervisorReflectionRead] = None
+    feedbacks: List["FeedbackRead"] = []  # forward reference to avoid circular import
     custom_qas: List[JournalCustomQARead] = []
 
     class Config:
@@ -189,4 +190,12 @@ class JournalVersionRead(BaseModel):
     created_by: Optional[uuid.UUID] = None
 
     model_config = {"from_attributes": True}
+
+
+# resolve forward references after all models are defined
+def _rebuild_models():
+    from .feedback import FeedbackRead
+    JournalRead.model_rebuild()
+
+_rebuild_models()
 
