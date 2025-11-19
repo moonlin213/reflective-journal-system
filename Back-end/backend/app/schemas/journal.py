@@ -106,6 +106,7 @@ class JournalUpdate(BaseModel):
     case: Optional[JournalCaseCreate] = None
     self_eval: Optional[JournalSelfEvalCreate] = None
     extras: Optional[JournalExtrasCreate] = None
+    custom_qas: Optional[List[JournalCustomQACreate]] = None
 
 
 class JournalSupervisorReflectionBase(BaseModel):
