@@ -6,6 +6,7 @@ from typing import List
 import uuid
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
+import requests
 
 from backend.app import models, schemas
 from backend.app.database import get_db
@@ -17,7 +18,7 @@ from minio import Minio
 
 from backend.app.repositories.transcript_repository import TranscriptRepository
 from ..config import settings
-from faster_whisper import WhisperModel
+# from faster_whisper import WhisperModel  # no longer used directly, using AI microservice instead
 
 router = APIRouter()
 
@@ -108,26 +109,103 @@ def request_audio_upload(feedback_id: str, file: UploadFile = File(...),
     return data_file
 
 @router.post("/feedback/{feedback_id}/transcribe")
-def start_transcribe(feedback_id: str,db: Session = Depends(get_db),):
-    """start audio transcription (placeholder)"""
-    # logic to trigger background task for transcription
+def start_transcribe(
+    feedback_id: str,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(require_supervisor),
+):
+    """
+    start audio transcription using AI microservice
+    
+    workflow:
+    1. retrieve audio file from MinIO
+    2. call AI microservice for transcription
+    3. save transcription result to database
+    """
+    # validate feedback and permissions
     feedback_repo = FeedbackRepository(db)
     feedback = feedback_repo.get_by_id(feedback_id)
     if not feedback:
         raise HTTPException(status_code=404, detail="Feedback not found")
+    
+    # verify audio file exists
     audio = feedback.audio_blob
     if not audio:
         raise HTTPException(status_code=404, detail="Audio not found")
     
-    minio_handler = MinioHandler()
-    file = minio_handler.client.get_object(minio_handler.bucket_name, audio.object_key).read()
-    model = WhisperModel("base")
-    segments, info = model.transcribe(BytesIO(file))
-    segments_dict = [asdict(s) for s in segments]
-    segments_text = " ".join(s["text"] for s in segments_dict).strip()
-    repo = TranscriptRepository(db)
-    repo.create(audio_blob_id=audio.id, text=segments_text, segments_json=segments_dict, engine="Whisper", lang=info.language, confidence=info.language_probability)
-    audio.status="Transcribed"
-    return {"text": segments_text, "info": info}
+    # update status to processing
+    audio.status = "processing"
+    db.commit()
+    
+    try:
+        # 1. retrieve audio file from MinIO
+        minio_handler = MinioHandler()
+        audio_bytes = minio_handler.client.get_object(
+            minio_handler.bucket_name, 
+            audio.object_key
+        ).read()
+        
+        # 2. call AI microservice for transcription
+        ai_service_url = getattr(settings, 'AI_SERVICE_URL', 'http://localhost:8001')
+        
+        # prepare file upload
+        files = {
+            'file': (audio.object_key, BytesIO(audio_bytes), audio.content_type or 'audio/mpeg')
+        }
+        
+        # call AI service
+        response = requests.post(
+            f"{ai_service_url}/ai/transcribe",
+            files=files,
+            timeout=300  # 5 minutes timeout
+        )
+        
+        if response.status_code != 200:
+            raise HTTPException(
+                status_code=500, 
+                detail=f"AI service failed: {response.text}"
+            )
+        
+        result = response.json()
+        
+        # 3. save transcription result to database
+        repo = TranscriptRepository(db)
+        repo.create(
+            audio_blob_id=audio.id,
+            text=result["text"],
+            segments_json=result["segments"],
+            engine=result.get("model_name", "faster-whisper"),
+            lang=result.get("language"),
+            confidence=result.get("language_probability", 0.0)
+        )
+        
+        # update status to done
+        audio.status = "done"
+        db.commit()
+        
+        return {
+            "text": result["text"],
+            "language": result.get("language"),
+            "language_probability": result.get("language_probability"),
+            "duration": result.get("duration"),
+            "segments_count": len(result.get("segments", []))
+        }
+        
+    except requests.RequestException as e:
+        # network or AI service error
+        audio.status = "failed"
+        db.commit()
+        raise HTTPException(
+            status_code=503,
+            detail=f"AI service unavailable: {str(e)}"
+        )
+    except Exception as e:
+        # other errors
+        audio.status = "failed"
+        db.commit()
+        raise HTTPException(
+            status_code=500,
+            detail=f"Transcription failed: {str(e)}"
+        )
 
 

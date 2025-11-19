@@ -149,3 +149,7 @@ AIFeedbackExample.jsx
 add_ai_fields_to_journals.sql
 test_ai_integration.py
 DOCKER_AI_SETUP.md
+DEMO_PRESENTATION_PROGRESS.md
+SPEECH_ARCHITECTURE.md
+SPEECH_INTEGRATION_SUMMARY.md
+SPEECH_TO_TEXT_INTEGRATION.md
