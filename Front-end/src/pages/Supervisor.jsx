@@ -5,7 +5,11 @@ import {
 	StackSeparator,
 	VStack,
 	SimpleGrid,
+	Input,
+	InputGroup,
+	HStack
 } from '@chakra-ui/react'
+import { LuUser, LuSearch } from "react-icons/lu"
 import { PageLayout } from '../themes/PageLayout'
 import { MyButton } from '../components/Button'
 import { StudentCard } from '../components/StudentCard'
@@ -58,7 +62,14 @@ export default function Supervisor() {
 				<WelcomeSession
 					title="Welcome Back!"
 					main="You can give feedback on students' Journals here."
-					button={<MyButton size="2xl">Search Student</MyButton>}
+					button={
+						<HStack spacing={3}>
+							<InputGroup w="300px" startElement={<LuSearch />}>
+								<Input placeholder="Search student name" />
+							</InputGroup>
+							<MyButton variant="subtle">Go</MyButton>
+						</HStack>
+					}
 				/>
 				<SimpleGrid columns={3} columnGap="2" rowGap="4" my="5vh">
 					{cards}

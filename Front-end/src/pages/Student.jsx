@@ -15,24 +15,6 @@ export default function Student() {
 	const API_URL = import.meta.env.VITE_API_URL
 	const token = localStorage.getItem("token")
 
-	const { studentId } = useParams()
-	const [studentInfo, setStudentInfo] = useState(null); 
-	// console.log("Student ID:", studentId)
-	// console.log("Student Info:", studentInfo)
-
-	const [journals, setJournals] = useState([])
-
-	const cards = journals.map((journal, index) => (
-		<JournalCard
-			key={journal.id}
-			number={index + 1}
-			journalId={journal.id}
-			course={journal.course_code}
-			date={journal.consultation_date}
-			feedback={journal.supervisor_reflection}
-		/>
-	));
-
 	let decoded = {}
 	if (token) {
 		try {
@@ -41,9 +23,30 @@ export default function Student() {
 			console.error("Invalid token", err)
 		}
 	}
+
+	const { studentId } = useParams()
+	const [studentInfo, setStudentInfo] = useState(null); 
+
 	const userRole = decoded.role
 	const userName = studentInfo?.display_name || "Unknown"
 	const userEmail = studentInfo?.email || "unknown@example.com"
+
+	const [journals, setJournals] = useState([])
+	const filteredJournals = userRole === "supervisor" ? journals.filter((j) => j.status === "submitted") : journals;
+
+	console.log("Submitted Journals:", filteredJournals);
+
+	const cards = filteredJournals.map((journal, index) => (
+		<JournalCard
+			key={journal.id}
+			number={filteredJournals.length - index}
+			journalId={journal.id}
+			course={journal.course_code}
+			date={journal.consultation_date}
+			hasFeedback={journal.feedbacks?.length > 0}
+			journalStatus={journal.status}
+		/>
+	));
 
 	const welcomeContent =
 		userRole === "student" ? (
@@ -108,11 +111,11 @@ export default function Student() {
 			<Stack separator={<StackSeparator />} spacing={6}>
 				{welcomeContent}
 				<SimpleGrid columns={3} columnGap="2" rowGap="4" my="5vh">
-					{journals.length === 0 ? (
+					{filteredJournals.length === 0 ? (
 						<Box gridColumn="1 / -1">
 							<Flex justify="center" align="center" height="20vh">
 								<Text fontSize="md" color="gray.600" textAlign="center">
-									This student doesn't have any journals yet.
+									This student doesn't have submit journals yet.
 								</Text>
 							</Flex>
 						</Box>
