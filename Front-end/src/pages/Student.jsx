@@ -34,6 +34,8 @@ export default function Student() {
 	const [journals, setJournals] = useState([])
 	const filteredJournals = userRole === "supervisor" ? journals.filter((j) => j.status === "submitted") : journals;
 
+	console.log("Submitted Journals:", filteredJournals);
+
 	const cards = filteredJournals.map((journal, index) => (
 		<JournalCard
 			key={journal.id}
@@ -41,7 +43,8 @@ export default function Student() {
 			journalId={journal.id}
 			course={journal.course_code}
 			date={journal.consultation_date}
-			feedback={journal.supervisor_reflection}
+			// feedback={journal.feedbacks?.length > 0}
+			feedback={journal.feedbacks}
 		/>
 	));
 
@@ -108,11 +111,11 @@ export default function Student() {
 			<Stack separator={<StackSeparator />} spacing={6}>
 				{welcomeContent}
 				<SimpleGrid columns={3} columnGap="2" rowGap="4" my="5vh">
-					{journals.length === 0 ? (
+					{filteredJournals.length === 0 ? (
 						<Box gridColumn="1 / -1">
 							<Flex justify="center" align="center" height="20vh">
 								<Text fontSize="md" color="gray.600" textAlign="center">
-									This student doesn't have any journals yet.
+									This student doesn't have submit journals yet.
 								</Text>
 							</Flex>
 						</Box>

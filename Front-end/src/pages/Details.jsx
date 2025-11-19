@@ -28,7 +28,7 @@ import axios from "axios"
 export default function Details() {
 	// Get journal id
 	const { journalId } = useParams()
-	console.log("Journal ID:", journalId)
+	// console.log("Journal ID:", journalId)
 	const API_URL = import.meta.env.VITE_API_URL
 
 	// Get user role
@@ -43,7 +43,7 @@ export default function Details() {
 		}
 	}
 	const userRole = decoded.role || "ABC"
-	console.log("UserRole:", userRole)
+	// console.log("UserRole:", userRole)
 
 	// Export journal as docx file
 	const exportDocx = (id) => {
@@ -219,6 +219,23 @@ export default function Details() {
 			</>
 		)
 
+	// AI prompts
+	const aiQuestions = journalDetails?.ai_questions
+	const aiPrompts =
+		aiQuestions ? (
+			<Field.Root my={2} colorPalette="gray.950">
+				<Field.Label color="gray.950">AI prompts</Field.Label>
+				<Text textStyle="sm">This journal has AI questions.</Text>
+				<Box h="5px" />
+			</Field.Root>
+		) : (
+			<Field.Root my={2} colorPalette="gray.950">
+				<Field.Label color="gray.950">AI prompts</Field.Label>
+				<Text textStyle="sm">Not generated.</Text>
+				<Box h="5px" />
+			</Field.Root>
+		)
+
 	// AI generate
 	const [isAILoading, setIsAILoading] = useState(false)
 	const [aiSummary, setAiSummary] = useState("")
@@ -282,24 +299,8 @@ export default function Details() {
 
 	// Supervisor can provide feedback with recording
 	const [feedbackText, setFeedbackText] = useState("");
-	const [feedbackList, setFeedbackList] = useState([]);
-
-	const fetchFeedbacks = () => {
-		axios
-			.get(`${API_URL}/journals/${journalId}/feedback`, {
-				headers: {
-					Authorization: `Bearer ${localStorage.getItem("token")}`,
-				},
-			})
-			.then((res) => {
-				console.log("Feedback list fetched:", res.data);
-				setFeedbackList(res.data);
-			})
-			.catch((err) => {
-				console.error("Failed to fetch feedback:", err);
-			});
-	};
-
+	const feedbackContent = journalDetails?.feedbacks?.[0]?.text ?? null;
+	// console.log("feedback content:", feedbackContent)
 	const handleFeedbackSubmit = () => {
 		const newFeedback = {
 			"text": feedbackText,
@@ -330,24 +331,17 @@ export default function Details() {
 		userRole === "student" ? (
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.Label color="gray.950">Supervisor Feedback</Field.Label>
-				{feedbackList.length > 0
-					// ? feedbackList.map(fb => <Text key={fb.id} textStyle="sm" p={2} borderWidth="1px" borderRadius="md">{fb.text}</Text>)
-					? <Text textStyle="sm">It has feedbackList</Text>
+				{feedbackContent
+					? <Text textStyle="sm">It has feedbackContent</Text>
 					: <Text textStyle="sm">It will be provided by your supervisor after submission.</Text>
 				}
-				{journalDetails?.supervisor_reflection ? (
-					<Text textStyle="sm">{journalDetails.supervisor_reflection}</Text>
-				) : (
-					<Text textStyle="sm">Feedback will be provided by your supervisor after submission.</Text>
-				)}
 			</Field.Root>
 		) : (
 			<>
 				<Field.Root my={2} colorPalette="gray.950">
 					<Field.Label color="gray.950">Supervisor Feedback</Field.Label>
-					{feedbackList.length > 0 ? (
-						// feedbackList.map(fb => <Text key={fb.id} textStyle="sm" p={2} borderWidth="1px" borderRadius="md">{fb.text}</Text>)
-						<Text textStyle="sm">It has feedbackList</Text>
+					{feedbackContent ? (
+						<Text textStyle="sm">It has feedbackContent</Text>
 					) : (
 						<MyTextareaField
 							helperText="Feedback not yet provided. Please enter your feedback here."
@@ -356,45 +350,34 @@ export default function Details() {
 							onChange={(value) => setFeedbackText(value)}
 						/>
 					)}
-					{journalDetails?.supervisor_reflection ? (
-						<Text textStyle="sm">{journalDetails.supervisor_reflection}</Text>
-					) : (
-						<Text textStyle="sm">Feedback not yet provided.</Text>
-					)}
 				</Field.Root>
-				<Flex justify="flex-end" gap={2}>
-					<HStack spacing={4}>
-						{!recording ? (
-							<>
-							<MyButton onClick={startRecording}>
-								<FaMicrophone />
-								Start Recording
-							</MyButton>
-							{audioURL && <audio controls src={audioURL} />}
-							{feedbackList.length === 0 && (
-								<MyButton colorPalette="gray.950" variant="solid" onClick={handleFeedbackSubmit} isDisabled={!feedbackText.trim()}>
-									Submit feedback
+				{feedbackContent ? (
+					<Box h="5px" />
+					) : (
+					<Flex justify="flex-end" gap={2}>
+						<HStack spacing={4}>
+							{!recording ? (
+								<>
+								<MyButton onClick={startRecording}>
+									<FaMicrophone />
+									Start Recording
+								</MyButton>
+								{audioURL && <audio controls src={audioURL} />}
+								{feedbackText && (
+									<MyButton colorPalette="gray.950" variant="solid" onClick={handleFeedbackSubmit} isDisabled={!feedbackText.trim()}>
+										Submit feedback
+									</MyButton>
+								)}
+								</>
+							) : (
+								<MyButton colorPalette="red" onClick={stopRecording}>
+									<FaStop />
+									Stop Recording
 								</MyButton>
 							)}
-							</>
-						) : (
-							<MyButton colorPalette="red" onClick={stopRecording}>
-								<FaStop />
-								Stop Recording
-							</MyButton>
-						)}
-						{/* {audioURL && <audio controls src={audioURL} />} */}
-					</HStack>
-					{/* <MyButton colorPalette="gray.950" variant="solid" onClick={handleFeedbackSubmit}>
-						Submit feedback
-					</MyButton> */}
-				</Flex>
-				{/* <Box h="5px" />
-				<Flex justify="flex-end" gap={2}>
-					<MyButton colorPalette="gray.950" variant="solid" onClick={handleFeedbackSubmit}>
-						Submit feedback
-					</MyButton>
-				</Flex> */}
+						</HStack>
+					</Flex>
+				)}
 			</>
 		)
 
@@ -463,35 +446,7 @@ export default function Details() {
 			console.error("Failed to fetch clinics:", err);
 		});
 	}, []);
-
-	// Fetch feedbacklist
-	useEffect(() => {
-	axios
-		.get(`${API_URL}/feedback/journals/${journalId}/feedback`, {
-			headers: {
-				Authorization: `Bearer ${localStorage.getItem("token")}`,
-			},
-		})
-		.then((res) => {
-			console.log("FeedbackList:", res.data);
-			setFeedbackList(res.data);
-		})
-		.catch((err) => {
-			console.error("Failed to fetch feedbackList:", err);
-		});
-		// fetchFeedbacks();
-	}, [journalId]);
 	
-	// if (!journalDetails || pcConsultTypes.length === 0) {
-	// 	return (
-	// 		<PageLayout>
-	// 			<Heading color="gray.950" size="3xl">
-	// 				Loading Journal...
-	// 			</Heading>
-	// 		</PageLayout>
-	// 	);
-	// }
-
 	return (
 		<PageLayout>
 			<Heading color="gray.950" size="3xl">
@@ -563,7 +518,9 @@ export default function Details() {
 				<Text textStyle="sm">{journalDetails?.self_eval_improve || "Not provided"}</Text>
 				<Box h="5px" />
 			</Field.Root>
-			
+
+			{aiPrompts}
+
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.Label color="gray.950">AI Summary</Field.Label>
 				{isAILoading ? (
@@ -578,15 +535,11 @@ export default function Details() {
 					</MyButton>
 				)}
 				{aiSummary && <Text textStyle="sm">{aiSummary}</Text>}
-			</Field.Root>
-			<Field.Root my={2} colorPalette="gray.950">
-				<Field.Label color="gray.950">AI prompts</Field.Label>
-				{/* <MyButton colorPalette="gray.950" variant="outline">Generate AI prompts</MyButton> */}
-				{/* <Text textStyle="sm">AI prompts will be provided after generation.</Text> */}
-				<Text textStyle="sm">Not generated.</Text>
 				<Box h="5px" />
 			</Field.Root>
+
 			{feedback}
+
 			<HStack>
 				<MyButton as={NavLink} to={getPathForRole(role, token)}>
 					Back
