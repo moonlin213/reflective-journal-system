@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import { Heading, Field, Fieldset, Stack, HStack, Text, Flex, Spinner } from "@chakra-ui/react"
+import { Tooltip } from "../components/ui/tooltip"
 import DatePicker from "react-date-picker"
 import TimePicker from "react-time-picker"
 import axios from "axios"
@@ -20,7 +21,6 @@ export default function Create() {
 
 	const {
 		clinics,
-		visitTypes,
 		pcCompetencies,
 		clCompetencies,
 		pcSpecialTechniques,
@@ -134,6 +134,7 @@ export default function Create() {
 				question: question,
 				answer: answer,
 				order: order, // Use the order parameter
+				section_code: "AI_REFLECTION", // Add a default section_code
 			}
 
 			if (existingQAIndex > -1) {
@@ -466,10 +467,24 @@ export default function Create() {
 			</Field.Root>
 			<Flex justify="flex-end" gap={2}>
 				<HStack spacing={4}></HStack>
-				<MyButton variant="surface" onClick={handleSaveButton}>
-					Save
-				</MyButton>
-				<MyButton onClick={handleSaveAndSubmit}>Submit Journal</MyButton>
+				<Tooltip
+					content="Please generate AI prompts first to enable saving."
+					showArrow
+					disabled={aiQuestions.length > 0}
+				>
+					<MyButton variant="surface" onClick={handleSaveButton} disabled={!journalID || aiQuestions?.length === 0}>
+						Save
+					</MyButton>
+				</Tooltip>
+				<Tooltip
+					content="Please generate AI prompts first to enable submitting."
+					showArrow
+					disabled={aiQuestions.length > 0}
+				>
+					<MyButton onClick={handleSaveAndSubmit} disabled={!journalID || aiQuestions?.length === 0}>
+						Submit Journal
+					</MyButton>
+				</Tooltip>
 			</Flex>
 		</PageLayout>
 	)
