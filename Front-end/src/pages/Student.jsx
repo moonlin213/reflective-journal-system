@@ -15,24 +15,6 @@ export default function Student() {
 	const API_URL = import.meta.env.VITE_API_URL
 	const token = localStorage.getItem("token")
 
-	const { studentId } = useParams()
-	const [studentInfo, setStudentInfo] = useState(null); 
-	// console.log("Student ID:", studentId)
-	// console.log("Student Info:", studentInfo)
-
-	const [journals, setJournals] = useState([])
-
-	const cards = journals.map((journal, index) => (
-		<JournalCard
-			key={journal.id}
-			number={journals.length - index}
-			journalId={journal.id}
-			course={journal.course_code}
-			date={journal.consultation_date}
-			feedback={journal.supervisor_reflection}
-		/>
-	));
-
 	let decoded = {}
 	if (token) {
 		try {
@@ -41,9 +23,27 @@ export default function Student() {
 			console.error("Invalid token", err)
 		}
 	}
+
+	const { studentId } = useParams()
+	const [studentInfo, setStudentInfo] = useState(null); 
+
 	const userRole = decoded.role
 	const userName = studentInfo?.display_name || "Unknown"
 	const userEmail = studentInfo?.email || "unknown@example.com"
+
+	const [journals, setJournals] = useState([])
+	const filteredJournals = userRole === "supervisor" ? journals.filter((j) => j.status === "submitted") : journals;
+
+	const cards = filteredJournals.map((journal, index) => (
+		<JournalCard
+			key={journal.id}
+			number={filteredJournals.length - index}
+			journalId={journal.id}
+			course={journal.course_code}
+			date={journal.consultation_date}
+			feedback={journal.supervisor_reflection}
+		/>
+	));
 
 	const welcomeContent =
 		userRole === "student" ? (

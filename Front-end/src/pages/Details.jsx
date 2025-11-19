@@ -279,6 +279,7 @@ export default function Details() {
 			}
 		)
 		.then((res) => {
+			console.log("feedbackText =", feedbackText);
 			console.log("Feedback submitted:", res.data);
 			alert("Feedback submitted successfully!");
 			window.location.reload();
@@ -310,8 +311,8 @@ export default function Details() {
 						<MyTextareaField
 							helperText="Feedback not yet provided. Please enter your feedback here."
 							placeholder="Click here to enter text"
-							value={feedbackText}
-							onChange={(e) => setFeedbackText(e.target.value)}
+							// value={feedbackText}
+							onChange={(value) => setFeedbackText(value)}
 						/>
 					)}
 				</Field.Root>
@@ -417,22 +418,22 @@ export default function Details() {
 		});
 	}, []);
 
-	// Fetch feedback
+	// Fetch feedbacklist
 	useEffect(() => {
-	// axios
-	// 	.get(`${API_URL}/feedback/journals/${journalId}/feedback`, {
-	// 		headers: {
-	// 			Authorization: `Bearer ${localStorage.getItem("token")}`,
-	// 		},
-	// 	})
-	// 	.then((res) => {
-	// 		console.log("Feedback:", res.data);
-	// 		setFeedbackList(res.data);
-	// 	})
-	// 	.catch((err) => {
-	// 		console.error("Failed to fetch feedback:", err);
-	// 	});
-		fetchFeedbacks();
+	axios
+		.get(`${API_URL}/feedback/journals/${journalId}/feedback`, {
+			headers: {
+				Authorization: `Bearer ${localStorage.getItem("token")}`,
+			},
+		})
+		.then((res) => {
+			console.log("FeedbackList:", res.data);
+			setFeedbackList(res.data);
+		})
+		.catch((err) => {
+			console.error("Failed to fetch feedbackList:", err);
+		});
+		// fetchFeedbacks();
 	}, [journalId]);
 	
 	// if (!journalDetails || pcConsultTypes.length === 0) {

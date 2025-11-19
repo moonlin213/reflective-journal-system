@@ -1,7 +1,7 @@
 import { Card } from '@chakra-ui/react'
 import { NavLink } from 'react-router'
 import { MyButton } from './Button'
-import { Wrap, Badge, Alert,Tag, Text  } from "@chakra-ui/react"
+import { Wrap, Badge, Alert,Tag, Text } from "@chakra-ui/react"
 
 export const JournalCard = ({ number, journalId, course, date, feedback }) => {
 	// console.log(journalId);
