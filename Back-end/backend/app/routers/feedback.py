@@ -4,7 +4,7 @@ from io import BytesIO
 import json
 from typing import List
 import uuid
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 import requests
 
@@ -83,94 +83,95 @@ def create_feedback(
     return feedback
 
 
-@router.post("/feedback/{feedback_id}/audio")
-def request_audio_upload(feedback_id: str, file: UploadFile = File(...),
-                         db: Session = Depends(get_db),
-                         current_user: models.User = Depends(get_current_user),):
-    """request presigned url for audio upload (placeholder)"""
-    feedback_repo = FeedbackRepository(db)
-    feedback = feedback_repo.get_by_id(feedback_id)
-    if not feedback or feedback.supervisor_id != current_user.id:
-        raise HTTPException(status_code=404, detail="Feedback not found")
-    
-    data = file.file.read()
-    file_name = " ".join(file.filename.strip().split())
-    file_size = file.size
-    content_type = file.content_type
-    minio_handler = MinioHandler()
-    data_file = minio_handler.put_object(
-        file_data=BytesIO(data),
-        file_name=file_name,
-        content_type=file.content_type
-    )
-    
-    repo = AudioBlobRepository(db)
-    repo.create(feedback_id=feedback_id, object_key=data_file["file_name"], content_type=content_type, size_bytes=file_size)
-    return data_file
-
-@router.post("/feedback/{feedback_id}/transcribe")
-def start_transcribe(
-    feedback_id: str,
+@router.post("/journals/{journal_id}/audio")
+def upload_audio_and_transcribe(
+    journal_id: uuid.UUID,
+    file: UploadFile = File(...),
+    text: str = Form(None),
+    rating: int = Form(None),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(require_supervisor),
 ):
     """
-    start audio transcription using AI microservice
+    upload audio feedback for a journal and automatically transcribe it.
     
-    workflow:
-    1. retrieve audio file from MinIO
-    2. call AI microservice for transcription
-    3. save transcription result to database
+    this is a simplified workflow that combines:
+    1. create feedback record (with optional text and rating)
+    2. upload audio to MinIO
+    3. call AI service for transcription
+    4. save transcription to database
+    
+    returns: transcription result with text and confidence
     """
-    # validate feedback and permissions
-    feedback_repo = FeedbackRepository(db)
-    feedback = feedback_repo.get_by_id(feedback_id)
-    if not feedback:
-        raise HTTPException(status_code=404, detail="Feedback not found")
-    
-    # verify audio file exists
-    audio = feedback.audio_blob
-    if not audio:
-        raise HTTPException(status_code=404, detail="Audio not found")
-    
-    # update status to processing
-    audio.status = "processing"
-    db.commit()
+    # validate journal exists
+    journal_repo = JournalRepository(db)
+    journal = journal_repo.get_by_id(journal_id)
+    if not journal:
+        raise HTTPException(status_code=404, detail="Journal not found")
     
     try:
-        # 1. retrieve audio file from MinIO
-        minio_handler = MinioHandler()
-        audio_bytes = minio_handler.client.get_object(
-            minio_handler.bucket_name, 
-            audio.object_key
-        ).read()
+        # step 1: create feedback record
+        feedback_repo = FeedbackRepository(db)
+        feedback_data = schemas.FeedbackCreate(
+            text=text or "",
+            rating=rating
+        )
+        feedback = feedback_repo.create(
+            feedback_data, 
+            journal_id=journal_id, 
+            supervisor_id=current_user.id
+        )
         
-        # 2. call AI microservice for transcription
+        # step 2: read and upload audio file to MinIO
+        audio_bytes = file.file.read()
+        file_name = " ".join(file.filename.strip().split())
+        file_size = len(audio_bytes)
+        content_type = file.content_type
+        
+        minio_handler = MinioHandler()
+        data_file = minio_handler.put_object(
+            file_data=BytesIO(audio_bytes),
+            file_name=file_name,
+            content_type=content_type
+        )
+        
+        # step 3: create audio blob record with status "processing"
+        audio_repo = AudioBlobRepository(db)
+        audio = audio_repo.create(
+            feedback_id=feedback.id,
+            object_key=data_file["file_name"],
+            content_type=content_type,
+            size_bytes=file_size
+        )
+        audio.status = "processing"
+        db.commit()
+        
+        # step 4: call AI microservice for transcription
         ai_service_url = getattr(settings, 'AI_SERVICE_URL', 'http://localhost:8001')
         
-        # prepare file upload
         files = {
-            'file': (audio.object_key, BytesIO(audio_bytes), audio.content_type or 'audio/mpeg')
+            'file': (data_file["file_name"], BytesIO(audio_bytes), content_type or 'audio/wav')
         }
         
-        # call AI service
         response = requests.post(
             f"{ai_service_url}/ai/transcribe",
             files=files,
-            timeout=300  # 5 minutes timeout
+            timeout=300
         )
         
         if response.status_code != 200:
+            audio.status = "failed"
+            db.commit()
             raise HTTPException(
-                status_code=500, 
-                detail=f"AI service failed: {response.text}"
+                status_code=500,
+                detail=f"AI transcription service failed: {response.text}"
             )
         
         result = response.json()
         
-        # 3. save transcription result to database
-        repo = TranscriptRepository(db)
-        repo.create(
+        # step 5: save transcription result to database
+        transcript_repo = TranscriptRepository(db)
+        transcript_repo.create(
             audio_blob_id=audio.id,
             text=result["text"],
             segments_json=result["segments"],
@@ -183,29 +184,33 @@ def start_transcribe(
         audio.status = "done"
         db.commit()
         
+        # return simplified result
         return {
+            "feedback_id": str(feedback.id),
             "text": result["text"],
+            "confidence": result.get("language_probability", 0.0),
             "language": result.get("language"),
-            "language_probability": result.get("language_probability"),
             "duration": result.get("duration"),
-            "segments_count": len(result.get("segments", []))
+            "audio_status": "done"
         }
         
     except requests.RequestException as e:
         # network or AI service error
-        audio.status = "failed"
-        db.commit()
+        if 'audio' in locals():
+            audio.status = "failed"
+            db.commit()
         raise HTTPException(
             status_code=503,
             detail=f"AI service unavailable: {str(e)}"
         )
     except Exception as e:
         # other errors
-        audio.status = "failed"
-        db.commit()
+        if 'audio' in locals():
+            audio.status = "failed"
+            db.commit()
         raise HTTPException(
             status_code=500,
-            detail=f"Transcription failed: {str(e)}"
+            detail=f"Audio upload or transcription failed: {str(e)}"
         )
 
 
