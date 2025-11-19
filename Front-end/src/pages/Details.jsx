@@ -9,15 +9,21 @@ import {
 	Badge,
 	Wrap,
 	Box,
+	Spinner,
 } from "@chakra-ui/react"
 import { PageLayout } from "../themes/PageLayout"
+
 import { MyButton } from "../components/Button"
 import { MyTextareaField } from "../components/TextareaField"
 import { formatDateTime, formatDate } from "../components/Date";
+import { formatDateTime, formatDate } from "../components/Date"
 import { FaMicrophone, FaStop } from "react-icons/fa"
 // import { useLocation } from "react-router-dom"
 import { NavLink } from "react-router-dom"
 import { useParams } from "react-router"
+import { useAuth } from "../contexts/AuthContext"
+import { getPathForRole } from "../utils/routeHelpers"
+import { useParams, NavLink } from "react-router"
 import { jwtDecode } from "jwt-decode"
 import axios from "axios"
 
@@ -28,7 +34,7 @@ export default function Details() {
 	const API_URL = import.meta.env.VITE_API_URL
 
 	// Get user role
-	const token = localStorage.getItem("token")
+	const { role, token } = useAuth()
 	let decoded = {}
 	if (token) {
 		try {
@@ -40,7 +46,7 @@ export default function Details() {
 	}
 	const userRole = decoded.role || "ABC"
 	console.log("UserRole:", userRole)
-	
+
 	// Export journal as docx file
 	const exportDocx = (id) => {
 		axios
@@ -53,19 +59,19 @@ export default function Details() {
 			.then((res) => {
 				const blob = new Blob([res.data], {
 					type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-				});
+				})
 
-				const url = window.URL.createObjectURL(blob);
-				const a = document.createElement("a");
+				const url = window.URL.createObjectURL(blob)
+				const a = document.createElement("a")
 
-				a.href = url;
-				a.download = `journal_${id}.docx`;
-				a.click();
+				a.href = url
+				a.download = `journal_${id}.docx`
+				a.click()
 
-				window.URL.revokeObjectURL(url);
+				window.URL.revokeObjectURL(url)
 			})
-			.catch((err) => console.error(err));
-	};
+			.catch((err) => console.error(err))
+	}
 
 	const [journalDetails, setJournalDetails] = useState(null);
 	const courseCode = journalDetails?.course_code
@@ -215,6 +221,38 @@ export default function Details() {
 			</>
 		)
 
+	// AI generate
+	const [isAILoading, setIsAILoading] = useState(false)
+	const [aiSummary, setAiSummary] = useState("")
+	const handleAISummary = async (id) => {
+		setIsAILoading(true)
+		try {
+			await axios
+				.post(
+					`${API_URL}/journals/${id}/summary`,
+					{},
+					{
+						headers: {
+							Authorization: `Bearer ${token}`,
+							"Content-Type": "application/json",
+						},
+					}
+				)
+				.then((res) => {
+					console.log("AI summary response:", res.data)
+					setAiSummary(res.data.ai_summary)
+					// Update journal details with new AI summary
+					setJournalDetails((prevDetails) => ({
+						...prevDetails,
+						ai_summary: res.data.ai_summary,
+					}))
+				})
+		} catch (error) {
+			console.error("Error generating AI summary:", error)
+		} finally {
+			setIsAILoading(false)
+		}
+	}
 
 	// Recording
 	const [recording, setRecording] = useState(null)
@@ -299,6 +337,11 @@ export default function Details() {
 					? <Text textStyle="sm">It has feedbackList</Text>
 					: <Text textStyle="sm">It will be provided by your supervisor after submission.</Text>
 				}
+				{journalDetails?.supervisor_reflection ? (
+					<Text textStyle="sm">{journalDetails.supervisor_reflection}</Text>
+				) : (
+					<Text textStyle="sm">Feedback will be provided by your supervisor after submission.</Text>
+				)}
 			</Field.Root>
 		) : (
 			<>
@@ -315,12 +358,17 @@ export default function Details() {
 							onChange={(value) => setFeedbackText(value)}
 						/>
 					)}
+					{journalDetails?.supervisor_reflection ? (
+						<Text textStyle="sm">{journalDetails.supervisor_reflection}</Text>
+					) : (
+						<Text textStyle="sm">Feedback not yet provided.</Text>
+					)}
 				</Field.Root>
 				<Flex justify="flex-end" gap={2}>
 					<HStack spacing={4}>
 						{!recording ? (
 							<>
-							<MyButton colorPalette="gray.950" onClick={startRecording}>
+							<MyButton onClick={startRecording}>
 								<FaMicrophone />
 								Start Recording
 							</MyButton>
@@ -485,7 +533,9 @@ export default function Details() {
 				<Field.HelperText color="gray.950">Consulation Information</Field.HelperText>
 				<HStack>
 					<Field.Label color="gray.950">Consulation Time: </Field.Label>
-					<Text textStyle="sm">{formatDate(journalDetails?.consultation_date)}, {journalDetails?.consultation_time}</Text>
+					<Text textStyle="sm">
+						{formatDate(journalDetails?.consultation_date)}, {journalDetails?.consultation_time}
+					</Text>
 				</HStack>
 				{consultationInfo}
 				<Box h="5px" />
@@ -494,8 +544,35 @@ export default function Details() {
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.HelperText color="gray.950">Student Self-Assessment</Field.HelperText>
 				{selfAssessment}
+				<HStack>
+					<Field.Label color="gray.950">Unsatisfactory competencies: </Field.Label>
+					<Wrap>
+						{journalDetails?.pc_competencies_unsat?.length > 0 ? (
+							journalDetails.pc_competencies_unsat.map((item) => <Badge key={item.id}>• {item.label}</Badge>)
+						) : (
+							<Text color="gray.500">No unsatisfied competencies.</Text>
+						)}
+					</Wrap>
+					{/* <Wrap>
+						<Badge>History Taking</Badge>
+						<Badge>Intraocular Pressure</Badge>
+						<Badge>Perimetry</Badge>
+					</Wrap> */}
+				</HStack>
 				<Box h="5px" />
 			</Field.Root>
+
+
+			{/* different course -> different question */}
+			{/* {course === coursesAvailable[1] && (
+          <>
+        <Field.Root my={2} colorPalette="gray.950">
+          <HStack>
+            <Field.Label color="gray.950" w="150px">Consulation Type</Field.Label>
+          </HStack>
+        </Field.Root>
+          </>
+      )} */}
 
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.HelperText color="gray.950">Student Self-Reflection</Field.HelperText>
@@ -515,7 +592,21 @@ export default function Details() {
 				<Text textStyle="sm">{journalDetails?.self_eval_improve || "Not provided"}</Text>
 				<Box h="5px" />
 			</Field.Root>
-
+			<Field.Root my={2} colorPalette="gray.950">
+				<Field.Label color="gray.950">AI Summary</Field.Label>
+				{isAILoading ? (
+					<Flex align="center" gap={2}>
+						<Spinner />
+						<Text>AI summary is generating, please wait for few seconds...</Text>
+						<Spinner />
+					</Flex>
+				) : (
+					<MyButton variant="outline" onClick={() => handleAISummary(journalDetails.id)}>
+						Generate AI summary
+					</MyButton>
+				)}
+				{aiSummary && <Text textStyle="sm">{aiSummary}</Text>}
+			</Field.Root>
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.Label color="gray.950">AI prompts</Field.Label>
 				{/* <MyButton colorPalette="gray.950" variant="outline">Generate AI prompts</MyButton> */}
@@ -523,8 +614,12 @@ export default function Details() {
 				<Text textStyle="sm">Not generated.</Text>
 				<Box h="5px" />
 			</Field.Root>
-
 			{feedback}
+			<HStack>
+				<MyButton as={NavLink} to={getPathForRole(role, token)}>
+					Back
+				</MyButton>
+			</HStack>
 		</PageLayout>
 	)
 }

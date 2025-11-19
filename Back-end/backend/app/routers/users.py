@@ -14,18 +14,23 @@ router = APIRouter()
 def list_students_with_stats(
     page: int = Query(1, ge=1, description="Page number, starting from 1"),
     page_size: int = Query(100, ge=1, le=200, alias="pageSize", description="Number of items per page"),
+    search_name: str = Query(None, alias="searchName", description="Search by student display name (case-insensitive)"),
     db: Session = Depends(get_db),
 ):
     """
-    Retrieve a list of students with their journal statistics.
-    Accessible only by supervisors and convenors.
+    retrieve a list of students with their journal statistics.
+    accessible only by supervisors and convenors.
+    
+    statistics:
+    - total_journals: total count of all journals created by the student
+    - needs_feedback_count: count of submitted journals without any feedbacks
     """
     user_repo = UserRepository(db)
     
     skip = (page - 1) * page_size
     limit = page_size
 
-    students_stats = user_repo.list_students_with_stats(skip=skip, limit=limit)
+    students_stats = user_repo.list_students_with_stats(skip=skip, limit=limit, search_name=search_name)
     return students_stats
 
 @router.get("/{user_id}", response_model=schemas.UserRead, dependencies=[Depends(require_supervisor)])

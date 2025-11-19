@@ -152,16 +152,85 @@ class JournalRepository:
 
     def update(self, journal: models.Journal, journal_in: schemas.JournalUpdate) -> models.Journal:
         """update a journal (drafts only)"""
+        # update case fields
         if journal_in.case:
             journal.case_summary = journal_in.case.summary
             journal.concluding_comments = journal_in.case.concluding_comments
+        
+        # update self-evaluation fields
         if journal_in.self_eval:
             journal.self_eval_good = journal_in.self_eval.good
             journal.self_eval_improve = journal_in.self_eval.improve
+        
+        # update extras fields
         if journal_in.extras:
-            extras_data = journal_in.extras.model_dump(exclude_unset=True)
+            extras = journal_in.extras
+            extras_data = extras.model_dump(exclude={
+                "pc_competency_unsat_ids", 
+                "cl_competency_unsat_ids", 
+                "pc_special_techniques_ids",
+                "pc_patient_conditions_ids",
+                "cl_lens_types_ids"
+            }, exclude_unset=True)
+            
             for field, value in extras_data.items():
                 setattr(journal, field, value)
+            
+            # update M:N relationships if provided
+            if extras.pc_competency_unsat_ids is not None:
+                journal.pc_competencies_unsat.clear()
+                if extras.pc_competency_unsat_ids:
+                    items = self.db.query(models.DictPcCompetency).filter(
+                        models.DictPcCompetency.id.in_(extras.pc_competency_unsat_ids)
+                    ).all()
+                    journal.pc_competencies_unsat.extend(items)
+            
+            if extras.cl_competency_unsat_ids is not None:
+                journal.cl_competencies_unsat.clear()
+                if extras.cl_competency_unsat_ids:
+                    items = self.db.query(models.DictClCompetency).filter(
+                        models.DictClCompetency.id.in_(extras.cl_competency_unsat_ids)
+                    ).all()
+                    journal.cl_competencies_unsat.extend(items)
+            
+            if extras.pc_special_techniques_ids is not None:
+                journal.pc_special_techniques.clear()
+                if extras.pc_special_techniques_ids:
+                    items = self.db.query(models.DictPcSpecialTech).filter(
+                        models.DictPcSpecialTech.id.in_(extras.pc_special_techniques_ids)
+                    ).all()
+                    journal.pc_special_techniques.extend(items)
+            
+            if extras.pc_patient_conditions_ids is not None:
+                journal.pc_patient_conditions.clear()
+                if extras.pc_patient_conditions_ids:
+                    items = self.db.query(models.DictPcPatientCondition).filter(
+                        models.DictPcPatientCondition.id.in_(extras.pc_patient_conditions_ids)
+                    ).all()
+                    journal.pc_patient_conditions.extend(items)
+            
+            if extras.cl_lens_types_ids is not None:
+                journal.cl_lens_types.clear()
+                if extras.cl_lens_types_ids:
+                    items = self.db.query(models.DictClLensType).filter(
+                        models.DictClLensType.id.in_(extras.cl_lens_types_ids)
+                    ).all()
+                    journal.cl_lens_types.extend(items)
+        
+        # update custom Q&As (replace all)
+        if journal_in.custom_qas is not None:
+            # delete existing custom_qas
+            self.db.query(models.JournalCustomQA).filter(
+                models.JournalCustomQA.journal_id == journal.id
+            ).delete()
+            
+            # add new custom_qas
+            for qa_in in journal_in.custom_qas:
+                db_qa = models.JournalCustomQA(
+                    journal_id=journal.id,
+                    **qa_in.model_dump()
+                )
+                self.db.add(db_qa)
 
         self.db.commit()
         self.db.refresh(journal)

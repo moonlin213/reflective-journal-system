@@ -61,6 +61,7 @@ class Journal(Base, TimestampMixin, LockVersionMixin):
     cl_lens_types: Mapped[List[DictClLensType]] = relationship(secondary="journal_cl_lens_type")
 
     supervisor_reflection: Mapped["JournalSupervisorReflection"] = relationship(back_populates="journal", cascade="all, delete-orphan")
+    feedbacks: Mapped[List["Feedback"]] = relationship(back_populates="journal", cascade="all, delete-orphan")
     custom_qas: Mapped[List["JournalCustomQA"]] = relationship(back_populates="journal", cascade="all, delete-orphan")
 
     __table_args__ = (

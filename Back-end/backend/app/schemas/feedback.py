@@ -6,12 +6,16 @@ from datetime import datetime
 
 class TranscriptRead(BaseModel):
     audio_blob_id: uuid.UUID
-    text: Optional[str]
-    segments: Optional[List[Any]]
-    engine: Optional[str]
-    lang: Optional[str]
-    confidence: Optional[float]
-    model_config = {"from_attributes": True}
+    text: Optional[str] = None
+    segments_json: Optional[List[Any]] = Field(None, serialization_alias="segments")
+    engine: Optional[str] = None
+    lang: Optional[str] = None
+    confidence: Optional[float] = None
+    
+    model_config = {
+        "from_attributes": True,
+        "populate_by_name": True
+    }
 
 
 class AudioBlobRead(BaseModel):

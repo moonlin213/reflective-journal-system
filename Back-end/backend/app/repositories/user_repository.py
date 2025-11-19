@@ -53,20 +53,26 @@ class UserRepository:
             self.db.commit()
         return user
 
-    def list_students_with_stats(self, skip: int = 0, limit: int = 100):
+    def list_students_with_stats(self, skip: int = 0, limit: int = 100, search_name: str = None):
         """
-        List all students with their journal stats.
-        - total_journals: count of all journals created by the student.
-        - needs_feedback_count: count of submitted journals without feedback.
+        list all students with their journal stats.
+        - total_journals: count of all journals created by the student
+        - needs_feedback_count: count of submitted journals without any feedbacks
+        
+        Args:
+            skip: number of records to skip (for pagination)
+            limit: maximum number of records to return
+            search_name: filter by student display name (case-insensitive partial match)
         """
         
-        # Subquery to count total journals per student
+        # subquery to count total journals per student
         total_journals_sq = self.db.query(
             Journal.student_id,
             func.count(Journal.id).label("total_journals")
         ).group_by(Journal.student_id).subquery()
 
-        # Subquery to count journals needing feedback per student
+        # subquery to count journals needing feedback per student
+        # a journal needs feedback if it's submitted and has NO feedbacks
         needs_feedback_sq = self.db.query(
             Journal.student_id,
             func.count(Journal.id).label("needs_feedback_count")
@@ -75,8 +81,8 @@ class UserRepository:
             Feedback.id == None
         ).group_by(Journal.student_id).subquery()
 
-        # Main query to get student details and join with stats
-        results = self.db.query(
+        # main query to get student details and join with stats
+        query = self.db.query(
             User.id,
             User.display_name,
             User.email,
@@ -84,11 +90,21 @@ class UserRepository:
             func.coalesce(needs_feedback_sq.c.needs_feedback_count, 0).label("needs_feedback_count")
         ).filter(
             User.role == 'student'
-        ).outerjoin(
+        )
+        
+        # apply search filter if provided
+        if search_name:
+            query = query.filter(User.display_name.ilike(f"%{search_name}%"))
+        
+        # join with subqueries
+        query = query.outerjoin(
             total_journals_sq, User.id == total_journals_sq.c.student_id
         ).outerjoin(
             needs_feedback_sq, User.id == needs_feedback_sq.c.student_id
-        ).offset(skip).limit(limit).all()
+        )
+        
+        # apply pagination
+        results = query.offset(skip).limit(limit).all()
         
         return results
 
