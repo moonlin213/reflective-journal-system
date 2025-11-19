@@ -204,11 +204,13 @@ def export_journal_to_docx(
     current_user: models.User = Depends(get_current_user),
 ):
     """
-    Export a single journal to a .docx file.
+    export a single journal to a .docx file with all available data.
+    includes patient info, consultation details, self-evaluation, competencies,
+    ai feedback, supervisor feedback, audio transcripts, and custom Q&A.
     """
     repo = JournalRepository(db)
     
-    # Fetch journal with all necessary related data using class-bound attributes
+    # fetch journal with all necessary related data
     journal = repo.get_by_id(
         journal_id, 
         joinedload(models.Journal.student),
@@ -218,66 +220,224 @@ def export_journal_to_docx(
         joinedload(models.Journal.pc_patient_conditions),
         joinedload(models.Journal.cl_lens_types),
         joinedload(models.Journal.supervisor_reflection),
+        joinedload(models.Journal.feedbacks).joinedload(models.Feedback.audio_blob).joinedload(models.AudioBlob.transcript),
         joinedload(models.Journal.custom_qas)
     )
 
-    # Authorization check
+    # authorization check
     if not journal:
         raise HTTPException(status_code=status.HTTP_404, detail="Journal not found")
     if current_user.role == "student" and journal.student_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to access this journal")
 
-    # --- Document Generation ---
+    # helper function to get dictionary label
+    def get_dict_label(dict_model, dict_id):
+        if dict_id is None:
+            return ""
+        item = db.query(dict_model).filter(dict_model.id == dict_id).first()
+        return item.label if item else ""
+
+    # --- document generation ---
     doc = Document()
-    doc.add_heading(f"Reflection Journal: {journal.student.display_name}", level=0)
+    doc.add_heading(f"Reflective Journal - {journal.student.display_name}", level=0)
     
-    # Consultation Details
-    doc.add_heading("Consultation Details", level=1)
-    # This section is updated to use flattened fields from the journal model
-    table = doc.add_table(rows=1, cols=2)
-    table.style = 'Table Grid'
-    table.cell(0, 0).text = "Course"
-    table.cell(0, 1).text = journal.course_code
+    # metadata section
+    doc.add_heading("Journal Information", level=1)
+    meta_table = doc.add_table(rows=1, cols=2)
+    meta_table.style = 'Table Grid'
+    meta_data = [
+        ("Course Code", journal.course_code),
+        ("Status", journal.status),
+        ("Submission Time", journal.submitted_at.strftime("%Y-%m-%d %H:%M:%S") if journal.submitted_at else "Not submitted"),
+        ("Last Modified Time", journal.updated_at.strftime("%Y-%m-%d %H:%M:%S") if journal.updated_at else ""),
+        ("Word Count", str(journal.word_count) if journal.word_count else ""),
+    ]
+    for i, (key, value) in enumerate(meta_data):
+        if i == 0:
+            meta_table.cell(0, 0).text = key
+            meta_table.cell(0, 1).text = value
+        else:
+            row_cells = meta_table.add_row().cells
+            row_cells[0].text = key
+            row_cells[1].text = value
     
-    row_data = [
-        ("Date", str(journal.consultation_date) if journal.consultation_date else ""),
-        ("Time", journal.consultation_time.strftime("%H:%M") if journal.consultation_time else ""),
+    # patient information
+    doc.add_heading("Patient Information", level=1)
+    patient_table = doc.add_table(rows=1, cols=2)
+    patient_table.style = 'Table Grid'
+    patient_data = [
+        ("Patient ID", journal.patient_local_id or ""),
         ("Patient Initials", journal.patient_initials or ""),
         ("Patient Age", str(journal.patient_age_years) if journal.patient_age_years is not None else ""),
     ]
-    for key, value in row_data:
-        row_cells = table.add_row().cells
-        row_cells[0].text = key
-        row_cells[1].text = value
+    for i, (key, value) in enumerate(patient_data):
+        if i == 0:
+            patient_table.cell(0, 0).text = key
+            patient_table.cell(0, 1).text = value
+        else:
+            row_cells = patient_table.add_row().cells
+            row_cells[0].text = key
+            row_cells[1].text = value
     
-    # Case Summary
-    doc.add_heading("Case Summary", level=1)
+    # consultation information
+    doc.add_heading("Consultation Information", level=1)
+    consult_table = doc.add_table(rows=1, cols=2)
+    consult_table.style = 'Table Grid'
+    
+    # get dictionary labels
+    clinic_label = get_dict_label(models.DictClinic, journal.clinic_id)
+    if journal.clinic_other_text:
+        clinic_label += f" ({journal.clinic_other_text})"
+    
+    visit_type_label = get_dict_label(models.DictVisitType, journal.visit_type_id)
+    if journal.visit_other_text:
+        visit_type_label += f" ({journal.visit_other_text})"
+    
+    consult_data = [
+        ("Consultation Date", str(journal.consultation_date) if journal.consultation_date else ""),
+        ("Consultation Time", journal.consultation_time.strftime("%H:%M:%S") if journal.consultation_time else ""),
+        ("Clinic", clinic_label),
+        ("Visit Type", visit_type_label),
+        ("Consultation Type", get_dict_label(models.DictPcConsultType, journal.pc_consult_type_id) + 
+         (f" ({journal.pc_consult_type_other_text})" if journal.pc_consult_type_other_text else "")),
+    ]
+    for i, (key, value) in enumerate(consult_data):
+        if i == 0:
+            consult_table.cell(0, 0).text = key
+            consult_table.cell(0, 1).text = value
+        else:
+            row_cells = consult_table.add_row().cells
+            row_cells[0].text = key
+            row_cells[1].text = value
+    
+    # student self-reflection
+    doc.add_heading("Student Self-Reflection", level=1)
+    
+    doc.add_heading("Case Summary", level=2)
     doc.add_paragraph(journal.case_summary or "")
 
-    # Self Evaluation
-    doc.add_heading("Self Evaluation", level=1)
-    doc.add_heading("What went well?", level=2)
+    doc.add_heading("What I did well", level=2)
     doc.add_paragraph(journal.self_eval_good or "")
-    doc.add_heading("What could be improved?", level=2)
+    
+    doc.add_heading("What I could improve on", level=2)
     doc.add_paragraph(journal.self_eval_improve or "")
-
-    # Skills and Competencies
-    if journal.pc_competencies_unsat or journal.cl_competencies_unsat:
-        doc.add_heading("Skills & Competencies", level=1)
-        if journal.pc_competencies_unsat:
-            doc.add_paragraph("PC Unsatisfactory Competencies:")
-            for competency in journal.pc_competencies_unsat:
-                doc.add_paragraph(competency.label, style='List Bullet')
-        if journal.cl_competencies_unsat:
-            doc.add_paragraph("CL Unsatisfactory Competencies:")
-            for competency in journal.cl_competencies_unsat:
-                doc.add_paragraph(competency.label, style='List Bullet')
-
-    # Concluding Comments
+    
     if journal.concluding_comments:
-        doc.add_heading("Concluding Comments", level=1)
+        doc.add_heading("Concluding Comments", level=2)
         doc.add_paragraph(journal.concluding_comments)
 
+    # student self-assessment
+    doc.add_heading("Student Self-Assessment", level=1)
+    
+    # unsatisfactory competencies
+    if journal.pc_competencies_unsat:
+        doc.add_paragraph("Unsatisfactory competencies:", style='List Bullet')
+        for competency in journal.pc_competencies_unsat:
+            doc.add_paragraph(f"• {competency.label}")
+    
+    # special techniques performed
+    if journal.pc_special_techniques:
+        doc.add_paragraph("Special techniques performed:", style='List Bullet')
+        for technique in journal.pc_special_techniques:
+            doc.add_paragraph(f"• {technique.label}")
+    
+    # patient conditions observed
+    if journal.pc_patient_conditions:
+        doc.add_paragraph("Patient conditions observed:", style='List Bullet')
+        for condition in journal.pc_patient_conditions:
+            doc.add_paragraph(f"• {condition.label}")
+    
+    # CL specific fields
+    cl_type_label = get_dict_label(models.DictClType, journal.cl_type_id)
+    if journal.cl_type_other_text:
+        cl_type_label += f" ({journal.cl_type_other_text})"
+    if cl_type_label:
+        doc.add_paragraph(f"Contact Lens Type: {cl_type_label}")
+    
+    if journal.cl_lens_types:
+        doc.add_paragraph("Contact Lens Types Used:")
+        for lens_type in journal.cl_lens_types:
+            doc.add_paragraph(f"• {lens_type.label}", style='List Bullet')
+    
+    if journal.cl_competencies_unsat:
+        doc.add_paragraph("CL Unsatisfactory Competencies:")
+        for competency in journal.cl_competencies_unsat:
+            doc.add_paragraph(f"• {competency.label}", style='List Bullet')
+    
+    # ai prompts
+    if journal.ai_summary or journal.ai_questions:
+        doc.add_heading("AI Prompts", level=1)
+        
+        if journal.ai_summary:
+            doc.add_heading("AI Summary", level=2)
+            doc.add_paragraph(journal.ai_summary)
+        
+        if journal.ai_questions:
+            doc.add_heading("AI-Generated Questions", level=2)
+            for i, question in enumerate(journal.ai_questions, 1):
+                doc.add_paragraph(f"{i}. {question}")
+    
+    # supervisor feedback (new feedbacks system)
+    if journal.feedbacks:
+        doc.add_heading("Supervisor Feedback", level=1)
+        for i, feedback in enumerate(journal.feedbacks, 1):
+            doc.add_heading(f"Feedback #{i}", level=2)
+            doc.add_paragraph(f"Rating: {feedback.rating}/5" if feedback.rating else "No rating")
+            
+            if feedback.text:
+                doc.add_paragraph(f"Written Feedback:")
+                doc.add_paragraph(feedback.text)
+            
+            # audio transcript
+            if feedback.audio_blob and feedback.audio_blob.transcript:
+                transcript = feedback.audio_blob.transcript
+                doc.add_paragraph(f"Audio Transcription ({transcript.lang or 'unknown language'}):")
+                doc.add_paragraph(transcript.text or "No transcription available")
+                if transcript.confidence:
+                    doc.add_paragraph(f"Confidence: {transcript.confidence:.2%}", style='Caption')
+    
+    # supervisor reflection (formal assessment)
+    if journal.supervisor_reflection:
+        doc.add_heading("Supervisor Formal Assessment", level=1)
+        reflection = journal.supervisor_reflection
+        
+        if reflection.rating_1_to_5:
+            doc.add_paragraph(f"Overall Rating: {reflection.rating_1_to_5}/5")
+        
+        if reflection.considered_for_assessment is not None:
+            doc.add_paragraph(f"Considered for Assessment: {'Yes' if reflection.considered_for_assessment else 'No'}")
+        
+        if reflection.sup_did_well:
+            doc.add_heading("What the student did well", level=2)
+            doc.add_paragraph(reflection.sup_did_well)
+        
+        if reflection.sup_improve_tips:
+            doc.add_heading("Areas for improvement", level=2)
+            doc.add_paragraph(reflection.sup_improve_tips)
+        
+        if reflection.overall_learn_apply:
+            doc.add_heading("Overall learning and application", level=2)
+            doc.add_paragraph(reflection.overall_learn_apply)
+        
+        if reflection.pc_feedback_received:
+            doc.add_heading("PC Feedback received", level=2)
+            doc.add_paragraph(reflection.pc_feedback_received)
+        
+        if reflection.pc_steps_for_improvement:
+            doc.add_heading("PC Steps for improvement", level=2)
+            doc.add_paragraph(reflection.pc_steps_for_improvement)
+        
+        if reflection.locked_at:
+            doc.add_paragraph(f"Assessment locked at: {reflection.locked_at.strftime('%Y-%m-%d %H:%M:%S')}", style='Caption')
+    
+    # custom Q&A
+    if journal.custom_qas:
+        doc.add_heading("Custom Questions & Answers", level=1)
+        for qa in journal.custom_qas:
+            doc.add_heading(f"Q: {qa.question}", level=2)
+            doc.add_paragraph(f"A: {qa.answer}")
+
+    # save document to stream
     file_stream = io.BytesIO()
     doc.save(file_stream)
     file_stream.seek(0)
