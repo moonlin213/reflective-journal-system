@@ -43,8 +43,8 @@ export default function Student() {
 			journalId={journal.id}
 			course={journal.course_code}
 			date={journal.consultation_date}
-			// feedback={journal.feedbacks?.length > 0}
-			feedback={journal.feedbacks}
+			hasFeedback={journal.feedbacks?.length > 0}
+			journalStatus={journal.status}
 		/>
 	));
 

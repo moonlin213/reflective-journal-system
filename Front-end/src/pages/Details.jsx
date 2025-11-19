@@ -285,17 +285,43 @@ export default function Details() {
 		mediaRecorder.onstop = () => {
 			const blob = new Blob(chunksRef.current, { type: "audio/webm" })
 			setAudioURL(URL.createObjectURL(blob))
+			uploadAudio(blob);
 		}
 
 		mediaRecorder.start()
 		setRecording(true)
 	}
 
+	// Stop recording
 	const stopRecording = () => {
 		mediaRecorderRef.current.stop()
 		setRecording(false)
 	}
 
+	// Recording-to-text
+	const [transcribedText, setTranscribedText] = useState("");
+	const uploadAudio = async (audioBlob) => {
+		const formData = new FormData();
+		formData.append("file", audioBlob);
+		try {
+			const res = await axios.post(
+			`${API_URL}/feedback/journals/${journalId}/audio`,
+			formData,
+			{
+				headers: {
+				Authorization: `Bearer ${token}`,
+				"Content-Type": "multipart/form-data",
+				},
+			}
+			);
+
+			setTranscribedText(res.data.text);
+			console.log("Transcribed text:", res.data.text);
+
+		} catch (err) {
+			console.error("Audio upload failed", err);
+		}
+	};
 
 	// Supervisor can provide feedback with recording
 	const [feedbackText, setFeedbackText] = useState("");
@@ -332,7 +358,7 @@ export default function Details() {
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.Label color="gray.950">Supervisor Feedback</Field.Label>
 				{feedbackContent
-					? <Text textStyle="sm">It has feedbackContent</Text>
+					? <Text textStyle="sm">{feedbackContent}</Text>
 					: <Text textStyle="sm">It will be provided by your supervisor after submission.</Text>
 				}
 			</Field.Root>
@@ -341,7 +367,7 @@ export default function Details() {
 				<Field.Root my={2} colorPalette="gray.950">
 					<Field.Label color="gray.950">Supervisor Feedback</Field.Label>
 					{feedbackContent ? (
-						<Text textStyle="sm">It has feedbackContent</Text>
+						<Text textStyle="sm">{feedbackContent}</Text>
 					) : (
 						<MyTextareaField
 							helperText="Feedback not yet provided. Please enter your feedback here."
