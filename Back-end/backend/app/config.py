@@ -23,6 +23,10 @@ class Settings(BaseSettings):
 	MINIO_BUCKET: str = "srj-audio"
 	MINIO_SECURE: bool = False
 
+	# AI microservice configuration
+	AI_SERVICE_URL: str = "http://ai-service:18002"  # Docker internal service name
+	# for local development, set in .env: AI_SERVICE_URL=http://localhost:18002
+
 	APP_ENV: str = "dev"
 	APP_PORT: int = 18000
 

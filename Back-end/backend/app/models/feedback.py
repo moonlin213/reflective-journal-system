@@ -21,7 +21,7 @@ class Feedback(Base, TimestampMixin, LockVersionMixin):
     audio_blob: Mapped["AudioBlob"] = relationship("AudioBlob", back_populates="feedback", uselist=False, cascade="all, delete-orphan")
 
 
-class AudioBlob(Base):
+class AudioBlob(Base, TimestampMixin):
     __tablename__ = "audio_blobs"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=gen_uuid)
