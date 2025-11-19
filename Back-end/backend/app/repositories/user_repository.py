@@ -56,7 +56,7 @@ class UserRepository:
     def list_students_with_stats(self, skip: int = 0, limit: int = 100, search_name: str = None):
         """
         list all students with their journal stats.
-        - total_journals: count of all journals created by the student
+        - total_journals: count of SUBMITTED journals by the student
         - needs_feedback_count: count of submitted journals without any feedbacks
         
         Args:
@@ -65,10 +65,12 @@ class UserRepository:
             search_name: filter by student display name (case-insensitive partial match)
         """
         
-        # subquery to count total journals per student
+        # subquery to count total SUBMITTED journals per student
         total_journals_sq = self.db.query(
             Journal.student_id,
             func.count(Journal.id).label("total_journals")
+        ).filter(
+            Journal.status == 'submitted'  # only count submitted journals
         ).group_by(Journal.student_id).subquery()
 
         # subquery to count journals needing feedback per student
@@ -76,9 +78,12 @@ class UserRepository:
         needs_feedback_sq = self.db.query(
             Journal.student_id,
             func.count(Journal.id).label("needs_feedback_count")
-        ).outerjoin(Feedback).filter(
+        ).outerjoin(
+            Feedback, 
+            Journal.id == Feedback.journal_id
+        ).filter(
             Journal.status == 'submitted',
-            Feedback.id == None
+            Feedback.id.is_(None)  # use is_(None) instead of == None for better SQL
         ).group_by(Journal.student_id).subquery()
 
         # main query to get student details and join with stats
