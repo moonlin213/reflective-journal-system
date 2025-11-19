@@ -1,0 +1,9 @@
+#!/bin/sh
+'''exec' "/home/ishan/0UNSW/Coursework/2025 T3/COMP3900 (Project)/integration/capstone-project-25t3-9900-f16b-cake/Back-end/AI/ai_service/.speechvenv/bin/python3.12" "$0" "$@"
+' '''
+import sys
+from tools.flight_recorder.fr_trace import main
+if __name__ == '__main__':
+    if sys.argv[0].endswith('.exe'):
+        sys.argv[0] = sys.argv[0][:-4]
+    sys.exit(main())
