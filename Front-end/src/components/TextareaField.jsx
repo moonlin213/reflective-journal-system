@@ -7,7 +7,7 @@ export const MyTextareaField = ({ label, helperText, placeholder, onChange }) =>
 				{label}
 			</Field.Label>
 			<Field.HelperText color="gray.950">{helperText}</Field.HelperText>
-			<Textarea placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+			<Textarea autoresize placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
 		</Field.Root>
 	)
 }
