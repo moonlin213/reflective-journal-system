@@ -1,6 +1,6 @@
-import { Card } from '@chakra-ui/react'
-import { NavLink } from 'react-router'
-import { MyButton } from './Button'
+import { Card } from "@chakra-ui/react"
+import { NavLink } from "react-router"
+import { MyButton } from "./Button"
 import { Wrap, Badge, Alert, Tag, Text } from "@chakra-ui/react"
 
 export const JournalCard = ({ number, journalId, course, date, hasFeedback, journalStatus }) => {
@@ -11,15 +11,21 @@ export const JournalCard = ({ number, journalId, course, date, hasFeedback, jour
 				<Card.Description>
 					{journalStatus === "draft" ? (
 						<Wrap>
-							<Badge colorPalette="red" mb={2}>Not submitted</Badge>
+							<Badge colorPalette="red" mb={2}>
+								Not submitted
+							</Badge>
 						</Wrap>
 					) : hasFeedback ? (
 						<Wrap>
-							<Badge colorPalette="green" mb={2}>Feedback Provided</Badge>
+							<Badge colorPalette="green" mb={2}>
+								Feedback Provided
+							</Badge>
 						</Wrap>
 					) : (
 						<Wrap>
-							<Badge colorPalette="orange" mb={2}>Awaiting feedback</Badge>
+							<Badge colorPalette="orange" mb={2}>
+								Awaiting feedback
+							</Badge>
 						</Wrap>
 					)}
 					<Text>Course Code: {course}</Text>

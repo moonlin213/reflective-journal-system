@@ -1,17 +1,5 @@
 import { useState, useRef, useEffect } from "react"
-import {
-	Heading,
-	Field,
-	HStack,
-	Input,
-	Text,
-	Flex,
-	Badge,
-	Wrap,
-	Box,
-	Spinner,
-	Textarea,
-} from "@chakra-ui/react"
+import { Heading, Field, HStack, Input, Text, Flex, Badge, Wrap, Box, Spinner, Textarea } from "@chakra-ui/react"
 import { PageLayout } from "../themes/PageLayout"
 import { MyButton } from "../components/Button"
 import { formatDateTime, formatDate } from "../components/Date"
@@ -70,8 +58,9 @@ export default function Details() {
 			.catch((err) => console.error(err))
 	}
 
-	const [journalDetails, setJournalDetails] = useState(null);
+	const [journalDetails, setJournalDetails] = useState(null)
 	const courseCode = journalDetails?.course_code
+	const status = journalDetails?.status
 
 	// Student can edit journal
 	const editJornal =
@@ -82,9 +71,11 @@ export default function Details() {
 					<Text textStyle="sm">{courseCode}</Text>
 				</HStack>
 				<HStack>
-					<MyButton colorPalette="gray.950" variant="solid" as={NavLink} to={`/create/${journalId}`}>
-						Edit Journal
-					</MyButton>
+					{status !== "submitted" && (
+						<MyButton colorPalette="gray.950" variant="solid" as={NavLink} to={`/create/${journalId}`}>
+							Edit Journal
+						</MyButton>
+					)}
 					<MyButton colorPalette="gray.950" variant="solid" onClick={() => exportDocx(journalId)}>
 						Export as .docx
 					</MyButton>
@@ -106,24 +97,24 @@ export default function Details() {
 
 	// Consultation types for course OPTM8512/22
 	const pcConsultTypeId = Number(journalDetails?.pc_consult_type_id)
-	const [pcConsultTypes, setPcConsultTypes] = useState([]);
-	let pcTypeLabel = pcConsultTypes?.find((t) => t.id === pcConsultTypeId)?.label || "Not provided";
+	const [pcConsultTypes, setPcConsultTypes] = useState([])
+	let pcTypeLabel = pcConsultTypes?.find((t) => t.id === pcConsultTypeId)?.label || "Not provided"
 	if (pcTypeLabel === "Other") {
 		pcTypeLabel = journalDetails?.pc_consult_type_other_text
 	}
 
 	// Consultation types for course OPTM8521
 	const clConsultTypeId = journalDetails?.cl_type_id
-	const [clConsultTypes, setClConsultTypes] = useState([]);
-	let clTypeLabel = clConsultTypes?.find((t) => t.id === clConsultTypeId)?.label || "Not provided";
+	const [clConsultTypes, setClConsultTypes] = useState([])
+	let clTypeLabel = clConsultTypes?.find((t) => t.id === clConsultTypeId)?.label || "Not provided"
 	if (clTypeLabel === "Other") {
 		clTypeLabel = journalDetails?.cl_type_other_text
 	}
 
 	// Clinics for course OPTM8521
 	const clClinicId = journalDetails?.clinic_id
-	const [clClinics, setClClinics] = useState([]);
-	let clClinicLabel = clClinics?.find((t) => t.id === clClinicId)?.label || "Not provided";
+	const [clClinics, setClClinics] = useState([])
+	let clClinicLabel = clClinics?.find((t) => t.id === clClinicId)?.label || "Not provided"
 	if (clClinicLabel === "Other") {
 		clClinicLabel = journalDetails?.clinic_other_text
 	}
@@ -137,14 +128,14 @@ export default function Details() {
 			</HStack>
 		) : (
 			<>
-			<HStack>
-				<Field.Label color="gray.950">Consulation Type: </Field.Label>
-				<Text textStyle="sm">{clTypeLabel}</Text>
-			</HStack>
-			<HStack>
-				<Field.Label color="gray.950">Clinic: </Field.Label>
-				<Text textStyle="sm">{clClinicLabel}</Text>
-			</HStack>
+				<HStack>
+					<Field.Label color="gray.950">Consulation Type: </Field.Label>
+					<Text textStyle="sm">{clTypeLabel}</Text>
+				</HStack>
+				<HStack>
+					<Field.Label color="gray.950">Clinic: </Field.Label>
+					<Text textStyle="sm">{clClinicLabel}</Text>
+				</HStack>
 			</>
 		)
 
@@ -152,88 +143,98 @@ export default function Details() {
 	const selfAssessment =
 		courseCode === "OPTM8512/22" ? (
 			<>
-			<HStack>
-				<Field.Label color="gray.950">Unsatisfactory competencies: </Field.Label>
-				<Wrap>
-					{journalDetails?.pc_competencies_unsat?.length > 0 ? (
-						journalDetails.pc_competencies_unsat.map((item) => (
-						<Badge key={item.id}>• {item.label}</Badge>
-						))
-					) : (
-						<Text textStyle="sm" color="gray.500">No unsatisfied competencies.</Text>
-					)}
-				</Wrap>
-			</HStack>
-			<HStack>
-				<Field.Label color="gray.950">Special techniques performed: </Field.Label>
-				<Wrap>
-					{journalDetails?.pc_special_techniques?.length > 0 ? (
-						journalDetails.pc_special_techniques.map((item) => (
-						<Badge key={item.id}>• {item.label}</Badge>
-						))
-					) : (
-						<Text textStyle="sm" color="gray.500">No special techniques performed.</Text>
-					)}
-				</Wrap>
-			</HStack>
-			<HStack>
-				<Field.Label color="gray.950">Patient conditions observed: </Field.Label>
-				<Wrap>
-					{journalDetails?.pc_patient_conditions?.length > 0 ? (
-						journalDetails.pc_patient_conditions.map((item) => (
-						<Badge key={item.id}>• {item.label}</Badge>
-						))
-					) : (
-						<Text textStyle="sm" color="gray.500">No conditions observed.</Text>
-					)}
-				</Wrap>
-			</HStack>
+				<HStack>
+					<Field.Label color="gray.950">Unsatisfactory competencies: </Field.Label>
+					<Wrap>
+						{journalDetails?.pc_competencies_unsat?.length > 0 ? (
+							journalDetails.pc_competencies_unsat.map((item) => <Badge key={item.id}>• {item.label}</Badge>)
+						) : (
+							<Text textStyle="sm" color="gray.500">
+								No unsatisfied competencies.
+							</Text>
+						)}
+					</Wrap>
+				</HStack>
+				<HStack>
+					<Field.Label color="gray.950">Special techniques performed: </Field.Label>
+					<Wrap>
+						{journalDetails?.pc_special_techniques?.length > 0 ? (
+							journalDetails.pc_special_techniques.map((item) => <Badge key={item.id}>• {item.label}</Badge>)
+						) : (
+							<Text textStyle="sm" color="gray.500">
+								No special techniques performed.
+							</Text>
+						)}
+					</Wrap>
+				</HStack>
+				<HStack>
+					<Field.Label color="gray.950">Patient conditions observed: </Field.Label>
+					<Wrap>
+						{journalDetails?.pc_patient_conditions?.length > 0 ? (
+							journalDetails.pc_patient_conditions.map((item) => <Badge key={item.id}>• {item.label}</Badge>)
+						) : (
+							<Text textStyle="sm" color="gray.500">
+								No conditions observed.
+							</Text>
+						)}
+					</Wrap>
+				</HStack>
 			</>
 		) : (
 			<>
-			<HStack>
-				<Field.Label color="gray.950">Unsatisfactory competencies: </Field.Label>
-				<Wrap>
-					{journalDetails?.cl_competencies_unsat?.length > 0 ? (
-						journalDetails.cl_competencies_unsat.map((item) => (
-						<Badge key={item.id}>• {item.label}</Badge>
-						))
-					) : (
-						<Text textStyle="sm" color="gray.500">No unsatisfied competencies.</Text>
-					)}
-				</Wrap>
-			</HStack>
-			<HStack>
-				<Field.Label color="gray.950">Contact Lens Types Used: </Field.Label>
-				<Wrap>
-					{journalDetails?.cl_lens_types?.length > 0 ? (
-						journalDetails.cl_lens_types.map((item) => (
-						<Badge key={item.id}>• {item.label}</Badge>
-						))
-					) : (
-						<Text textStyle="sm" color="gray.500">No contact lenses used.</Text>
-					)}
-				</Wrap>
-			</HStack>
+				<HStack>
+					<Field.Label color="gray.950">Unsatisfactory competencies: </Field.Label>
+					<Wrap>
+						{journalDetails?.cl_competencies_unsat?.length > 0 ? (
+							journalDetails.cl_competencies_unsat.map((item) => <Badge key={item.id}>• {item.label}</Badge>)
+						) : (
+							<Text textStyle="sm" color="gray.500">
+								No unsatisfied competencies.
+							</Text>
+						)}
+					</Wrap>
+				</HStack>
+				<HStack>
+					<Field.Label color="gray.950">Contact Lens Types Used: </Field.Label>
+					<Wrap>
+						{journalDetails?.cl_lens_types?.length > 0 ? (
+							journalDetails.cl_lens_types.map((item) => <Badge key={item.id}>• {item.label}</Badge>)
+						) : (
+							<Text textStyle="sm" color="gray.500">
+								No contact lenses used.
+							</Text>
+						)}
+					</Wrap>
+				</HStack>
 			</>
 		)
 
 	// AI prompts
-	const aiQuestions = journalDetails?.ai_questions
-	const aiPrompts =
-		aiQuestions ? (
-			<Field.Root my={2} colorPalette="gray.950">
-				<Field.Label color="gray.950">AI prompts</Field.Label>
-				<Text textStyle="sm">This journal has AI questions.</Text>
-				<Box h="5px" />
-			</Field.Root>
-		) : (
-			<Field.Root my={2} colorPalette="gray.950">
-				<Field.Label color="gray.950">AI prompts</Field.Label>
-				<Text textStyle="sm">Not generated.</Text>
-				<Box h="5px" />
-			</Field.Root>
-		)
+	const aiQAs = journalDetails?.custom_qas
+	const aiPrompts = aiQAs ? (
+		<>
+			{aiQAs.map((qa, index) => (
+				<>
+					<Field.Root my={2} colorPalette="gray.950">
+						<Field.Label color="gray.950">AI prompts {index + 1}</Field.Label>
+						<Text textStyle="sm">{qa.question}</Text>
+						<Box h="5px" />
+					</Field.Root>
+					<Field.Root my={2} colorPalette="gray.950">
+						<Field.Label color="gray.950">Student Response</Field.Label>
+						<Text textStyle="sm">{qa.answer}</Text>
+						<Box h="5px" />
+					</Field.Root>
+				</>
+			))}
+		</>
+	) : (
+		<Field.Root my={2} colorPalette="gray.950">
+			<Field.Label color="gray.950">AI prompts</Field.Label>
+			<Text textStyle="sm">Not generated.</Text>
+			<Box h="5px" />
+		</Field.Root>
+	)
 
 	// AI generate
 	const [isAILoading, setIsAILoading] = useState(false)
@@ -284,7 +285,7 @@ export default function Details() {
 		mediaRecorder.onstop = () => {
 			const blob = new Blob(chunksRef.current, { type: "audio/webm" })
 			setAudioURL(URL.createObjectURL(blob))
-			uploadAudio(blob);
+			uploadAudio(blob)
 		}
 
 		mediaRecorder.start()
@@ -298,95 +299,91 @@ export default function Details() {
 	}
 
 	// Recording-to-text
-	const [transcribedText, setTranscribedText] = useState("");
+	const [transcribedText, setTranscribedText] = useState("")
 	const uploadAudio = async (audioBlob) => {
-		const formData = new FormData();
-		formData.append("file", audioBlob);
+		const formData = new FormData()
+		formData.append("file", audioBlob)
 		try {
-			const res = await axios.post(
-			`${API_URL}/feedback/journals/${journalId}/audio`,
-			formData,
-			{
+			const res = await axios.post(`${API_URL}/feedback/journals/${journalId}/audio`, formData, {
 				headers: {
-				Authorization: `Bearer ${token}`,
-				"Content-Type": "multipart/form-data",
+					Authorization: `Bearer ${token}`,
+					"Content-Type": "multipart/form-data",
 				},
-			}
-			);
+			})
 
-			setTranscribedText(res.data.text);
-			console.log("Transcribed text:", res.data.text);
-
+			setTranscribedText(res.data.text)
+			console.log("Transcribed text:", res.data.text)
 		} catch (err) {
-			console.error("Audio upload failed", err);
+			console.error("Audio upload failed", err)
 		}
-	};
+	}
 
 	// feedbackText: The text in the current input box
-	const [feedbackText, setFeedbackText] = useState("");
+	const [feedbackText, setFeedbackText] = useState("")
 
 	// feedbackContent: The existing feedback content from the journal details
 	const latestFeedback = journalDetails?.feedbacks?.reduce((latest, fb) => {
-		return !latest || new Date(fb.created_at) > new Date(latest.created_at)
-				? fb
-				: latest;
-		}, null);
-	const feedbackContent = latestFeedback?.text ?? null;
+		return !latest || new Date(fb.created_at) > new Date(latest.created_at) ? fb : latest
+	}, null)
+	const feedbackContent = latestFeedback?.text ?? null
 	// console.log("feedback content:", feedbackContent)
 
 	const handleFeedbackSubmit = () => {
 		const newFeedback = {
-			"text": feedbackText,
-			"rating": 1
+			text: feedbackText,
+			rating: 1,
 		}
-		axios.post(`${API_URL}/feedback/journals/${journalId}/feedback`, 
-			newFeedback,
-			{
+		axios
+			.post(`${API_URL}/feedback/journals/${journalId}/feedback`, newFeedback, {
 				headers: {
 					Authorization: `Bearer ${token}`,
 					"Content-Type": "application/json",
 				},
-			}
-		)
-		.then((res) => {
-			console.log("feedbackText =", feedbackText);
-			console.log("Feedback submitted:", res.data);
-			alert("Feedback submitted successfully!");
-			window.location.reload();
-		})
-		.catch((err) => {
-			console.error("Failed to submit feedback:", err);
-			alert("Failed to submit feedback.");
-		});
-	};
+			})
+			.then((res) => {
+				console.log("feedbackText =", feedbackText)
+				console.log("Feedback submitted:", res.data)
+				alert("Feedback submitted successfully!")
+				window.location.reload()
+			})
+			.catch((err) => {
+				console.error("Failed to submit feedback:", err)
+				alert("Failed to submit feedback.")
+			})
+	}
 
-			<Flex justify="space-between" align="center" width="100%">
-				<HStack>
-					<Field.Label color="gray.950">Course Code: </Field.Label>
-					<Text textStyle="sm">{courseCode}</Text>
-				</HStack>
-			<HStack>
-				<MyButton as={NavLink} to={getPathForRole(role, token)}>
-					Back
-				</MyButton>
-			</HStack>
-			</Flex>
+	;<Flex justify="space-between" align="center" width="100%">
+		<HStack>
+			<Field.Label color="gray.950">Course Code: </Field.Label>
+			<Text textStyle="sm">{courseCode}</Text>
+		</HStack>
+		<HStack>
+			<MyButton as={NavLink} to={getPathForRole(role, token)}>
+				Back
+			</MyButton>
+		</HStack>
+	</Flex>
 
 	// Supervisor can provide feedback with transcribedText
 	const feedback =
 		userRole === "student" ? (
 			<Field.Root my={2} colorPalette="gray.950">
 				<Field.Label color="gray.950">Supervisor Feedback</Field.Label>
-				{feedbackContent
-					? <Flex justify="space-between" align="center" width="100%">
+				{feedbackContent ? (
+					<Flex justify="space-between" align="center" width="100%">
 						<Text textStyle="sm">{feedbackContent}</Text>
-						<MyButton as={NavLink} to={getPathForRole(role, token)}>Back</MyButton>
+						<MyButton as={NavLink} to={getPathForRole(role, token)}>
+							Back
+						</MyButton>
 					</Flex>
-					: <Flex justify="space-between" align="center" width="100%">
+				) : (
+					<Flex justify="space-between" align="center" width="100%">
 						<Text textStyle="sm">It will be provided by your supervisor after submission.</Text>
-						<MyButton as={NavLink} to={getPathForRole(role, token)}>Back</MyButton>
+						<MyButton as={NavLink} to={getPathForRole(role, token)}>
+							Back
+						</MyButton>
 					</Flex>
-				}
+				)}
 			</Field.Root>
 		) : (
 			<>
@@ -396,36 +393,44 @@ export default function Details() {
 						<Text textStyle="sm">{feedbackContent}</Text>
 					) : (
 						<>
-						<Field.HelperText color="gray.950">Feedback not yet provided. Please enter your feedback here.</Field.HelperText>
-						<Textarea
-							placeholder="Click here to enter text"
-							value={feedbackText}
-							onChange={(e) => setFeedbackText(e.target.value)}
-							
-						/>
+							<Field.HelperText color="gray.950">
+								Feedback not yet provided. Please enter your feedback here.
+							</Field.HelperText>
+							<Textarea
+								placeholder="Click here to enter text"
+								value={feedbackText}
+								onChange={(e) => setFeedbackText(e.target.value)}
+							/>
 						</>
 					)}
 				</Field.Root>
 				{feedbackContent ? (
 					<Flex justify="space-between" align="center" width="100%">
 						<Box h="5px" />
-						<MyButton as={NavLink} to={getPathForRole(role, token)}>Back</MyButton>
+						<MyButton as={NavLink} to={getPathForRole(role, token)}>
+							Back
+						</MyButton>
 					</Flex>
-					) : (
+				) : (
 					<Flex justify="flex-end" gap={2}>
 						<HStack spacing={4}>
 							{!recording ? (
 								<>
-								<MyButton onClick={startRecording}>
-									<FaMicrophone />
-									Start Recording
-								</MyButton>
-								{audioURL && <audio controls src={audioURL} />}
-								{feedbackText && (
-									<MyButton colorPalette="gray.950" variant="solid" onClick={handleFeedbackSubmit} isDisabled={!feedbackText.trim()}>
-										Submit feedback
+									<MyButton onClick={startRecording}>
+										<FaMicrophone />
+										Start Recording
 									</MyButton>
-								)}
+									{audioURL && <audio controls src={audioURL} />}
+									{feedbackText && (
+										<MyButton
+											colorPalette="gray.950"
+											variant="solid"
+											onClick={handleFeedbackSubmit}
+											isDisabled={!feedbackText.trim()}
+										>
+											Submit feedback
+										</MyButton>
+									)}
 								</>
 							) : (
 								<MyButton colorPalette="red" onClick={stopRecording}>
@@ -441,76 +446,76 @@ export default function Details() {
 
 	// Fetch journal details
 	useEffect(() => {
-    axios
-        .get(`${API_URL}/journals/${journalId}`, {
-            headers: {
-                Authorization: `Bearer ${localStorage.getItem("token")}`,
-            },
-        })
-        .then((res) => {
-            console.log("Journal details:", res.data);
-            setJournalDetails(res.data)
-        })
-        .catch((error) => {
-            console.error("Error fetching journal details:", error);
-        });
-	}, [journalId]);
+		axios
+			.get(`${API_URL}/journals/${journalId}`, {
+				headers: {
+					Authorization: `Bearer ${localStorage.getItem("token")}`,
+				},
+			})
+			.then((res) => {
+				console.log("Journal details:", res.data)
+				setJournalDetails(res.data)
+			})
+			.catch((error) => {
+				console.error("Error fetching journal details:", error)
+			})
+	}, [journalId])
 
 	// Fetch consultation information
 	useEffect(() => {
-	axios
-		.get(`${API_URL}/dicts/pc_consult_types`, {
-			headers: {
-				Authorization: `Bearer ${localStorage.getItem("token")}`,
-			},
-		})
-		.then((res) => {
-			console.log("PC Consult Types:", res.data);
-			setPcConsultTypes(res.data);
-		})
-		.catch((err) => {
-			console.error("Failed to fetch pc consult types:", err);
-		});
-	}, []);
+		axios
+			.get(`${API_URL}/dicts/pc_consult_types`, {
+				headers: {
+					Authorization: `Bearer ${localStorage.getItem("token")}`,
+				},
+			})
+			.then((res) => {
+				console.log("PC Consult Types:", res.data)
+				setPcConsultTypes(res.data)
+			})
+			.catch((err) => {
+				console.error("Failed to fetch pc consult types:", err)
+			})
+	}, [])
 
 	useEffect(() => {
-	axios
-		.get(`${API_URL}/dicts/cl_types`, {
-			headers: {
-				Authorization: `Bearer ${localStorage.getItem("token")}`,
-			},
-		})
-		.then((res) => {
-			console.log("CL Consult Types:", res.data);
-			setClConsultTypes(res.data);
-		})
-		.catch((err) => {
-			console.error("Failed to fetch cl consult types:", err);
-		});
-	}, []);
+		axios
+			.get(`${API_URL}/dicts/cl_types`, {
+				headers: {
+					Authorization: `Bearer ${localStorage.getItem("token")}`,
+				},
+			})
+			.then((res) => {
+				console.log("CL Consult Types:", res.data)
+				setClConsultTypes(res.data)
+			})
+			.catch((err) => {
+				console.error("Failed to fetch cl consult types:", err)
+			})
+	}, [])
 
 	useEffect(() => {
-	axios
-		.get(`${API_URL}/dicts/clinics`, {
-			headers: {
-				Authorization: `Bearer ${localStorage.getItem("token")}`,
-			},
-		})
-		.then((res) => {
-			console.log("Clinics:", res.data);
-			setClClinics(res.data);
-		})
-		.catch((err) => {
-			console.error("Failed to fetch clinics:", err);
-		});
-	}, []);
-	
+		axios
+			.get(`${API_URL}/dicts/clinics`, {
+				headers: {
+					Authorization: `Bearer ${localStorage.getItem("token")}`,
+				},
+			})
+			.then((res) => {
+				console.log("Clinics:", res.data)
+				setClClinics(res.data)
+			})
+			.catch((err) => {
+				console.error("Failed to fetch clinics:", err)
+			})
+	}, [])
+
 	// Append the transcribed text to the feedback input field
 	useEffect(() => {
-	if (transcribedText) {
-		setFeedbackText(prev => prev + (prev ? " " : "") + transcribedText);
-	}
-	}, [transcribedText]);
+		if (transcribedText) {
+			setFeedbackText((prev) => prev + (prev ? " " : "") + transcribedText)
+		}
+	}, [transcribedText])
 
 	return (
 		<PageLayout>
@@ -585,26 +590,25 @@ export default function Details() {
 			</Field.Root>
 
 			{aiPrompts}
-
-			<Field.Root my={2} colorPalette="gray.950">
-				<Field.Label color="gray.950">AI Summary</Field.Label>
-				{isAILoading ? (
-					<Flex align="center" gap={2}>
-						<Spinner />
-						<Text>AI summary is generating, please wait for few seconds...</Text>
-						<Spinner />
-					</Flex>
-				) : (
-					<MyButton variant="outline" onClick={() => handleAISummary(journalDetails.id)}>
-						Generate AI summary
-					</MyButton>
-				)}
-				{aiSummary && <Text textStyle="sm">{aiSummary}</Text>}
-				<Box h="5px" />
-			</Field.Root>
-
+			{role === "supervisor" && (
+				<Field.Root my={2} colorPalette="gray.950">
+					<Field.Label color="gray.950">AI Summary</Field.Label>
+					{isAILoading ? (
+						<Flex align="center" gap={2}>
+							<Spinner />
+							<Text>AI summary is generating, please wait for few seconds...</Text>
+							<Spinner />
+						</Flex>
+					) : (
+						<MyButton variant="outline" onClick={() => handleAISummary(journalDetails.id)}>
+							Generate AI summary
+						</MyButton>
+					)}
+					{aiSummary && <Text textStyle="sm">{aiSummary}</Text>}
+					<Box h="5px" />
+				</Field.Root>
+			)}
 			{feedback}
-
 		</PageLayout>
 	)
 }
