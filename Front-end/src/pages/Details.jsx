@@ -75,7 +75,7 @@ export default function Details() {
 				</HStack>
 				<HStack>
 					{status !== "submitted" && (
-						<MyButton colorPalette="gray.950" variant="solid" as={NavLink} to={`/create/${journalId}`}>
+						<MyButton colorPalette="gray.950" variant="solid" onClick={() => {navigate(`/edit/${journalId}`)}}>
 							Edit Journal
 						</MyButton>
 					)}
@@ -83,9 +83,6 @@ export default function Details() {
 						Export as .docx
 					</MyButton>
 				</HStack>
-				<MyButton onClick={() => {navigate(`/edit/${journalId}`)}} colorPalette="gray.950" variant="solid">
-					Edit Journal
-				</MyButton>
 			</Flex>
 		) : (
 			<Flex justify="space-between" align="center" width="100%">

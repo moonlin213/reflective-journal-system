@@ -385,6 +385,30 @@ export default function Summary() {
 		}
 	}, [mixData, mixOptions])
 
+	// Export all journals as CSV file
+	const exportCSV = () => {
+	axios
+		.get(`${API_URL}/journals/export/csv`, {
+		headers: {
+			Authorization: `Bearer ${token}`,
+		},
+		responseType: "blob",
+		})
+		.then((res) => {
+		const blob = new Blob([res.data], { type: "text/csv" });
+		const url = window.URL.createObjectURL(blob);
+
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = "journals.csv";
+		a.click();
+
+		window.URL.revokeObjectURL(url);
+		})
+		.catch((err) => console.error("Failed to export CSV:", err));
+	};
+
+
 	return (
 		<PageLayout bg={summaryBg}>
 			<Stack spacing={8}>
@@ -514,9 +538,15 @@ export default function Summary() {
 				</SimpleGrid>
 
 				<Box borderRadius="xl" boxShadow="sm" p={6} bg={pickColor("white", "gray.900")}>
-					<Heading size="sm" mb={4}>
-						Course summary
-					</Heading>
+					<Flex align="flex-end" justify="space-between">
+						<Heading size="sm" mb={4}>
+							Course summary
+						</Heading>
+						<Button size="sm" colorScheme="blue" onClick={exportCSV}>
+							Export journals to CSV
+						</Button>
+					</Flex>
+					<Box h="10px" />
 					<Box overflowX="auto">
 						<Box as="table" w="100%" borderCollapse="collapse">
 							<Box as="thead" bg={pickColor("gray.50", "gray.800")}>
