@@ -2,10 +2,11 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 
-from backend.app import schemas
+from backend.app import schemas, models
 from backend.app.database import get_db
 from backend.app.dependencies import require_convenor, require_supervisor
 from backend.app.repositories.user_repository import UserRepository
+from backend.app.repositories.journal_repository import JournalRepository
 
 router = APIRouter()
 
@@ -33,6 +34,7 @@ def list_students_with_stats(
     students_stats = user_repo.list_students_with_stats(skip=skip, limit=limit, search_name=search_name)
     return students_stats
 
+
 @router.get("/{user_id}", response_model=schemas.UserRead, dependencies=[Depends(require_supervisor)])
 def get_user_by_id(
     user_id: uuid.UUID,
@@ -47,6 +49,7 @@ def get_user_by_id(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     return user
+
 
 @router.get("", response_model=list[schemas.UserRead], dependencies=[Depends(require_convenor)])
 def list_users(
@@ -116,3 +119,38 @@ def delete_user(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     return user
+
+
+@router.delete(
+    "/{user_id}/journals",
+    dependencies=[Depends(require_convenor)],
+)
+def delete_student_journals(
+    user_id: uuid.UUID,
+    db: Session = Depends(get_db),
+):
+    """
+    delete all journals (and related data) for a given student user_id.
+    accessible only by convenors (admin role).
+    """
+    user_repo = UserRepository(db)
+    user = user_repo.get_by_id(user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    if user.role != "student":
+        raise HTTPException(status_code=400, detail="Target user is not a student")
+
+    journal_repo = JournalRepository(db)
+    try:
+        deleted_count = journal_repo.delete_by_student_id(user_id)
+    except Exception as e:
+        # surface internal error details to client for easier debugging
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"failed to delete journals for user {user_id}: {e}",
+        ) from e
+
+    return {
+        "user_id": str(user_id),
+        "deleted_journals": deleted_count,
+    }

@@ -279,3 +279,65 @@ class JournalRepository:
         self.db.refresh(reflection)
         return reflection
 
+    def delete_by_student_id(self, student_id: uuid.UUID) -> int:
+        """delete all journals for a given student (admin use only).
+        """
+        # first collect all journal ids for this student
+        journal_id_rows = (
+            self.db.query(models.Journal.id)
+            .filter(models.Journal.student_id == student_id)
+            .all()
+        )
+        journal_ids = [row[0] for row in journal_id_rows]
+        if not journal_ids:
+            return 0
+
+        # delete dependent objects that may block journal deletion
+        # 1) follow-up reflections
+        self.db.query(models.FollowUp).filter(
+            models.FollowUp.journal_id.in_(journal_ids)
+        ).delete(synchronize_session=False)
+
+        # 2) ai prompts
+        self.db.query(models.Prompt).filter(
+            models.Prompt.journal_id.in_(journal_ids)
+        ).delete(synchronize_session=False)
+
+        # 3) supervisor formal assessments
+        self.db.query(models.JournalSupervisorReflection).filter(
+            models.JournalSupervisorReflection.journal_id.in_(journal_ids)
+        ).delete(synchronize_session=False)
+
+        # 4) custom q&a entries
+        self.db.query(models.JournalCustomQA).filter(
+            models.JournalCustomQA.journal_id.in_(journal_ids)
+        ).delete(synchronize_session=False)
+
+        # 5) feedback records (audio/transcripts are cascaded via orm)
+        self.db.query(models.Feedback).filter(
+            models.Feedback.journal_id.in_(journal_ids)
+        ).delete(synchronize_session=False)
+
+        # 6) clear submitted_version_id to avoid FK issues when deleting versions/journals
+        self.db.query(models.Journal).filter(
+            models.Journal.id.in_(journal_ids)
+        ).update(
+            {models.Journal.submitted_version_id: None},
+            synchronize_session=False,
+        )
+
+        # 7) delete version snapshots explicitly (some databases may not have ON DELETE CASCADE)
+        self.db.query(models.JournalVersion).filter(
+            models.JournalVersion.journal_id.in_(journal_ids)
+        ).delete(synchronize_session=False)
+
+        # finally delete the journals themselves
+        deleted_count = (
+            self.db.query(models.Journal)
+            .filter(models.Journal.id.in_(journal_ids))
+            .delete(synchronize_session=False)
+        )
+
+        self.db.commit()
+        return deleted_count
+
