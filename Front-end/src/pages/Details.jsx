@@ -213,8 +213,8 @@ export default function Details() {
 		)
 
 	// AI prompts
-	const aiQAs = journalDetails?.custom_qas
-	const aiPrompts = aiQAs ? (
+	const aiQAs = journalDetails?.custom_qas || [];
+	const aiPrompts = aiQAs.length > 0 ? (
 		<>
 			{aiQAs.map((qa, index) => (
 				<>
@@ -593,6 +593,7 @@ export default function Details() {
 			</Field.Root>
 
 			{aiPrompts}
+
 			{role === "supervisor" && (
 				<Field.Root my={2} colorPalette="gray.950">
 					<Field.Label color="gray.950">AI Summary</Field.Label>
@@ -611,6 +612,7 @@ export default function Details() {
 					<Box h="5px" />
 				</Field.Root>
 			)}
+			
 			{feedback}
 		</PageLayout>
 	)
