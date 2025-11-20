@@ -18,17 +18,12 @@ import { jwtDecode } from "jwt-decode"
 import { useEffect, useState } from "react"
 import axios from "axios"
 
-const cards = []
-
-for (let i = 1; i <= 6; i++) {
-	cards.push(<StudentCard number={i} />)
-}
-
 export default function Supervisor() {
 
 	const API_URL = import.meta.env.VITE_API_URL
 	const token = localStorage.getItem("token")
 	const [students, setStudents] = useState([])
+	const [searchName, setSearchName] = useState("");
 
 	const cards = students.map((student, index) => (
 		<StudentCard
@@ -40,11 +35,14 @@ export default function Supervisor() {
 		/>
 	));
 
-	useEffect(() => {
+	const fetchStudents = () => {
 		axios
 			.get(`${API_URL}/users/students-stats`, {
 				headers: {
 					Authorization: `Bearer ${token}`,
+				},
+				params: {
+					searchName: searchName || undefined
 				},
 			})
 			.then((res) => {
@@ -53,7 +51,11 @@ export default function Supervisor() {
 			})
 			.catch((err) => {
 				console.error("Failed to fetch students:", err.response?.data || err.message)
-			})
+			});
+	};
+
+	useEffect(() => {
+		fetchStudents();
 	}, [])
 
 	return (
@@ -65,9 +67,14 @@ export default function Supervisor() {
 					button={
 						<HStack spacing={3}>
 							<InputGroup w="300px" startElement={<LuSearch />}>
-								<Input placeholder="Search student name" />
+								{/* <Input placeholder="Search student name" /> */}
+								<Input
+									placeholder="Search student name"
+									value={searchName}
+									onChange={(e) => setSearchName(e.target.value)}
+								/>
 							</InputGroup>
-							<MyButton variant="subtle">Go</MyButton>
+							<MyButton variant="subtle" onClick={fetchStudents}>Go</MyButton>
 						</HStack>
 					}
 				/>
