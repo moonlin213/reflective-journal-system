@@ -180,11 +180,11 @@ export default function UserManagement() {
 			<MyDialog
 				title="Warning"
 				mainContent={`Danger: Are you sure you want to delete all users and journals (except convenors)? This action cannot be undone.`}
-				confirmText="Delete"
+				confirmText="Reset"
 				onConfirm={handleResetSystem}
 				firstTrigger={
 					<MyButton variant="solid" colorPalette="red">
-						Delete User
+						Reset System
 					</MyButton>
 				}
 				color="red"
