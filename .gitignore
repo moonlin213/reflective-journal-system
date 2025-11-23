@@ -129,7 +129,8 @@ g:/Download/Backend_Roadmap_SRJ_Optimized_v2.md
 # IDE settings
 .vscode/
 .idea/
-
+.speechvenv/
+.aivenv/
 # OS generated files
 .DS_Store
 .DS_Store?
