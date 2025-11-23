@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import axios from "axios"
-import { Table, Field } from "@chakra-ui/react"
+import { Table, Field, Flex, HStack } from "@chakra-ui/react"
 import { PageLayout } from "../themes/PageLayout"
 import { MyHeading } from "../components/Heading"
 import { UserRow } from "../components/UserRow"
@@ -62,22 +62,54 @@ export default function UserManagement() {
 			})
 	}
 
-	const handleDeleteUser = (user) => {
-		axios
-			.delete(`${API_URL}/users/${user.id}`, {
+	const handleDeleteUser = async (user) => {
+		try {
+			// Delete all journals for this user
+			console.log(`Deleting journals for ${user.display_name}...`);
+			await axios.delete(`${API_URL}/users/${user.id}/journals`, {
 				headers: {
 					Authorization: `Bearer ${token}`,
 				},
-			})
-			.then(() => {
-				setUsers((prevUsers) => prevUsers.filter((u) => u.id !== user.id))
-				alert(`User ${user.display_name} deleted successfully`)
-			})
-			.catch((err) => {
-				console.error("Failed to delete user:", err.response?.data || err.message)
-				alert("Failed to delete user")
-			})
-	}
+			});
+			console.log(`Journals for ${user.display_name} deleted successfully.`);
+
+			// Delete the user
+			console.log(`Deleting user ${user.display_name}...`);
+			await axios.delete(`${API_URL}/users/${user.id}`, {
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			});
+
+			// If both deletions are successful, update the UI.
+			setUsers((prevUsers) => prevUsers.filter((u) => u.id !== user.id));
+			alert(`User ${user.display_name} and all associated data deleted successfully.`);
+
+		} catch (err) {
+			console.error("Failed to delete user or their data:", err.response?.data || err.message);
+			// alert("Failed to delete user.");
+			if (!silent)
+				alert("Failed to delete user");
+			return false;
+		}
+	};
+
+	const handleResetSystem = async () => {
+		try {
+			const usersToDelete = users.filter(u => u.role !== "convenor");
+			for (const user of usersToDelete) {
+				await handleDeleteUser(user);
+			}
+			alert("System reset completed. All users (except convenors) and journals have been deleted.");
+			
+			setUsers(prevUsers => prevUsers.filter(u => u.role === "convenor"));
+
+		} catch (err) {
+			console.error("Failed to reset system:", err);
+			alert("Failed to reset system.");
+		}
+	};
+
 
 	const handleCreateUser = async () => {
 		try {
@@ -107,6 +139,7 @@ export default function UserManagement() {
 	return (
 		<PageLayout>
 			<MyHeading my={4}>Manage All Users</MyHeading>
+			<Flex justify="space-between" align="center" w="100%">
 			<MyDialog
 				title="Create New User"
 				confirmText="Create"
@@ -137,13 +170,26 @@ export default function UserManagement() {
 					</>
 				}
 				firstTrigger={
-					<MyButton my={4} onClick={() => setIsDialogOpen(true)}>
+					<MyButton onClick={() => setIsDialogOpen(true)}>
 						Create New User
 					</MyButton>
 				}
 				isOpen={isDialogOpen}
 				onClose={() => setIsDialogOpen(false)}
 			/>
+			<MyDialog
+				title="Warning"
+				mainContent={`Danger: Are you sure you want to delete all users and journals (except convenors)? This action cannot be undone.`}
+				confirmText="Reset"
+				onConfirm={handleResetSystem}
+				firstTrigger={
+					<MyButton variant="solid" colorPalette="red">
+						Reset System
+					</MyButton>
+				}
+				color="red"
+			/>
+			</Flex>
 			<Table.ScrollArea height="60vh">
 				<Table.Root variant={"outline"}>
 					<Table.Header>

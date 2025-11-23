@@ -183,7 +183,7 @@ USERS = [
     },
     {
         "email": "Supervisor@abc.com", "password": "Supervisor1234",
-        "role": "supervisor", "display_name": "Supervisor"
+        "role": "supervisor", "display_name": "Super Visor"
     },
     {
         "email": "Convenor@abc.com", "password": "Convenor1234",
