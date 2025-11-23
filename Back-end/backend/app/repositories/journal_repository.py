@@ -4,6 +4,13 @@ from datetime import date, timedelta
 from sqlalchemy.orm import Session, joinedload, Load
 from sqlalchemy import asc, desc
 from backend.app import models, schemas
+from backend.app.models.journal import (
+    journal_pc_competency_unsat,
+    journal_cl_competency_unsat,
+    journal_pc_special_tech,
+    journal_pc_patient_condition,
+    journal_cl_lens_type,
+)
 
 
 class JournalRepository:
@@ -313,7 +320,36 @@ class JournalRepository:
             models.JournalCustomQA.journal_id.in_(journal_ids)
         ).delete(synchronize_session=False)
 
-        # 5) feedback records (audio/transcripts are cascaded via orm)
+        # 5) feedback records (audio/transcripts are cascaded via orm, but need manual delete for bulk operations)
+        # first handle audio blobs and transcripts attached to feedback
+        feedback_id_rows = (
+            self.db.query(models.Feedback.id)
+            .filter(models.Feedback.journal_id.in_(journal_ids))
+            .all()
+        )
+        feedback_ids = [row[0] for row in feedback_id_rows]
+
+        if feedback_ids:
+            # get audio blobs linked to these feedbacks
+            audio_blob_id_rows = (
+                self.db.query(models.AudioBlob.id)
+                .filter(models.AudioBlob.feedback_id.in_(feedback_ids))
+                .all()
+            )
+            audio_blob_ids = [row[0] for row in audio_blob_id_rows]
+
+            if audio_blob_ids:
+                # delete transcripts
+                self.db.query(models.Transcript).filter(
+                    models.Transcript.audio_blob_id.in_(audio_blob_ids)
+                ).delete(synchronize_session=False)
+
+                # delete audio blobs
+                self.db.query(models.AudioBlob).filter(
+                    models.AudioBlob.id.in_(audio_blob_ids)
+                ).delete(synchronize_session=False)
+
+        # now delete the feedback itself
         self.db.query(models.Feedback).filter(
             models.Feedback.journal_id.in_(journal_ids)
         ).delete(synchronize_session=False)
@@ -330,6 +366,19 @@ class JournalRepository:
         self.db.query(models.JournalVersion).filter(
             models.JournalVersion.journal_id.in_(journal_ids)
         ).delete(synchronize_session=False)
+
+        # 8) delete association table entries (M:N relationships)
+        # explicitly delete these as bulk delete of journals might not cascade them
+        assoc_tables = [
+            journal_pc_competency_unsat,
+            journal_cl_competency_unsat,
+            journal_pc_special_tech,
+            journal_pc_patient_condition,
+            journal_cl_lens_type,
+        ]
+        for table in assoc_tables:
+            stmt = table.delete().where(table.c.journal_id.in_(journal_ids))
+            self.db.execute(stmt)
 
         # finally delete the journals themselves
         deleted_count = (
