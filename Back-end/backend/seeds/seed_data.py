@@ -190,7 +190,7 @@ USERS = [
         "role": "convenor", "display_name": "Con Venor"
     },
     {
-        "email": "Stu@abc.com", "password": "Student1234",
+        "email": "Stu@m.com", "password": "Student1234",
         "role": "student", "display_name": "Stu Dent"
     },
 ]

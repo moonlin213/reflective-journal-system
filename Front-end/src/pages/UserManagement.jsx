@@ -62,16 +62,19 @@ export default function UserManagement() {
 			})
 	}
 
-	const handleDeleteUser = async (user) => {
+	const handleDeleteUser = async (user, { silent = false } = {}) => {
+
 		try {
-			// Delete all journals for this user
-			console.log(`Deleting journals for ${user.display_name}...`);
-			await axios.delete(`${API_URL}/users/${user.id}/journals`, {
-				headers: {
-					Authorization: `Bearer ${token}`,
-				},
-			});
-			console.log(`Journals for ${user.display_name} deleted successfully.`);
+			// If the user is a student, delete their journals first
+			if (user.role === 'student') {
+				console.log(`Deleting journals for student ${user.display_name}...`);
+				await axios.delete(`${API_URL}/users/${user.id}/journals`, {
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				});
+				console.log(`Journals for ${user.display_name} deleted successfully.`);
+			}
 
 			// Delete the user
 			console.log(`Deleting user ${user.display_name}...`);
@@ -81,32 +84,47 @@ export default function UserManagement() {
 				},
 			});
 
-			// If both deletions are successful, update the UI.
+			// If successful, update the UI and show an alert (unless in silent mode)
 			setUsers((prevUsers) => prevUsers.filter((u) => u.id !== user.id));
-			alert(`User ${user.display_name} and all associated data deleted successfully.`);
+			if (!silent) {
+				alert(`User ${user.display_name} and all associated data deleted successfully.`);
+			}
 
 		} catch (err) {
 			console.error("Failed to delete user or their data:", err.response?.data || err.message);
-			// alert("Failed to delete user.");
-			if (!silent)
-				alert("Failed to delete user");
-			return false;
+			if (!silent) {
+				alert("Failed to delete user.");
+			}
+			if (silent) {
+				throw err;
+			}
 		}
 	};
 
+	// Delete all students and associated data
 	const handleResetSystem = async () => {
-		try {
-			const usersToDelete = users.filter(u => u.role !== "convenor");
-			for (const user of usersToDelete) {
-				await handleDeleteUser(user);
-			}
-			alert("System reset completed. All users (except convenors) and journals have been deleted.");
-			
-			setUsers(prevUsers => prevUsers.filter(u => u.role === "convenor"));
+		const usersToDelete = users.filter(u => u.role === "student");
 
+		if (usersToDelete.length === 0) {
+			alert("No students to delete.");
+			return;
+		}
+
+		const confirmReset = window.confirm(`Are you sure you want to delete ${usersToDelete.length} student(s) and all their associated data? This action cannot be undone.`);
+		if (!confirmReset) {
+			return;
+		}
+
+		try {
+			for (const user of usersToDelete) {
+				await handleDeleteUser(user, { silent: true });
+			}
+			alert("System reset completed. All students and their journals have been deleted.");
+			fetchUsers();
 		} catch (err) {
 			console.error("Failed to reset system:", err);
-			alert("Failed to reset system.");
+			alert("An error occurred during system reset. Please check the console for details.");
+			fetchUsers();
 		}
 	};
 
@@ -179,7 +197,7 @@ export default function UserManagement() {
 			/>
 			<MyDialog
 				title="Warning"
-				mainContent={`Danger: Are you sure you want to delete all users and journals (except convenors)? This action cannot be undone.`}
+				mainContent={`Danger: Are you sure you want to delete all students and journals? This action cannot be undone.`}
 				confirmText="Reset"
 				onConfirm={handleResetSystem}
 				firstTrigger={
