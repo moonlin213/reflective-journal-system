@@ -155,3 +155,6 @@ SPEECH_ARCHITECTURE.md
 SPEECH_INTEGRATION_SUMMARY.md
 SPEECH_TO_TEXT_INTEGRATION.md
 test_admin_delete_student_journals.py
+
+# Ignore AI Integration Files
+AI/summarize/hftoken.txt
